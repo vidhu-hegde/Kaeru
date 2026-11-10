@@ -1,0 +1,276 @@
+"""Turn the raw RIDB and NPS downloads into our own clean campground tables.
+
+Run from the project folder (after fetch_ridb.py and fetch_nps.py):
+    python scripts/build_campground_tables.py
+
+Works offline: it only reads files already in data/raw and data/manual.
+
+Writes to data/clean/:
+    campgrounds.csv   - one row per campground (RIDB + NPS + hand-checked stay limits)
+    campsites.csv     - one row per campsite (RIDB)
+    sources.csv       - where every campground value came from, and when
+    data_quality.md   - checks that compare the sources and flag problems
+"""
+
+import csv
+import json
+import math
+
+from common import CAMPGROUNDS, ROOT
+
+RAW = ROOT / "data" / "raw"
+OUT = ROOT / "data" / "clean"
+STAY_LIMITS_FILE = ROOT / "data" / "manual" / "stay_limits.json"
+
+
+# ---------- helpers ----------
+
+def read_raw(path):
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    return payload["_meta"], payload["data"]
+
+
+def attr(site: dict, name: str):
+    """Value of a RIDB campsite attribute, or None when it is missing or empty."""
+    for a in site.get("ATTRIBUTES") or []:
+        if a["AttributeName"] == name:
+            value = (a.get("AttributeValue") or "").strip()
+            return value or None
+    return None
+
+
+def yes_no(value):
+    if value is None:
+        return None
+    return {"yes": True, "no": False, "true": True, "false": False}.get(str(value).strip().lower())
+
+
+def to_int(value, zero_means_unknown=False):
+    try:
+        n = int(float(value))
+    except (TypeError, ValueError):
+        return None
+    return None if (zero_means_unknown and n == 0) else n
+
+
+def km_between(lat1, lon1, lat2, lon2):
+    r = 6371.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = p2 - p1, math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(a))
+
+
+def first_closure(operating_hours: list):
+    """Return (start, end, name) of the first listed full closure, if any."""
+    for block in operating_hours or []:
+        for ex in block.get("exceptions") or []:
+            hours = ex.get("exceptionHours") or {}
+            if hours and all(v == "Closed" for v in hours.values()):
+                return ex.get("startDate"), ex.get("endDate"), ex.get("name")
+    return None, None, None
+
+
+def write_csv(path, rows: list[dict]):
+    with path.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({k: "" if v is None else v for k, v in row.items()})
+
+
+# ---------- build ----------
+
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    stay_limits = json.loads(STAY_LIMITS_FILE.read_text(encoding="utf-8"))
+
+    # NPS records, matched to RIDB by the facility ID at the end of their booking link.
+    nps_by_ridb_id, nps_meta = {}, {}
+    for park_code in {c["park_code"] for c in CAMPGROUNDS.values()}:
+        meta, records = read_raw(RAW / "nps" / f"campgrounds_{park_code}.json")
+        nps_meta[park_code] = meta
+        for rec in records:
+            tail = (rec.get("reservationUrl") or "").rstrip("/").rsplit("/", 1)[-1]
+            if tail.isdigit() and int(tail) in CAMPGROUNDS:
+                nps_by_ridb_id[int(tail)] = rec
+
+    campgrounds, campsites, sources, checks = [], [], [], []
+
+    for fid, cg in CAMPGROUNDS.items():
+        ridb_meta, fac = read_raw(RAW / "ridb" / f"facility_{fid}.json")
+        _, sites = read_raw(RAW / "ridb" / f"campsites_{fid}.json")
+        nps = nps_by_ridb_id.get(fid)
+        if nps is None:
+            raise SystemExit(f"No NPS record found for {cg['name']} ({fid}).")
+        stay = stay_limits[cg["park_code"]]
+        nps_src = ("NPS API", nps_meta[cg["park_code"]]["source"], nps_meta[cg["park_code"]]["fetched_at"])
+        ridb_src = ("RIDB API", ridb_meta["source"], ridb_meta["fetched_at"])
+        manual_src = (stay["source_name"], stay["source_url"], f"checked by hand {stay['checked_on']}")
+
+        fees = nps.get("fees") or []
+        site_fees = [float(f["cost"]) for f in fees if "group" not in f.get("title", "").lower()]
+        closed_from, closed_to, closure_name = first_closure(nps.get("operatingHours"))
+        amen = nps.get("amenities") or {}
+        hours = (nps.get("operatingHours") or [{}])[0]
+
+        row = {
+            "campground_id": fid,
+            "name": cg["name"],
+            "park": cg["park"],
+            "park_code": cg["park_code"],
+            "nps_campground_id": nps.get("id"),
+            "latitude": fac.get("FacilityLatitude"),
+            "longitude": fac.get("FacilityLongitude"),
+            "booking_url": nps.get("reservationUrl"),
+            "nps_page_url": nps.get("url"),
+            "phone": fac.get("FacilityPhone"),
+            "reservable": fac.get("Reservable"),
+            "fee_min_per_night_usd": min(site_fees) if site_fees else None,  # cheapest non-group site
+            "fee_details": "; ".join(f"{f['title']}: ${f['cost']}" for f in fees),
+            "season": (hours.get("description") or "").strip(),
+            "closed_from": closed_from,
+            "closed_to": closed_to,
+            "stay_limit_peak_nights": stay["peak_nights"],
+            "stay_limit_peak_period": stay["peak_period"],
+            "stay_limit_peak_scope": stay["peak_scope"],
+            "stay_limit_year_nights": stay["year_nights"],
+            "reservation_rules": (nps.get("reservationInfo") or "").strip(),
+            "sites_total_nps": to_int((nps.get("campsites") or {}).get("totalSites")),
+            "sites_total_ridb": len(sites),
+            "sites_reservable_ridb": sum(1 for s in sites if s.get("CampsiteReservable")),
+            "potable_water": "; ".join(amen.get("potableWater") or []),
+            "toilets": "; ".join(amen.get("toilets") or []),
+            "showers": "; ".join(amen.get("showers") or []),
+            "cell_reception": amen.get("cellPhoneReception"),
+            "food_storage_lockers": amen.get("foodStorageLockers"),
+        }
+        campgrounds.append(row)
+
+        field_source = {
+            "campground_id": ridb_src, "latitude": ridb_src, "longitude": ridb_src, "phone": ridb_src,
+            "reservable": ridb_src, "sites_total_ridb": ridb_src, "sites_reservable_ridb": ridb_src,
+            "name": ("our project list (scripts/common.py)", "", ""),
+            "park": ("our project list (scripts/common.py)", "", ""),
+            "park_code": ("our project list (scripts/common.py)", "", ""),
+            "stay_limit_peak_nights": manual_src, "stay_limit_peak_period": manual_src,
+            "stay_limit_peak_scope": manual_src, "stay_limit_year_nights": manual_src,
+        }
+        for field in row:
+            name, url, when = field_source.get(field, nps_src)
+            sources.append({"table": "campgrounds", "record_id": fid, "field": field,
+                            "source": name, "source_url": url, "retrieved": when})
+
+        for s in sites:
+            campsites.append({
+                "campsite_id": s.get("CampsiteID"),
+                "campground_id": fid,
+                "site_name": s.get("CampsiteName"),
+                "loop": s.get("Loop") or None,
+                "site_type": s.get("CampsiteType"),
+                "type_of_use": s.get("TypeOfUse"),
+                # RIDB stores 0,0 when a site was never placed on the map; keep those blank.
+                "latitude": s.get("CampsiteLatitude") or None,
+                "longitude": s.get("CampsiteLongitude") or None,
+                "reservable": s.get("CampsiteReservable"),
+                "accessible": s.get("CampsiteAccessible"),
+                "site_access": attr(s, "Site Access"),
+                "max_people": to_int(attr(s, "Max Num of People")),
+                "min_people": to_int(attr(s, "Min Num of People")),
+                "max_vehicles": to_int(attr(s, "Max Num of Vehicles")),
+                "max_vehicle_length_ft": to_int(attr(s, "Max Vehicle Length"), zero_means_unknown=True),
+                "allowed_equipment": "; ".join(sorted({e.get("EquipmentName", "")
+                                                       for e in s.get("PERMITTEDEQUIPMENT") or []} - {""})),
+                "pets_allowed": yes_no(attr(s, "Pets Allowed")),
+                "campfire_allowed": yes_no(attr(s, "Campfire Allowed")),
+                "shade": attr(s, "Shade"),
+                "checkin_time": attr(s, "Checkin Time"),
+                "checkout_time": attr(s, "Checkout Time"),
+                "source_url": ridb_meta["source"] + "/campsites",
+                "retrieved": ridb_meta["fetched_at"],
+            })
+
+        # --- quality checks for this campground ---
+        nps_lat, nps_lon = float(nps["latitude"]), float(nps["longitude"])
+        gap_km = km_between(fac["FacilityLatitude"], fac["FacilityLongitude"], nps_lat, nps_lon)
+        far_sites = [s for s in sites if s.get("CampsiteLatitude") and s.get("CampsiteLongitude")
+                     and km_between(fac["FacilityLatitude"], fac["FacilityLongitude"],
+                                    s["CampsiteLatitude"], s["CampsiteLongitude"]) > 3]
+        no_coords = [s for s in sites if not s.get("CampsiteLatitude") or not s.get("CampsiteLongitude")]
+        checks.append({
+            "name": cg["name"],
+            "count_nps": row["sites_total_nps"],
+            "count_ridb": row["sites_total_ridb"],
+            "count_ridb_reservable": row["sites_reservable_ridb"],
+            "location_gap_km": round(gap_km, 2),
+            "far_sites": len(far_sites),
+            "no_coords": len(no_coords),
+            "booking_url_ok": str(fid) in (row["booking_url"] or ""),
+            "closed_from": closed_from,
+            "closed_to": closed_to,
+        })
+
+    write_csv(OUT / "campgrounds.csv", campgrounds)
+    write_csv(OUT / "campsites.csv", campsites)
+    write_csv(OUT / "sources.csv", sources)
+    (OUT / "data_quality.md").write_text(quality_report(checks, campsites), encoding="utf-8")
+    print(f"Wrote {len(campgrounds)} campgrounds, {len(campsites)} campsites, "
+          f"{len(sources)} source rows to {OUT.relative_to(ROOT)}")
+
+
+def quality_report(checks: list[dict], campsites: list[dict]) -> str:
+    lines = [
+        "# Campground data quality",
+        "",
+        "Generated by `scripts/build_campground_tables.py`. Re-run it after refreshing the raw data.",
+        "",
+        "## Checks per campground",
+        "",
+        "| Campground | Sites (NPS) | Sites (RIDB) | Reservable (RIDB) | RIDB vs NPS location | "
+        "Sites > 3 km from campground | Sites without coordinates | Booking link has RIDB ID | Closed (current listing) |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for c in checks:
+        closed = f"{c['closed_from']} to {c['closed_to']}" if c["closed_from"] else "open all year"
+        lines.append(
+            f"| {c['name']} | {c['count_nps']} | {c['count_ridb']} | {c['count_ridb_reservable']} | "
+            f"{c['location_gap_km']} km | {c['far_sites']} | {c['no_coords']} | "
+            f"{'yes' if c['booking_url_ok'] else '**NO**'} | {closed} |")
+
+    total = len(campsites)
+
+    def share_missing(field):
+        missing = sum(1 for s in campsites if s[field] in (None, ""))
+        return f"{missing} of {total} ({round(100 * missing / total)}%)"
+
+    lines += [
+        "",
+        "## Missing values in campsites.csv",
+        "",
+        "| Field | Missing |",
+        "|---|---|",
+    ]
+    for field in ["latitude", "loop", "site_access", "max_people", "max_vehicles", "max_vehicle_length_ft",
+                  "pets_allowed", "campfire_allowed", "shade", "checkin_time", "allowed_equipment"]:
+        lines.append(f"| {field} | {share_missing(field)} |")
+
+    lines += [
+        "",
+        "## Notes",
+        "",
+        "- **Site counts differ between NPS and RIDB.** NPS lists the sites the park advertises; RIDB lists every",
+        "  site record, including ones that are not reservable. Use RIDB's `reservable` column when checking",
+        "  availability, and NPS's count when describing the campground to users.",
+        "- **Zeros mean unknown.** RIDB stores 0 for sizes nobody measured and 0,0 for sites never placed on",
+        "  the map. `max_vehicle_length_ft`, `latitude` and `longitude` are left blank instead of 0.",
+        "- **`fee_min_per_night_usd`** is the cheapest non-group site (e.g. Seawall walk-in sites are $22,",
+        "  regular sites $30). The full list is in `fee_details`.",
+        "- **Stay limits** are not in either API. They were copied by hand from the official pages listed in",
+        "  `data/manual/stay_limits.json` and must be re-checked if the parks change their rules.",
+        "- **Seasonal closures** come from the NPS listing and change every year; refresh before relying on them.",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+if __name__ == "__main__":
+    main()
