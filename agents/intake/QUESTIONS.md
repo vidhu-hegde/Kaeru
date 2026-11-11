@@ -248,6 +248,13 @@ never hard-code them. As of Nov 10:
 | Yosemite (Upper / North Pines) | May 1 – Sep 15 | 7 nights | 30 nights |
 | Acadia (Blackwoods / Seawall) | Fri of Memorial Day weekend – Columbus Day | 14 nights | 30 nights |
 
+- **The limits are park-wide, not per campground.** In Yosemite, 7 nights is the most across
+  all Valley and Wawona campgrounds together (`stay_limit_peak_scope`). In Acadia, 14 nights
+  is across all Acadia campgrounds. A Watch on two campgrounds still gets one limit.
+- **Peak season is stored as text** (e.g. "Friday of Memorial Day weekend – Columbus Day"),
+  so code can't compare a date against it yet. Requested as real dates on Hussain's data
+  pull request (#2). Until then, the stay-limit check works out the dates itself.
+
 ## Known limits
 
 - **US phone numbers only.** Emergency contacts and text alerts need a US mobile number.
