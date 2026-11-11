@@ -30,8 +30,9 @@ Each question lists:
 
 ## Order and length
 
-**21 questions at most.** Most users see fewer: people with a booking skip Q4–Q11, and
-Q7, Q15 and Q20 show only when they apply.
+**22 questions at most.** Most users see fewer: people with a booking skip Q4–Q11, and
+Q7, Q9b, Q15 and Q20 show only when they apply. Q9b is only for people sleeping in a
+vehicle or trailer, so tent campers see 21 at most.
 
 The trip comes first because the campsite alert is what users come for:
 
@@ -79,8 +80,18 @@ until sections 2 and 3 are done.
 - Ask when: Q3 = No
 - Choices: *(date picker)*
 - Saves to: `Watch.start_date` (the first night)
-- Check: the date is in the future and the campground is open that day
-  (`closed_from` / `closed_to` in `data/clean/campgrounds.csv`).
+- Check: the date is in the future, then the campground's season from `closed_from` /
+  `closed_to` in `data/clean/campgrounds.csv`. These columns only hold the **next** closure
+  the park has announced, so the check has three answers:
+  - **Closed:** the date is between `closed_from` and `closed_to`. Say when it reopens and
+    ask again.
+  - **Unknown:** the date is in the same part of the year as the known closure, one year
+    later (e.g. North Pines is closed Oct 26, 2026 – Apr 21, 2027, so Oct 26, 2027 or later
+    is unknown). The park hasn't announced that season yet. Keep the date, and tell the
+    user "The park hasn't announced its dates for then yet. We'll keep watching, but check
+    with the park before you go."
+  - **Open:** anything else, including Upper Pines, which is open all year.
+  - Hussain's weekly data refresh (due Nov 24) keeps these dates current.
 
 **Q6. What day would you like to leave?**
 - Ask when: Q3 = No
@@ -109,10 +120,27 @@ until sections 2 and 3 are done.
 
 **Q9. What will you be sleeping in?**
 - Ask when: Q3 = No
-- Choices: A tent · An RV, van or trailer · Either is fine
+- Choices: A tent · A camper van or pickup camper · An RV or motorhome · A trailer or
+  pop-up · A fifth wheel
 - On the same screen, a checkbox: **"I need a wheelchair-accessible site."**
-- Saves to: `Watch.filters.site_types` (see [Site type mapping](#site-type-mapping)) and
-  `Watch.filters.accessible` (checked → `true`; unchecked → `null`, which means any site)
+- Saves to: `Watch.filters.site_types` and `trip.equipment` (see
+  [Site type mapping](#site-type-mapping)), and `Watch.filters.accessible` (checked →
+  `true`; unchecked → `null`, which means any site)
+- Why the site's allowed equipment matters too: 21 of the 286 bookable "standard" sites don't
+  allow RVs, and 5 don't allow tents (`allowed_equipment` in `campsites.csv`). Filtering on
+  site type alone would alert people about sites they can't use.
+
+**Q9b. About how long is your vehicle or trailer?**
+- Ask when: Q3 = No, and Q9 is not "A tent"
+- Choices: Under 20 ft · 20–24 ft · 25–30 ft · 31–35 ft · Over 35 ft · I'm not sure
+- Saves to: `trip.vehicle_length_ft` (top of the range: 20 · 24 · 30 · 35 · 40; `null` if
+  not sure)
+- Why: every bookable RV and standard site has a `max_vehicle_length_ft` (18 to 40 ft). It
+  matters: a 35 ft RV fits only 50 of the 139 RV sites.
+- If "I'm not sure": don't filter on length, and tell the user "Some sites may be too short
+  for your vehicle. Check the site's length before you book."
+- If "Over 35 ft": tell the user "Only a few sites fit vehicles this long, so openings may
+  be rare."
 
 **Q10. What's your mobile number? We'll text you the moment a campsite opens up.**
 - Ask when: Q3 = No
@@ -220,10 +248,10 @@ to your contact or you."
 
 1. One question per message. Plain words, no jargon (no "loop", "site type", "ID").
 2. Use choices wherever possible. Free text is only for names, phone numbers and emails.
-3. Show a follow-up only when it applies (the Q3 branch, Q4 depends on Q2, Q7, Q15, Q20).
+3. Show a follow-up only when it applies (the Q3 branch, Q4 depends on Q2, Q7, Q9b, Q15, Q20).
 4. Changing one answer never loses the others. Answers are saved as they are given, so a
    restart resumes at the next unanswered question.
-5. Code checks every answer (dates, trip length, phone numbers, stay limits, people). The
+5. Code checks every answer (dates, season, trip length, phone numbers, stay limits, people). The
    LLM only words the question and explains why an answer didn't pass.
 6. Intake never books, pays or contacts anyone. It only saves the profile and the Watch.
 7. Only ask for what something uses. Fitness and contact details never go into the Watch or
@@ -265,17 +293,30 @@ their answers instead, which keeps the limits coming from code.
 
 ## Site type mapping
 
-Site types found in `data/clean/campsites.csv`. We never watch `MANAGEMENT` sites (staff use)
-or group sites.
+Site types and equipment values found in `data/clean/campsites.csv`. We never watch
+`MANAGEMENT` sites (staff use) or group sites.
 
-| Q9 answer | `Watch.filters.site_types` |
-|---|---|
-| A tent | `STANDARD NONELECTRIC`, `TENT ONLY NONELECTRIC`, `WALK TO` |
-| An RV, van or trailer | `STANDARD NONELECTRIC`, `RV NONELECTRIC` |
-| Either is fine | `STANDARD NONELECTRIC`, `TENT ONLY NONELECTRIC`, `WALK TO`, `RV NONELECTRIC` |
+A site matches only when **all three** hold:
+1. its `site_type` is in the user's list,
+2. its `allowed_equipment` includes **at least one** of the user's equipment values, and
+3. if Q9b gave a length, its `max_vehicle_length_ft` is at least that length.
 
-Notes: North Pines has no tent-only sites, and `WALK TO` sites are only at Seawall. Whether
-an RV fits `STANDARD NONELECTRIC` depends on `allowed_equipment` (O5).
+| Q9 answer | `site_types` | `equipment` (any of) |
+|---|---|---|
+| A tent | `STANDARD NONELECTRIC`, `TENT ONLY NONELECTRIC`, `WALK TO` | `Tent`, `SMALL TENT`, ``LARGE TENT OVER 9X12` `` |
+| A camper van or pickup camper | `STANDARD NONELECTRIC`, `RV NONELECTRIC` | `CARAVAN/CAMPER VAN`, `PICKUP CAMPER` |
+| An RV or motorhome | `STANDARD NONELECTRIC`, `RV NONELECTRIC` | `RV` |
+| A trailer or pop-up | `STANDARD NONELECTRIC`, `RV NONELECTRIC` | `Trailer`, `POP UP` |
+| A fifth wheel | `STANDARD NONELECTRIC`, `RV NONELECTRIC` | `FIFTH WHEEL` |
+
+Notes:
+- North Pines has no tent-only sites, and `WALK TO` sites are only at Seawall.
+- The equipment values are spelled exactly as in the data, including the stray backtick in
+  ``LARGE TENT OVER 9X12` ``. Code should compare them exactly, not by guessing.
+- **Needs a schema change (O9).** The Watch format has no equipment or vehicle-length filter
+  yet, only `site_types`, `min_people`, `accessible` and `loops`. Until Francesca adds them,
+  Intake saves the answers in `trip.equipment` and `trip.vehicle_length_ft`, and alerts
+  filter on site type only.
 
 ## Stay limits
 
@@ -288,11 +329,15 @@ never hard-code them. As of Nov 10:
 | Yosemite (Upper / North Pines) | May 1 – Sep 15 | 7 nights | 30 nights |
 | Acadia (Blackwoods / Seawall) | Fri of Memorial Day weekend – Columbus Day | 14 nights | 30 nights |
 
-- **v1 trips are 1 to 4 nights**, which is under every peak limit. The stay-limit check
-  still matters for the yearly limit and for trips the same user has already saved.
 - **The limits are park-wide, not per campground.** In Yosemite, 7 nights is the most across
   all Valley and Wawona campgrounds together (`stay_limit_peak_scope`). In Acadia, 14 nights
   is across all Acadia campgrounds. A Watch on two campgrounds still gets one limit.
+- **Intake can only check one trip.** The limits count all of a person's nights in the park,
+  including bookings TrailMate can't see. So Intake checks only that *this* trip is within
+  the limit. v1 trips are 1 to 4 nights, under every peak limit, so this check always
+  passes for now. If the trip is in peak season, Intake shows a reminder instead: "The park
+  allows 7 nights in peak season, counting all your stays in Yosemite Valley and Wawona."
+  It can't check the yearly 30-night limit either.
 - **Peak season is stored as text** (e.g. "Friday of Memorial Day weekend – Columbus Day"),
   so code can't compare a date against it yet. Requested as real dates on Hussain's data
   pull request (#2). Until then, the stay-limit check works out the dates itself.
@@ -302,6 +347,9 @@ never hard-code them. As of Nov 10:
 - **One hiker per trip.** v1 plans hikes for the user only (group trips are planned for v3).
   Q8 asks how many people are staying only so the campsite fits everyone.
 - **Trips of 1 to 4 nights**, day hikes only (no overnight backpacking).
+- **No specific campsite.** A Watch covers whole campgrounds, not one site (O3).
+- **Stay limits are checked for one trip only.** TrailMate can't see the user's other
+  bookings in the park.
 - **US phone numbers only.** Emergency contacts and text alerts need a US mobile number.
   Many Yosemite visitors come from abroad, so international numbers are a likely later
   improvement. Out of scope for the class demo.
@@ -313,7 +361,21 @@ never hard-code them. As of Nov 10:
 
 ## What changed
 
-### Checked against the proposal (this version)
+### After Hussain's review (this version)
+
+| Change | Why |
+|---|---|
+| Q9 now asks the kind of vehicle (camper van, RV, trailer, fifth wheel) instead of "RV, van or trailer" | Sites list the equipment they allow. 21 of 286 standard sites don't allow RVs, and 5 don't allow tents. |
+| Added Q9b, vehicle length, for vehicle campers only | A 35 ft RV fits only 50 of the 139 RV sites. "I'm not sure" skips the length filter and warns the user. |
+| Site type mapping now also checks `allowed_equipment` and `max_vehicle_length_ft` | Hussain's answer to O5. Needs new Watch fields (O9). |
+| Removed "Either is fine" from Q9 | Equipment filtering needs to know what the user is bringing. |
+| Arrival-date check (Q5) has a third answer, "unknown" | The data only holds the next announced closure, so a date a year later can't be called open. |
+| Stay limits: Intake checks this trip only, and shows a peak-season reminder | The limits count all of a person's stays in the park, and we can't see other bookings. This also corrects the earlier claim that Intake could check the yearly limit. |
+| Closed O3 (specific campsite) and answered O5; added Hussain's view to O8; added O9 | Hussain's review. |
+
+The result: 22 questions at most, 21 for tent campers.
+
+### Checked against the proposal
 
 | Change | Why |
 |---|---|
@@ -360,7 +422,8 @@ The result: 21 questions at most (up from 18).
   `campground_ids`, `start_date`, `end_date`, `min_nights` and `contact_ref`. Filters and
   quiet hours are optional. Reservation is filled by the Confirmation Reader.
 - **Hussain (campsite numbers, stay limits):** every campsite has a `site_name`, but the
-  Watch format has no field for it (O3). Stay limits are in `campgrounds.csv` (table above).
+  Watch format has no field for it, and we dropped the option for v1 (O3). Stay limits are in
+  `campgrounds.csv` (table above).
 - **Supriya (fitness info for Safety):** still open (O2, O8).
 
 ## Open questions
@@ -372,14 +435,14 @@ The result: 21 questions at most (up from 18).
   enough for the Safety Guard's difficulty-vs-fitness check? Please confirm or replace the
   placeholder numbers and steps in the [Fitness mapping](#fitness-mapping), ideally with a
   source.
-- **O3 (Francesca, Hussain):** Do we want a specific-campsite option? It would need a new
-  `Watch.filters.site_names` field (schema change: version bump plus contracts owner
-  approval). *Suggestion: drop it for v1.*
+- **O3 (closed, dropped for v1):** No specific-campsite option. Hussain agreed in his review:
+  every site has a `site_name`, so it could be added later, but it lowers the user's chance
+  of getting an alert. Listed under [Known limits](#known-limits).
 - **O4 (answered):** Party size is capped at 6. Every non-group, non-staff site in all four
   campgrounds has `max_people` = 6 in `campsites.csv` (Nov 10 data).
-- **O5 (Hussain):** For "RV, van or trailer", do we filter on `site_type` alone or also on
-  `allowed_equipment` and `max_vehicle_length_ft`? If we use length, we also need to ask for
-  the RV's length.
+- **O5 (answered by Hussain):** Filter on `site_type` **and** `allowed_equipment`, plus
+  `max_vehicle_length_ft` when the user gives a length. Done in Q9, Q9b and the
+  [Site type mapping](#site-type-mapping). Needs O9 for alerts to use it.
 - **O6 (Francesca / user memory):** `profile` and `contacts` aren't shared formats yet. Do
   they stay inside Intake and memory, or become a `UserProfile` format? Safety and the
   Check-in timer will need to read them.
@@ -388,4 +451,11 @@ The result: 21 questions at most (up from 18).
 - **O8 (Supriya):** Altitude. Yosemite Valley is about 4,000 ft and many trails climb much
   higher, so a beginner may struggle more than the miles suggest. Is that a Safety rule on
   the trail data, or does Intake need to ask something (e.g. "Have you hiked at high
-  altitude before?")?
+  altitude before?")? Hussain's view: it can come from data, since his trails table
+  (`data/clean/trails.csv`, next PR) has `trailhead_elevation_ft` and `max_elevation_ft` for
+  all 30 trails. Intake won't ask unless Supriya decides it should.
+- **O9 (Francesca):** The equipment and vehicle-length filters from O5 need new Watch fields,
+  for example `filters.equipment: tuple[str, ...]` and
+  `filters.min_vehicle_length_ft: int | None`. That's a schema change (version bump plus
+  contracts owner approval). Until then, alerts filter on site type only, so a few RV users
+  may be told about sites they can't use.
