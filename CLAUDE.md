@@ -36,9 +36,9 @@ Render/Railway. Class project, demo Thu 3 Dec 2026.
   and send typed `Event`s to the Orchestrator.
 - All LLM calls go through ONE runner wrapper: tracing, token counts, tool allow-list,
   timeout, retry, fallback.
-- Shared data formats live in `src/tripcopilot/contracts/` (Pydantic v2). They are the API
+- Shared data formats live in `schemas/` (Pydantic v2). They are the API
   between workstreams. Changing one needs a PR approved by the contracts owner + affected owners,
-  a `schema_version` bump, and a line in `contracts/CHANGELOG.md`.
+  a `schema_version` bump, and a line in `schemas/CHANGELOG.md`.
 - External services sit behind small interfaces (ports) with a real adapter and a fake one.
   Tests use fakes; live calls only in tests marked `live`.
 
@@ -49,19 +49,19 @@ health/fitness data, or location. Token use per agent is measured by the runner 
 reported in `docs/context_tokens.md`.
 
 ## Repo layout
-src/tripcopilot/
-  contracts/      shared data formats + Event envelope + JSON Schema export
-  orchestrator/   graph, routing table, event triggers, review loop, loop guard
-  agents/         one folder per agent (intake, planner, safety, reviewer, ...)
-  monitor/        availability monitor, snapshots, replay
-  notifier/       channels, quiet hours, message writer
-  adapters/       recreation_gov, ridb, nps, nws, twilio, smtp, ...
-  llm/            runner wrapper
-mcp_server/       MCP math tools
+Top-level folders (owners in the README table). No `src/` folder.
+schemas/          shared data formats + Event envelope + JSON Schema export
+orchestrator/     graph, routing table, event triggers, review loop, loop guard
+agents/           one module per agent (intake, planner, safety, reviewer, ...)
+monitor/          availability monitor, snapshots, replay (adapters inside)
+notifier/         channels, quiet hours, message writer (adapters inside)
+llm/              runner wrapper
+tools/            MCP server and math tools
+scripts/          data download and build scripts
 app/              web app
 prompts/          every prompt as a versioned file
-data/             curated trails, snapshots (small, committed), fixtures
-tests/            unit/ contract/ integration/ eval/
+data/             raw/ clean/ manual/, snapshots/ (small, committed)
+tests/            one subfolder per owner (e.g. tests/francesca/) + harness
 eval/             test sets, harness, results/
 docs/             STATUS.md, contracts.md, decisions/ (one-page ADRs), IMPROVEMENTS.md,
                   AI_USE.md, report/
@@ -82,6 +82,6 @@ docs/             STATUS.md, contracts.md, decisions/ (one-page ADRs), IMPROVEME
 - Log every fix that came from a failed test in `docs/IMPROVEMENTS.md` (before → change → after).
 
 ## Commands
-- Tests (offline): `pytest -m "not live"`
+- Tests (offline), from the repo root: `python -m pytest -m "not live"`
 - All evals + results table: `python -m eval.run_all`   (owner: orchestration)
-- Monitor in replay: `python -m tripcopilot.monitor --replay <snapshot_dir>`
+- Monitor in replay: `python -m monitor --replay <snapshot_dir>`
