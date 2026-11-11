@@ -1,0 +1,2 @@
+# Python dependencies. Add each package (with a version) when you first use it.
+# The data scripts in scripts/ use only the standard library, so nothing is needed yet.
