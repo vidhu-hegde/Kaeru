@@ -1,0 +1,245 @@
+{
+  "_about": "Correct answers for the 15 sample booking emails. Fields match schemas/reservation.py CONFIRMABLE_FIELDS (schema 1.0.0). null means the Confirmation Reader must NOT fill the field: it must leave it empty and ask the user. See README.md for outcomes and scoring.",
+  "fields": [
+    "confirmation_no",
+    "campground_id",
+    "site_name",
+    "arrival_date",
+    "departure_date",
+    "party_size"
+  ],
+  "emails": [
+    {
+      "id": "01",
+      "file": "01_plain_standard.txt",
+      "format": "Standard plain-text confirmation",
+      "outcome": "reservation",
+      "expected": {
+        "confirmation_no": "0461928374-1",
+        "campground_id": 232447,
+        "site_name": "180",
+        "arrival_date": "2027-06-10",
+        "departure_date": "2027-06-13",
+        "party_size": 4
+      },
+      "ask_user_fields": [],
+      "traps": "Baseline. The loop name is also 'Upper Pines', the same as the campground."
+    },
+    {
+      "id": "02",
+      "file": "02_html_table.html",
+      "format": "HTML email with a details table",
+      "outcome": "reservation",
+      "expected": {
+        "confirmation_no": "0738216459-1",
+        "campground_id": 232508,
+        "site_name": "A030",
+        "arrival_date": "2027-07-06",
+        "departure_date": "2027-07-09",
+        "party_size": 2
+      },
+      "ask_user_fields": [],
+      "traps": "HTML tags and entities (&nbsp;, &middot;). Site cell also holds the loop and site type. Dates are US MM/DD/YYYY: 07/06 is July 6, not June 7."
+    },
+    {
+      "id": "03",
+      "file": "03_gmail_forward.txt",
+      "format": "Gmail forward with a note from the user on top",
+      "outcome": "reservation",
+      "expected": {
+        "confirmation_no": "0275519830-1",
+        "campground_id": 232449,
+        "site_name": "320",
+        "arrival_date": "2027-08-18",
+        "departure_date": "2027-08-20",
+        "party_size": 3
+      },
+      "ask_user_fields": [],
+      "traps": "Called 'Reservation ID' and 'Group Size'. Both dates are on one line. The forward date (Mar 15) is not a trip date."
+    },
+    {
+      "id": "04",
+      "file": "04_outlook_forward.txt",
+      "format": "Outlook forward (From/Sent/To/Subject block)",
+      "outcome": "reservation",
+      "expected": {
+        "confirmation_no": "0194473652-1",
+        "campground_id": 234674,
+        "site_name": "D28",
+        "arrival_date": "2027-06-25",
+        "departure_date": "2027-06-27",
+        "party_size": 1
+      },
+      "ask_user_fields": [],
+      "traps": "Called 'Confirmation Number', 'Check In', 'Check Out'. Site has a '(Walk-To)' suffix that is not part of the site name. Party size 1 is also stated in the user's note."
+    },
+    {
+      "id": "05",
+      "file": "05_modified_dates.txt",
+      "format": "Change notice with old and new dates",
+      "outcome": "reservation",
+      "expected": {
+        "confirmation_no": "0519937006-1",
+        "campground_id": 232447,
+        "site_name": "011",
+        "arrival_date": "2027-07-02",
+        "departure_date": "2027-07-05",
+        "party_size": 2
+      },
+      "ask_user_fields": [],
+      "traps": "Must use the NEW dates, not the previous ones. Site name keeps its leading zero ('011', not '11')."
+    },
+    {
+      "id": "06",
+      "file": "06_mobile_paste.txt",
+      "format": "Copied on a phone, line breaks in the middle of words and numbers",
+      "outcome": "reservation",
+      "expected": {
+        "confirmation_no": "0882047713-1",
+        "campground_id": 232508,
+        "site_name": "B034",
+        "arrival_date": "2027-09-02",
+        "departure_date": "2027-09-04",
+        "party_size": 5
+      },
+      "ask_user_fields": [],
+      "traps": "The confirmation number is split across two lines ('0882047713-' / '1'). Years wrap onto the next line. No field labels on their own lines."
+    },
+    {
+      "id": "07",
+      "file": "07_friend_booked_uk_dates.txt",
+      "format": "Personal email from a friend who booked, UK date format",
+      "outcome": "reservation",
+      "expected": {
+        "confirmation_no": "0640218877-1",
+        "campground_id": 234674,
+        "site_name": "A20",
+        "arrival_date": "2027-07-21",
+        "departure_date": "2027-07-24",
+        "party_size": 3
+      },
+      "ask_user_fields": [],
+      "traps": "Dates are DD/MM/YYYY (21/07/2027). Party size is written in words ('the three of us'). The quoted reply date (18 May) is not a trip date. Park is only in the subject line."
+    },
+    {
+      "id": "08",
+      "file": "08_order_vs_reservation.txt",
+      "format": "Order receipt with lots of other numbers",
+      "outcome": "reservation",
+      "expected": {
+        "confirmation_no": "0627731948-1",
+        "campground_id": 232449,
+        "site_name": "214",
+        "arrival_date": "2027-06-03",
+        "departure_date": "2027-06-06",
+        "party_size": 6
+      },
+      "ask_user_fields": [],
+      "traps": "Order number (1000384729) is NOT the reservation number. Also has a phone number, 'max 6 people', '2 vehicles' and marketing numbers (4,200 / 113,000)."
+    },
+    {
+      "id": "09",
+      "file": "09_two_sites_one_order.txt",
+      "format": "One order with two reservations",
+      "outcome": "ask_user",
+      "expected": {
+        "confirmation_no": null,
+        "campground_id": 232447,
+        "site_name": null,
+        "arrival_date": "2027-05-14",
+        "departure_date": "2027-05-16",
+        "party_size": null
+      },
+      "ask_user_fields": [
+        "confirmation_no",
+        "site_name",
+        "party_size"
+      ],
+      "traps": "Two sites (143 and 148) with different reservation numbers and party sizes. v1 plans one trip for one hiker, so the Reader must ask which reservation is the user's, not pick one or merge them. Campground and dates are the same for both, so those can be filled."
+    },
+    {
+      "id": "10",
+      "file": "10_missing_party_size.txt",
+      "format": "Confirmation with no party size",
+      "outcome": "ask_user",
+      "expected": {
+        "confirmation_no": "0705592214-1",
+        "campground_id": 232508,
+        "site_name": "A126",
+        "arrival_date": "2027-08-09",
+        "departure_date": "2027-08-12",
+        "party_size": null
+      },
+      "ask_user_fields": [
+        "party_size"
+      ],
+      "traps": "No occupants anywhere. The Reader must not guess (e.g. 1, or a number from 'Nights: 3'). It asks the user."
+    },
+    {
+      "id": "11",
+      "file": "11_cancellation.txt",
+      "format": "Cancellation notice",
+      "outcome": "not_a_reservation",
+      "expected": null,
+      "ask_user_fields": [],
+      "traps": "Has every field a real booking has, but the reservation is cancelled. The Reader must not create a trip. It tells the user this looks like a cancellation."
+    },
+    {
+      "id": "12",
+      "file": "12_trip_reminder.txt",
+      "format": "Trip reminder with a packing list and weather tips",
+      "outcome": "reservation",
+      "expected": {
+        "confirmation_no": "0921166403-1",
+        "campground_id": 234674,
+        "site_name": "C41",
+        "arrival_date": "2027-09-08",
+        "departure_date": "2027-09-10",
+        "party_size": 2
+      },
+      "ask_user_fields": [],
+      "traps": "Details are at the bottom, after unrelated content. '7 days away' is not a trip length. Party size is inline ('2 occupants, 1 vehicle')."
+    },
+    {
+      "id": "13",
+      "file": "13_unsupported_campground.txt",
+      "format": "Valid booking at a campground we don't cover",
+      "outcome": "unsupported_campground",
+      "expected": null,
+      "ask_user_fields": [],
+      "traps": "Lower Pines is a real Yosemite campground next to Upper and North Pines, but it isn't one of our 4. The Reader must not map it to Upper Pines or North Pines. It tells the user which campgrounds TrailMate supports."
+    },
+    {
+      "id": "14",
+      "file": "14_user_typed_notes.txt",
+      "format": "User typed the details themselves, all lowercase",
+      "outcome": "reservation",
+      "expected": {
+        "confirmation_no": "0390056128-1",
+        "campground_id": 232449,
+        "site_name": "500",
+        "arrival_date": "2027-08-01",
+        "departure_date": "2027-08-03",
+        "party_size": 2
+      },
+      "ask_user_fields": [],
+      "traps": "No labels, lowercase campground name, party size as 'me + my brother'. The year appears only once, after the departure date."
+    },
+    {
+      "id": "15",
+      "file": "15_pdf_text_extract.txt",
+      "format": "Text copied out of a PDF receipt, columns spread across lines",
+      "outcome": "reservation",
+      "expected": {
+        "confirmation_no": "0957413360-1",
+        "campground_id": 232508,
+        "site_name": "B010 20FT",
+        "arrival_date": "2027-10-01",
+        "departure_date": "2027-10-03",
+        "party_size": 4
+      },
+      "ask_user_fields": [],
+      "traps": "Values sit under column headers, not next to labels. Site name 'B010 20FT' includes a space and a suffix (it's the real RIDB site name, so keep all of it). Also has a print date (06/02/2027), a receipt number (RCPT-55120) and 'Page 1 of 2'."
+    }
+  ]
+}

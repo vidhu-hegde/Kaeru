@@ -1,0 +1,26 @@
+From: Recreation.gov <reservations@recreation.example>
+To: taylor.brooks@example.com
+Date: Tue, 15 Dec 2026 07:01:33 -0800
+Subject: Your order is confirmed (2 reservations)
+
+Thanks, Taylor! Your order includes 2 reservations.
+
+Order Number: 1000271603
+
+RESERVATION 1 OF 2
+Upper Pines, Yosemite National Park
+Reservation #: 0312840571-1
+Site: 143
+Arrival: Fri, May 14, 2027
+Departure: Sun, May 16, 2027
+Occupants: 6
+
+RESERVATION 2 OF 2
+Upper Pines, Yosemite National Park
+Reservation #: 0312840571-2
+Site: 148
+Arrival: Fri, May 14, 2027
+Departure: Sun, May 16, 2027
+Occupants: 4
+
+Order Total: $144.00

@@ -1,0 +1,17 @@
+From: Recreation.gov <reservations@recreation.example>
+To: maya.chen@example.com
+Date: Wed, 10 Mar 2027 14:15:22 -0800
+Subject: Your reservation has been cancelled
+
+Hi Maya,
+
+Your reservation has been cancelled as requested.
+
+Reservation #: 0459870122-1
+Upper Pines, Yosemite National Park
+Site: 197
+Original dates: Tue, Jul 20, 2027 - Thu, Jul 22, 2027
+Occupants: 3
+
+Refund: $62.00 ($72.00 paid, less $10.00 cancellation fee)
+Refunds go back to your original payment method in 5-10 business days.
