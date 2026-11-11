@@ -12,7 +12,7 @@ Change rules and version history: `schemas/CHANGELOG.md`. Current version: **1.0
 | **Watch** | "Tell me when a site matching these dates/filters opens." Has a nickname, campgrounds, dates, min nights, filters, a contact ID and optional quiet hours. | App (user creates it) | Availability Monitor; Notifier (nickname and quiet hours only) |
 | **Opening** | One campsite that just became free for dates matching a Watch. Its `opening_id` is the dedupe key. No link inside: code builds it. | Availability Monitor | Orchestrator, Notifier |
 | **Reservation** | What was read from the user's booking email, plus which fields the user has confirmed. Planning starts only when all are confirmed. | Intake agent | Planner, Safety, Check-in timer |
-| **Conditions** | Weather and daylight for one park and day. | Weather tool (adapter) | Planner, Safety |
+| **Conditions** | Weather, daylight and closures (campground, road, trail) for one park and day. Every value has its own source and time (`field_provenance`); every closure has its own too. | Weather and closure tools | Planner, Safety |
 | **HikePlan** | 1–3 hikes per day with distance, climb, times. Numbers come from tools. | Planner | Safety, Reviewer, app |
 | **SafetyResult** | Pass or flag from the fixed safety rules, the numbers used, and a plain-words explanation (the only LLM-written part). | Safety agent | Reviewer, Orchestrator, app |
 | **CheckIn** | "Be back by this time; check in." Tracks pending / checked in / overdue / escalated. | Check-in timer | Orchestrator, Notifier |

@@ -120,6 +120,36 @@ CASES = [
         "conditions daylight does not match sun times",
     ),
     ("conditions", _set("park_code", "zion"), "conditions unknown park"),
+    (
+        "conditions",
+        _set("field_provenance.wind_mph.fetched_at", "2026-11-11T16:00:00"),
+        "one value has a naive time",
+    ),
+    (
+        "conditions",
+        _set("field_provenance.wind_mph.source", ""),
+        "one value has an empty source",
+    ),
+    (
+        "conditions",
+        _set(
+            "field_provenance.shoe_size",
+            {"source": "x", "fetched_at": "2026-11-11T16:00:00Z"},
+        ),
+        "source given for an unknown value",
+    ),
+    ("conditions", _set("closures.0.kind", "volcano"), "unknown closure kind"),
+    (
+        "conditions",
+        _set("closures.0.ends_on", "2027-05-01"),
+        "closure ends before it starts",
+    ),
+    (
+        "conditions",
+        _set("closures.0.provenance.fetched_at", "2026-11-11T16:02:00"),
+        "closure with a naive time",
+    ),
+    ("conditions", _set("closures.0.status", ""), "closure with an empty status"),
     # HikePlan
     ("hike_plan", _set("days", []), "hike plan with no days"),
     ("hike_plan", _set("days.0.hikes", []), "hike day with no hikes"),
@@ -195,3 +225,41 @@ def test_reservation_confirmed_only_when_every_field_confirmed():
     assert validate("reservation", data).is_fully_confirmed
     data["user_confirmed_fields"] = ["confirmation_no"]
     assert not validate("reservation", data).is_fully_confirmed
+
+
+def test_conditions_value_without_its_own_source_rejected():
+    for field in (
+        "temp_high_f",
+        "temp_low_f",
+        "precip_chance_pct",
+        "wind_mph",
+        "nws_alerts",
+        "sunrise",
+        "sunset",
+        "daylight_minutes",
+    ):
+        data = load_example("conditions")
+        del data["field_provenance"][field]
+        with pytest.raises(ValidationError, match=field):
+            validate("conditions", data)
+
+
+def test_conditions_without_field_provenance_rejected():
+    data = load_example("conditions")
+    del data["field_provenance"]
+    with pytest.raises(ValidationError):
+        validate("conditions", data)
+
+
+def test_closure_without_provenance_rejected():
+    data = load_example("conditions")
+    del data["closures"][0]["provenance"]
+    with pytest.raises(ValidationError):
+        validate("conditions", data)
+
+
+def test_conditions_closures_are_optional_and_open_ended_closure_is_valid():
+    data = load_example("conditions")
+    assert validate("conditions", data).closures[0].ends_on is None
+    data["closures"] = []
+    assert validate("conditions", data).closures == ()
