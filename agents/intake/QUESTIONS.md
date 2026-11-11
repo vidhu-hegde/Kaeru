@@ -1,7 +1,7 @@
-# Intake agent — questions (Draft 3)
+# Intake agent — questions
 
 **Owner:** Sahana Jay · **Workstream:** Planning and memory · **Due:** Fri Nov 13
-**Status:** Draft 3, waiting for team input (see [Open questions](#open-questions))
+**Status:** Waiting for team input on the [Open questions](#open-questions)
 
 Intake builds the user's profile, fitness info, emergency contacts and, if they have no
 booking yet, a campsite **Watch**. It asks **one question at a time**, in plain words, and
