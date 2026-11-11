@@ -159,7 +159,7 @@ def main() -> None:
         for field in row:
             name, url, when = field_source.get(field, nps_src)
             sources.append({"table": "campgrounds", "record_id": fid, "field": field,
-                            "source": name, "source_url": url, "retrieved": when})
+                            "source": name, "source_url": url, "fetched_at": when})
 
         for s in sites:
             campsites.append({
@@ -187,7 +187,7 @@ def main() -> None:
                 "checkin_time": attr(s, "Checkin Time"),
                 "checkout_time": attr(s, "Checkout Time"),
                 "source_url": ridb_meta["source"] + "/campsites",
-                "retrieved": ridb_meta["fetched_at"],
+                "fetched_at": ridb_meta["fetched_at"],
             })
 
         # --- quality checks for this campground ---

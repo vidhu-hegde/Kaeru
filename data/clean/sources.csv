@@ -1,4 +1,4 @@
-table,record_id,field,source,source_url,retrieved
+table,record_id,field,source,source_url,fetched_at
 campgrounds,232447,campground_id,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232447,2026-11-10 23:08 UTC
 campgrounds,232447,name,our project list (scripts/common.py),,
 campgrounds,232447,park,our project list (scripts/common.py),,
