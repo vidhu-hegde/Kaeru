@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "trip_id": "t-001",
+  "days": [
+    {
+      "date": "2027-06-12",
+      "hikes": [
+        {
+          "trail_id": "mist-trail",
+          "name": "Mist Trail to Vernal Fall",
+          "distance_miles": 2.4,
+          "elevation_gain_ft": 1000,
+          "est_duration_minutes": 180,
+          "start_time": "2027-06-12T08:00:00-07:00",
+          "turnaround_time": "2027-06-12T10:00:00-07:00",
+          "expected_return": "2027-06-12T11:00:00-07:00",
+          "provenance": {
+            "source": "mcp:math_tools",
+            "fetched_at": "2026-11-11T16:00:00Z"
+          }
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "planner agent",
+    "fetched_at": "2026-11-11T16:00:00Z"
+  }
+}

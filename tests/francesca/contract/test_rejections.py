@@ -1,0 +1,197 @@
+"""Bad data must be rejected, loudly. Each case breaks one valid example in one way."""
+
+import pytest
+from contract_helpers import EXAMPLES, load_example
+from pydantic import ValidationError
+
+import schemas
+
+
+def validate(file_name: str, data: dict):
+    return schemas.ALL_MODELS[EXAMPLES[file_name]].model_validate(data)
+
+
+# ---- rules that apply to every model -------------------------------------
+
+
+@pytest.mark.parametrize("file_name", EXAMPLES)
+def test_missing_provenance_rejected(file_name):
+    data = load_example(file_name)
+    del data["provenance"]
+    with pytest.raises(ValidationError):
+        validate(file_name, data)
+
+
+@pytest.mark.parametrize("file_name", EXAMPLES)
+def test_naive_fetched_at_rejected(file_name):
+    data = load_example(file_name)
+    data["provenance"]["fetched_at"] = "2026-11-11T16:00:00"  # no timezone
+    with pytest.raises(ValidationError):
+        validate(file_name, data)
+
+
+@pytest.mark.parametrize("file_name", EXAMPLES)
+def test_empty_source_rejected(file_name):
+    data = load_example(file_name)
+    data["provenance"]["source"] = ""
+    with pytest.raises(ValidationError):
+        validate(file_name, data)
+
+
+@pytest.mark.parametrize("file_name", EXAMPLES)
+def test_unknown_field_rejected(file_name):
+    data = load_example(file_name)
+    data["surprise"] = 1
+    with pytest.raises(ValidationError):
+        validate(file_name, data)
+
+
+@pytest.mark.parametrize("file_name", EXAMPLES)
+def test_wrong_schema_version_rejected(file_name):
+    data = load_example(file_name)
+    data["schema_version"] = "0.0.1"
+    with pytest.raises(ValidationError):
+        validate(file_name, data)
+
+
+# ---- rules specific to one model -----------------------------------------
+
+
+def _set(path: str, value):
+    """Return a function that sets data[a][b]... = value (path is 'a.b')."""
+
+    def step(container, key: str):
+        return container[int(key)] if isinstance(container, list) else container[key]
+
+    def change(data: dict) -> None:
+        keys = path.split(".")
+        for key in keys[:-1]:
+            data = step(data, key)
+        last = keys[-1]
+        if isinstance(data, list):
+            data[int(last)] = value
+        else:
+            data[last] = value
+
+    return change
+
+
+CASES = [
+    # Watch
+    ("watch", _set("end_date", "2027-06-09"), "watch end before start"),
+    ("watch", _set("end_date", "2027-06-10"), "watch end equals start"),
+    ("watch", _set("min_nights", 0), "watch min_nights zero"),
+    ("watch", _set("min_nights", 30), "watch min_nights longer than the date range"),
+    ("watch", _set("campground_ids", [999]), "watch unknown campground"),
+    ("watch", _set("campground_ids", []), "watch with no campgrounds"),
+    ("watch", _set("quiet_hours.timezone", "Mars/Olympus"), "watch bad timezone"),
+    (
+        "watch",
+        _set("quiet_hours.end", "22:00:00"),
+        "watch quiet hours start equals end",
+    ),
+    # Opening
+    ("opening", _set("end_date", "2027-06-12"), "opening end equals start"),
+    ("opening", _set("nights", 5), "opening nights do not match dates"),
+    ("opening", _set("first_seen_at", "2026-11-11T16:05:00"), "opening naive datetime"),
+    # Reservation
+    (
+        "reservation",
+        _set("departure_date", "2027-06-12"),
+        "reservation departure equals arrival",
+    ),
+    ("reservation", _set("party_size", 0), "reservation party size zero"),
+    (
+        "reservation",
+        _set("user_confirmed_fields", ["shoe_size"]),
+        "reservation unknown confirmed field",
+    ),
+    # Conditions
+    ("conditions", _set("precip_chance_pct", 120), "conditions precipitation over 100"),
+    ("conditions", _set("temp_low_f", 90.0), "conditions low above high"),
+    (
+        "conditions",
+        _set("sunset", "2027-06-12T04:00:00-07:00"),
+        "conditions sunset before sunrise",
+    ),
+    (
+        "conditions",
+        _set("daylight_minutes", 100),
+        "conditions daylight does not match sun times",
+    ),
+    ("conditions", _set("park_code", "zion"), "conditions unknown park"),
+    # HikePlan
+    ("hike_plan", _set("days", []), "hike plan with no days"),
+    ("hike_plan", _set("days.0.hikes", []), "hike day with no hikes"),
+    (
+        "hike_plan",
+        _set("days.0.hikes.0.expected_return", "2027-06-12T07:00:00-07:00"),
+        "return before start",
+    ),
+    ("hike_plan", _set("days.0.hikes.0.distance_miles", 0), "hike distance zero"),
+    (
+        "hike_plan",
+        _set("days.0.hikes.0.start_time", "2027-06-12T08:00:00"),
+        "hike naive start",
+    ),
+    # SafetyResult
+    ("safety_result", _set("status", "pass"), "status pass while a rule failed"),
+    ("safety_result", _set("status", "maybe"), "unknown status"),
+    # CheckIn
+    ("check_in", _set("status", "checked_in"), "checked in without a time"),
+    (
+        "check_in",
+        _set("checked_in_at", "2027-06-12T10:30:00-07:00"),
+        "pending with a check-in time",
+    ),
+    ("check_in", _set("grace_minutes", -5), "negative grace"),
+    # Alert
+    ("alert", _set("link", None), "campsite alert without link"),
+    (
+        "alert",
+        _set("link", "http://www.recreation.gov/x"),
+        "campsite alert with non-https link",
+    ),
+    ("alert", _set("channel", "pigeon"), "unknown channel"),
+    ("alert", _set("kind", "gossip"), "unknown alert kind"),
+    # Event
+    ("event", _set("type", "AlertSent"), "event type does not match its payload"),
+    ("event", _set("type", "Nonsense"), "unknown event type"),
+]
+
+
+@pytest.mark.parametrize("file_name,change,why", CASES, ids=[c[2] for c in CASES])
+def test_bad_example_rejected(file_name, change, why):
+    data = load_example(file_name)
+    change(data)
+    with pytest.raises(ValidationError):
+        validate(file_name, data)
+
+
+def test_hike_day_with_four_hikes_rejected():
+    data = load_example("hike_plan")
+    data["days"][0]["hikes"] = data["days"][0]["hikes"] * 4
+    with pytest.raises(ValidationError):
+        validate("hike_plan", data)
+
+
+def test_safety_flag_with_all_rules_passing_rejected():
+    data = load_example("safety_result")
+    for rule in data["rule_results"]:
+        rule["passed"] = True
+    with pytest.raises(ValidationError):  # status is still "flag"
+        validate("safety_result", data)
+
+
+def test_late_hiker_alert_does_not_need_a_link():
+    data = load_example("alert")
+    data["kind"] = "late_hiker"
+    data["link"] = None
+    assert validate("alert", data).link is None
+
+
+def test_reservation_confirmed_only_when_every_field_confirmed():
+    data = load_example("reservation")
+    assert validate("reservation", data).is_fully_confirmed
+    data["user_confirmed_fields"] = ["confirmation_no"]
+    assert not validate("reservation", data).is_fully_confirmed

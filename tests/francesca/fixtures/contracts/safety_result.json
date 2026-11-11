@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "t-001",
+  "status": "flag",
+  "rule_results": [
+    {
+      "rule_id": "daylight_buffer",
+      "passed": true,
+      "values": {
+        "return_minutes_before_sunset": 565
+      }
+    },
+    {
+      "rule_id": "max_daily_elevation",
+      "passed": false,
+      "values": {
+        "gain_ft": 4200,
+        "limit_ft": 3000
+      }
+    }
+  ],
+  "explanation": "Today's total climb is above the daily limit, so the plan was flagged.",
+  "provenance": {
+    "source": "safety rules",
+    "fetched_at": "2026-11-11T16:00:00Z"
+  }
+}

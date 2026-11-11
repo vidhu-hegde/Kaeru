@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "watch_id": "w-001",
+  "nickname": "June pines trip",
+  "campground_ids": [
+    232447,
+    232449
+  ],
+  "start_date": "2027-06-10",
+  "end_date": "2027-06-17",
+  "min_nights": 2,
+  "filters": {
+    "site_types": [
+      "STANDARD NONELECTRIC"
+    ],
+    "min_people": 4,
+    "accessible": null,
+    "loops": []
+  },
+  "contact_ref": "contact-001",
+  "quiet_hours": {
+    "start": "22:00:00",
+    "end": "07:00:00",
+    "timezone": "America/Los_Angeles"
+  },
+  "active": true,
+  "provenance": {
+    "source": "example fixture",
+    "fetched_at": "2026-11-11T16:00:00Z"
+  }
+}

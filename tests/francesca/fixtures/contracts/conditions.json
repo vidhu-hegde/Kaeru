@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "park_code": "yose",
+  "date": "2027-06-12",
+  "temp_high_f": 78.0,
+  "temp_low_f": 48.0,
+  "precip_chance_pct": 10,
+  "wind_mph": 6.0,
+  "nws_alerts": [],
+  "sunrise": "2027-06-12T05:40:00-07:00",
+  "sunset": "2027-06-12T20:25:00-07:00",
+  "daylight_minutes": 885,
+  "provenance": {
+    "source": "nws",
+    "fetched_at": "2026-11-11T16:00:00Z"
+  }
+}
