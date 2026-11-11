@@ -13,7 +13,7 @@ Writes:
 
 import json
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import common
 from common import ROOT, get_json, load_key
@@ -27,15 +27,35 @@ CAMPGROUNDS = {fid: (c["park"], c["name"]) for fid, c in common.CAMPGROUNDS.item
 
 # Facility fields that matter to our app (the rest are kept in the raw file).
 FACILITY_FIELDS = [
-    "FacilityName", "FacilityDescription", "FacilityDirections", "FacilityLatitude",
-    "FacilityLongitude", "FacilityPhone", "FacilityEmail", "FacilityReservationURL",
-    "FacilityUseFeeDescription", "FacilityAdaAccess", "StayLimit", "Reservable",
-    "FACILITYADDRESS", "ACTIVITY", "MEDIA", "LINK",
+    "FacilityName",
+    "FacilityDescription",
+    "FacilityDirections",
+    "FacilityLatitude",
+    "FacilityLongitude",
+    "FacilityPhone",
+    "FacilityEmail",
+    "FacilityReservationURL",
+    "FacilityUseFeeDescription",
+    "FacilityAdaAccess",
+    "StayLimit",
+    "Reservable",
+    "FACILITYADDRESS",
+    "ACTIVITY",
+    "MEDIA",
+    "LINK",
 ]
 CAMPSITE_FIELDS = [
-    "CampsiteName", "CampsiteType", "TypeOfUse", "Loop", "CampsiteLatitude",
-    "CampsiteLongitude", "CampsiteReservable", "CampsiteAccessible", "ATTRIBUTES",
-    "PERMITTEDEQUIPMENT", "ENTITYMEDIA",
+    "CampsiteName",
+    "CampsiteType",
+    "TypeOfUse",
+    "Loop",
+    "CampsiteLatitude",
+    "CampsiteLongitude",
+    "CampsiteReservable",
+    "CampsiteAccessible",
+    "ATTRIBUTES",
+    "PERMITTEDEQUIPMENT",
+    "ENTITYMEDIA",
 ]
 
 
@@ -46,7 +66,9 @@ def get(path: str, key: str, **params) -> dict:
 def fetch_campsites(facility_id: int, key: str) -> list[dict]:
     sites, offset = [], 0
     while True:
-        page = get(f"/facilities/{facility_id}/campsites", key, limit=PAGE_SIZE, offset=offset)
+        page = get(
+            f"/facilities/{facility_id}/campsites", key, limit=PAGE_SIZE, offset=offset
+        )
         sites.extend(page["RECDATA"])
         total = page["METADATA"]["RESULTS"]["TOTAL_COUNT"]
         offset += PAGE_SIZE
@@ -84,7 +106,10 @@ def build_report(results: dict, fetched_at: str) -> str:
         "|---|" + "---|" * len(CAMPGROUNDS),
     ]
     for field in FACILITY_FIELDS:
-        row = ["yes" if is_filled(results[fid]["facility"].get(field)) else "**missing**" for fid in CAMPGROUNDS]
+        row = [
+            "yes" if is_filled(results[fid]["facility"].get(field)) else "**missing**"
+            for fid in CAMPGROUNDS
+        ]
         lines.append(f"| {field} | " + " | ".join(row) + " |")
 
     lines += [
@@ -93,7 +118,9 @@ def build_report(results: dict, fetched_at: str) -> str:
         "",
         "| | " + " | ".join(name for _, name in CAMPGROUNDS.values()) + " |",
         "|---|" + "---|" * len(CAMPGROUNDS),
-        "| Number of campsites | " + " | ".join(str(len(results[fid]["campsites"])) for fid in CAMPGROUNDS) + " |",
+        "| Number of campsites | "
+        + " | ".join(str(len(results[fid]["campsites"])) for fid in CAMPGROUNDS)
+        + " |",
     ]
     for field in CAMPSITE_FIELDS:
         row = []
@@ -103,8 +130,14 @@ def build_report(results: dict, fetched_at: str) -> str:
         lines.append(f"| {field} | " + " | ".join(row) + " |")
 
     # Attributes (e.g. "Max Num of People") are stored as a list of name/value pairs.
-    attr_names = sorted({a["AttributeName"] for fid in CAMPGROUNDS
-                         for s in results[fid]["campsites"] for a in s.get("ATTRIBUTES") or []})
+    attr_names = sorted(
+        {
+            a["AttributeName"]
+            for fid in CAMPGROUNDS
+            for s in results[fid]["campsites"]
+            for a in s.get("ATTRIBUTES") or []
+        }
+    )
     lines += [
         "",
         "## Campsite attributes",
@@ -118,8 +151,17 @@ def build_report(results: dict, fetched_at: str) -> str:
         row = []
         for fid in CAMPGROUNDS:
             sites = results[fid]["campsites"]
-            values = [next((a["AttributeValue"] for a in s.get("ATTRIBUTES") or []
-                            if a["AttributeName"] == attr), None) for s in sites]
+            values = [
+                next(
+                    (
+                        a["AttributeValue"]
+                        for a in s.get("ATTRIBUTES") or []
+                        if a["AttributeName"] == attr
+                    ),
+                    None,
+                )
+                for s in sites
+            ]
             have = sum(is_filled(v) for v in values)
             zeros = sum(str(v).strip() == "0" for v in values)
             cell = pct(have, len(sites))
@@ -133,21 +175,35 @@ def build_report(results: dict, fetched_at: str) -> str:
 def main() -> None:
     key = load_key("RIDB_API_KEY")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    fetched_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    fetched_at = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
     results = {}
     for fid, (park, name) in CAMPGROUNDS.items():
         print(f"Downloading {name} ({park}, RIDB {fid})...")
         facility = get(f"/facilities/{fid}", key, full="true")
         campsites = fetch_campsites(fid, key)
-        meta = {"source": f"{BASE_URL}/facilities/{fid}", "fetched_at": fetched_at, "park": park}
+        meta = {
+            "source": f"{BASE_URL}/facilities/{fid}",
+            "fetched_at": fetched_at,
+            "park": park,
+        }
         (OUT_DIR / f"facility_{fid}.json").write_text(
-            json.dumps({"_meta": meta, "data": facility}, indent=2), encoding="utf-8")
+            json.dumps({"_meta": meta, "data": facility}, indent=2), encoding="utf-8"
+        )
         (OUT_DIR / f"campsites_{fid}.json").write_text(
-            json.dumps({"_meta": {**meta, "source": meta["source"] + "/campsites"}, "data": campsites},
-                       indent=2), encoding="utf-8")
+            json.dumps(
+                {
+                    "_meta": {**meta, "source": meta["source"] + "/campsites"},
+                    "data": campsites,
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
         results[fid] = {"facility": facility, "campsites": campsites}
         print(f"   {len(campsites)} campsites")
-    (OUT_DIR / "field_report.md").write_text(build_report(results, fetched_at), encoding="utf-8")
+    (OUT_DIR / "field_report.md").write_text(
+        build_report(results, fetched_at), encoding="utf-8"
+    )
     print(f"Done. Files are in {OUT_DIR.relative_to(ROOT)}")
 
 
