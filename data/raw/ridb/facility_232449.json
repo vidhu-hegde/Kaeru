@@ -1,0 +1,268 @@
+{
+  "_meta": {
+    "source": "https://ridb.recreation.gov/api/v1/facilities/232449",
+    "fetched_at": "2026-11-10 23:08 UTC",
+    "park": "Yosemite"
+  },
+  "data": {
+    "ACTIVITY": [
+      {
+        "ActivityID": 9,
+        "ActivityName": "CAMPING",
+        "FacilityActivityDescription": "Camping",
+        "FacilityActivityFeeDescription": "Camping",
+        "FacilityID": "232449"
+      }
+    ],
+    "CAMPSITE": [],
+    "EVENT": [],
+    "Enabled": true,
+    "FACILITYADDRESS": [
+      {
+        "AddressCountryCode": "",
+        "AddressStateCode": "CA",
+        "City": "Yosemite national Park",
+        "FacilityAddressID": "2324491000",
+        "FacilityAddressType": "Physical",
+        "FacilityID": "232449",
+        "FacilityStreetAddress1": "9024 Southside Drive",
+        "FacilityStreetAddress2": "",
+        "FacilityStreetAddress3": "",
+        "LastUpdatedDate": "2026-11-10",
+        "PostalCode": "95389"
+      },
+      {
+        "AddressCountryCode": "USA",
+        "AddressStateCode": "CA",
+        "City": "Yosemite National Park",
+        "FacilityAddressID": "20437809",
+        "FacilityAddressType": "Default",
+        "FacilityID": "232449",
+        "FacilityStreetAddress1": "PO BOX 577,    9024 Southside Drive",
+        "FacilityStreetAddress2": "",
+        "FacilityStreetAddress3": "",
+        "LastUpdatedDate": "2026-11-10",
+        "PostalCode": "95389"
+      }
+    ],
+    "FacilityAccessibilityText": "",
+    "FacilityAdaAccess": "N",
+    "FacilityDescription": "<h2>Overview</h2>\n<p><strong>For the 2027 season, North Pines campground will utilize a one-time Early Access Lottery that allows successful applicants to make a reservation within the entire 2027 season. Additional information may be </strong><a href=\"https://www.nps.gov/yose/planyourvisit/lottery-pilot.htm\" rel=\"nofollow\"><strong>found on Yosemite\u2019s website. </strong></a>\u00a0</p><p><strong>Any remaining availability will be released during normal on-sale dates beginning with the February 15, 2027 on-sale.</strong></p><p>When not on a lottery, campsites at North Pines are available up to five months in advance on the 15th of each month at 7:00 a.m. (PT). For example, on February 15, <strong>arrival</strong> dates for the time period June 15 to July 14 become available to reserve, and therefore, the full <strong>arrival</strong> date window would be from season opening to July 14.\u00a0</p><p>North Pines Campground is located in breathtaking Yosemite National Park in Central California's rugged Sierra Nevada Mountain Range at an elevation of 4000 feet. The site is situated in the heart of Yosemite Valley, an awe-inspiring landscape containing many of the famous features for which Yosemite National Park is known. Within Yosemite, visitors can gaze upon waterfalls, sheer granite cliffs, deep valleys, grand meadows, ancient giant sequoias, vast wilderness areas and so much more.</p><p><strong>Reservation tips!</strong> Campsites in Yosemite are extremely popular and typically sell out in minutes on the regular on-sale dates. Login to your account or create a new account before the 7:00 a.m. (PST) release time. You may only add reservations to your cart and proceed with your reservation if you are logged into your account. The recreation.gov call center does NOT have access to additional sites or additional information beyond what is published on recreation.gov. <a href=\"https://recreationonestopprod.servicenowservices.com/external?id=kb_article&sys_id=72fff607dbe8a30022f970c08c961990&table\" rel=\"nofollow\">Yosemite National Park Campground Reservation Dates</a>\u00a0</p><h2>Recreation</h2>\nYosemite's trails, cliffs, roads and rivers provide endless recreational activities for any kind of visitor. Hiking, biking, rock climbing, fishing, horseback riding, rafting, auto touring, and photography are all very popular activities within the park. <br/><br/>\nHiking trails range from the easy paved, two-mile roundtrip walk to Mirror Lake/Meadow, to the grueling but rewarding 14- to 16-mile trek to Half Dome (permit required). Both of these trails begin near the Pines Campgrounds, and many additional trailheads are within Yosemite Valley. <br/><br/>\nRafting the Merced River is a fun way to cool down on a summer day when water levels are sufficient. Yosemite Valley also offers numerous guided bus tours, educational programs, museums, ranger-led activities,and an art center with workshops.<h2>Facilities</h2>\n<p>North Pines Campground is one of the three reservation campgrounds in Yosemite Valley. It offers paved roads and parking spurs, flush toilets, and drinking water. Each campsite contains a picnic table, fire ring, and a food storage locker.</p>\n<p>Yosemite's free shuttle bus stops near the campground entrance. Nearby, historic Curry Village offers showers (for a fee), a general store, restaurants and bar, amphitheater, and a tours and activities desk.</p>\n<h2>Natural Features</h2>\nYosemite Valley is forested with a diverse mix of California black oak, Ponderosa pine, Incense-cedar, White fir, and Whiteleaf Manzanita, which offers a pleasant combination of sun and shade.<br/><br/>\nThrough the trees, Yosemite's telltale granite cliff faces are visible, and the gentle, refreshing Merced River flows nearby.\n<h2>Contact Info</h2>\nFor facility specific information, please call (209) 372-8502.\n<h2>Nearby Attractions</h2>\nWithin one to two hours, visitors can drive or ride a shuttle bus to some of Yosemite's most grand viewpoints and historic sites. Glacier Point offers sweeping views of Yosemite Valley, Little Yosemite Valley, Half Dome, Vernal and Nevada Falls, and Clouds Rest, among other notable landmarks. <br/><br/>\nA visit to Wawona and the Pioneer Yosemite History Center is like stepping back in time. <br/><br/>\nThe Tioga Road offers a 39-mile scenic drive past forests, meadows, lakes, and granite domes. Tuolumne Meadows embodies the high-country of the Sierra Nevada, with its broad sub-alpine meadows and granite domes and peaks. <br/><br/>\nBeautiful Hetch Hetchy Reservoir is home to spectacular scenery and numerous wilderness trailheads.<h2>Charges & Cancellations</h2>\nCancellations more than 48 hours in advance of arrival date only incur a $10 transaction fee.  Within 48 hours, $10 and the first night's fee are charged (Exception: 1 night reservations do not incur an additional $10 fee, but do not receive a refund).  No-shows will be assessed a $20 service fee along with the loss of the first night's fee. ",
+    "FacilityDirections": "Take Highway 41 north from Fresno, Highway 140 east from Merced, or Highway 120 east from Manteca into Yosemite National Park. Follow signs to Yosemite Valley and the campgrounds.",
+    "FacilityEmail": "",
+    "FacilityID": "232449",
+    "FacilityLatitude": 37.7419444,
+    "FacilityLongitude": -119.5655556,
+    "FacilityMapURL": "",
+    "FacilityName": "North Pines Campground",
+    "FacilityPhone": "(209) 372-8502",
+    "FacilityReservationURL": "",
+    "FacilityTypeDescription": "Campground",
+    "FacilityUseFeeDescription": "",
+    "GEOJSON": {
+      "COORDINATES": [
+        -119.5655556,
+        37.7419444
+      ],
+      "TYPE": "Point"
+    },
+    "Keywords": "Yosemite National Park,The Valley",
+    "LINK": [
+      {
+        "Description": "Yosemite Park Lodging",
+        "EntityID": "232449",
+        "EntityLinkID": "r1scgl7c99954d-27ad-4c99-aca1-02f1436dad75",
+        "EntityType": "Facility",
+        "LinkType": "Other",
+        "Title": "National Park Services Concessionaire",
+        "URL": "http://www.yosemitepark.com/"
+      },
+      {
+        "Description": "California State Tourism",
+        "EntityID": "232449",
+        "EntityLinkID": "r1scgl3e6826d9-872b-4e8e-9476-c169b9374489",
+        "EntityType": "Facility",
+        "LinkType": "Other",
+        "Title": "California State Tourism",
+        "URL": "http://gocalif.ca.gov/AM/Template.cfm?Section=Home"
+      },
+      {
+        "Description": "California State Road Conditions",
+        "EntityID": "232449",
+        "EntityLinkID": "r1scgl59ca912d-b910-45ab-926f-f716cb8c6a71",
+        "EntityType": "Facility",
+        "LinkType": "Other",
+        "Title": "California State Road Conditions",
+        "URL": "http://www.dot.ca.gov"
+      }
+    ],
+    "LastUpdatedDate": "2026-11-10",
+    "LegacyFacilityID": "70927",
+    "MEDIA": [
+      {
+        "Credits": "NPS",
+        "Description": "Tenaya Creek flooding into North Pines",
+        "EmbedCode": "",
+        "EntityID": "232449",
+        "EntityMediaID": "02848dd5-68b8-4dff-824b-e23089a1bae0",
+        "EntityType": "Facility",
+        "Height": 604,
+        "IsGallery": true,
+        "IsPreview": false,
+        "IsPrimary": false,
+        "MediaType": "Image",
+        "Subtitle": "",
+        "Title": "Tenaya Creek flooding into North Pines",
+        "URL": "https://cdn.recreation.gov/public/2023/05/23/21/03/232449_eabf15f0-5b49-4938-bbd5-fe8ea855c7b6_1440.webp",
+        "Width": 1440
+      },
+      {
+        "Credits": "Share the Experience, David Roof",
+        "Description": "Yosemite National Park",
+        "EmbedCode": "",
+        "EntityID": "232449",
+        "EntityMediaID": "7a7df307-dfd9-4415-9982-3967e7856f26",
+        "EntityType": "Facility",
+        "Height": 340,
+        "IsGallery": true,
+        "IsPreview": false,
+        "IsPrimary": false,
+        "MediaType": "Image",
+        "Subtitle": "",
+        "Title": "Yosemite National Park",
+        "URL": "https://cdn.recreation.gov/public/2018/09/13/17/41/232449_3dc70499-03ef-432f-b2d2-651b9728112e_1440.webp",
+        "Width": 1440
+      },
+      {
+        "Credits": "Eric Bissmeyer, NPS",
+        "Description": "view of Sentinel Rock from the east",
+        "EmbedCode": "",
+        "EntityID": "232449",
+        "EntityMediaID": "0402e2e6-65c4-4e3b-a319-5a0bd63edb4c",
+        "EntityType": "Facility",
+        "Height": 649,
+        "IsGallery": true,
+        "IsPreview": false,
+        "IsPrimary": false,
+        "MediaType": "Image",
+        "Subtitle": "",
+        "Title": "view of Sentinel Rock from the east",
+        "URL": "https://cdn.recreation.gov/public/2021/08/19/23/17/232449_22122e61-4b58-453b-b36a-e422fc8d5a79_700.webp",
+        "Width": 700
+      },
+      {
+        "Credits": "Share the Experience, David Roof",
+        "Description": "Yosemite National Park",
+        "EmbedCode": "",
+        "EntityID": "232449",
+        "EntityMediaID": "f1198372-6f9b-40f5-9fc6-515a00902493",
+        "EntityType": "Facility",
+        "Height": 525,
+        "IsGallery": false,
+        "IsPreview": true,
+        "IsPrimary": false,
+        "MediaType": "Image",
+        "Subtitle": "",
+        "Title": "Yosemite National Park",
+        "URL": "https://cdn.recreation.gov/public/2018/09/13/17/42/232449_ce4a3617-c497-49b3-b979-70a830df9d03_700.webp",
+        "Width": 700
+      },
+      {
+        "Credits": "NPS",
+        "Description": "NORTH PINES check-in kiosk",
+        "EmbedCode": "",
+        "EntityID": "232449",
+        "EntityMediaID": "2572430",
+        "EntityType": "Facility",
+        "Height": 526,
+        "IsGallery": true,
+        "IsPreview": false,
+        "IsPrimary": false,
+        "MediaType": "Image",
+        "Subtitle": "",
+        "Title": "NORTH PINES check-in kiosk",
+        "URL": "https://cdn.recreation.gov/public/images/65925_700.webp",
+        "Width": 700
+      },
+      {
+        "Credits": "NPS-Jamie Richards",
+        "Description": "Half Dome, Merced River, fall colors",
+        "EmbedCode": "",
+        "EntityID": "232449",
+        "EntityMediaID": "e1c234d9-ea07-4478-95bb-d0d1ae05993c",
+        "EntityType": "Facility",
+        "Height": 526,
+        "IsGallery": true,
+        "IsPreview": false,
+        "IsPrimary": false,
+        "MediaType": "Image",
+        "Subtitle": "",
+        "Title": "Half Dome, Merced River, fall colors",
+        "URL": "https://cdn.recreation.gov/public/2021/12/10/23/02/232449_130f96a6-6271-4c9b-8c76-f894d527f953_700.webp",
+        "Width": 700
+      },
+      {
+        "Credits": "NPS",
+        "Description": "North Pines flooded campground",
+        "EmbedCode": "",
+        "EntityID": "232449",
+        "EntityMediaID": "f49c369e-8312-4046-91a4-524f0a78dbf6",
+        "EntityType": "Facility",
+        "Height": 810,
+        "IsGallery": false,
+        "IsPreview": false,
+        "IsPrimary": true,
+        "MediaType": "Image",
+        "Subtitle": "",
+        "Title": "North Pines flooded campground",
+        "URL": "https://cdn.recreation.gov/public/2023/05/23/21/00/232449_2a1e3c61-abf3-47d6-985c-378b61c542bb_1440.webp",
+        "Width": 1440
+      },
+      {
+        "Credits": "NPS",
+        "Description": "NORTH PINES entrance sign",
+        "EmbedCode": "",
+        "EntityID": "232449",
+        "EntityMediaID": "2572279",
+        "EntityType": "Facility",
+        "Height": 526,
+        "IsGallery": true,
+        "IsPreview": false,
+        "IsPrimary": false,
+        "MediaType": "Image",
+        "Subtitle": "",
+        "Title": "NORTH PINES entrance sign",
+        "URL": "https://cdn.recreation.gov/public/images/65766_700.webp",
+        "Width": 700
+      }
+    ],
+    "ORGANIZATION": [
+      {
+        "LastUpdatedDate": "2018-06-26",
+        "OrgAbbrevName": "NPS",
+        "OrgID": "128",
+        "OrgImageURL": "nps.gif",
+        "OrgJurisdictionType": "State",
+        "OrgName": "National Park Service",
+        "OrgParentID": "139",
+        "OrgType": "Federal Agency",
+        "OrgURLAddress": "http://www.nps.gov",
+        "OrgURLText": ""
+      }
+    ],
+    "OrgFacilityID": "AN370927",
+    "PERMITENTRANCE": [],
+    "ParentOrgID": "128",
+    "ParentRecAreaID": "2991",
+    "RECAREA": [
+      {
+        "RecAreaID": "2991",
+        "RecAreaName": "Yosemite National Park",
+        "ResourceLink": "http://localhost:3000/api/v1/recareas/2991"
+      }
+    ],
+    "Reservable": true,
+    "StayLimit": "",
+    "TOUR": []
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "_about": "Stay limits are not in the RIDB or NPS APIs, so they were copied by hand from the official pages below. Re-check these pages if the rules change.",
+  "yose": {
+    "peak_nights": 7,
+    "peak_period": "May 1 - Sep 15",
+    "peak_scope": "Combined across all Yosemite Valley and Wawona campgrounds (park-wide peak limit is 14 nights)",
+    "year_nights": 30,
+    "source_url": "https://www.nps.gov/yose/planyourvisit/campregs.htm",
+    "source_name": "Yosemite NPS camping regulations page",
+    "checked_on": "2026-11-10"
+  },
+  "acad": {
+    "peak_nights": 14,
+    "peak_period": "Friday of Memorial Day weekend - Columbus Day",
+    "peak_scope": "Combined across all Acadia campgrounds",
+    "year_nights": 30,
+    "source_url": "https://www.recreation.gov/camping/campgrounds/232508",
+    "source_name": "Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages)",
+    "checked_on": "2026-11-10"
+  }
+}
