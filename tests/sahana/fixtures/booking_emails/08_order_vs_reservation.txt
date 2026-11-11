@@ -1,0 +1,26 @@
+From: Recreation.gov <reservations@recreation.example>
+To: alex.nguyen@example.com
+Date: Fri, 15 Jan 2027 07:00:58 -0800
+Subject: Order 1000384729: Your camping reservation
+
+ORDER CONFIRMATION
+Order Number: 1000384729
+Order Date: 01/15/2027
+
+Questions? Call customer service at 1-877-555-0142 (10 am - 12 am ET).
+
+-------------------------------------------
+CAMPING
+North Pines, Yosemite National Park
+Reservation #: 0627731948-1
+Site 214, Standard Nonelectric (max 6 people, 2 vehicles)
+Thursday, June 3, 2027 - Sunday, June 6, 2027 (3 nights)
+Occupants: 6
+Vehicles: 2
+Subtotal: $108.00
+-------------------------------------------
+Order Total: $108.00
+
+PLAN AHEAD
+Explore more than 4,200 facilities and 113,000 individual sites. Save on your
+next trip with our partners. This offer is not part of your reservation.

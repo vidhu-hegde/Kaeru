@@ -1,0 +1,24 @@
+From: Recreation.gov <reservations@recreation.example>
+To: devon.harris@example.com
+Date: Wed, 1 Sep 2027 08:00:00 -0400
+Subject: Your trip to Seawall is coming up!
+
+Your trip is 7 days away!
+
+PACKING CHECKLIST
+- Tent, sleeping bag and pad
+- Headlamp and extra batteries
+- Rain jacket (coastal weather changes fast)
+- Bug spray
+
+WEATHER
+Forecasts can change. Check the National Weather Service before you leave.
+
+YOUR RESERVATION
+Seawall Campground, Acadia National Park
+Reservation #: 0921166403-1
+Site C41 (RV Nonelectric), C-Loop
+Wed, Sep 8, 2027 - Fri, Sep 10, 2027
+2 occupants, 1 vehicle
+
+See you soon!

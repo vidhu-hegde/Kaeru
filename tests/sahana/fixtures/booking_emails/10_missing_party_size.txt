@@ -1,0 +1,16 @@
+From: Recreation.gov <reservations@recreation.example>
+To: chris.patel@example.com
+Date: Mon, 1 Feb 2027 10:00:47 -0500
+Subject: Reservation Confirmation - Blackwoods Campground
+
+Your reservation is confirmed.
+
+Blackwoods Campground, Acadia National Park
+Reservation #: 0705592214-1
+Site: A126 (Loop A)
+Arrival: Mon, Aug 9, 2027
+Departure: Thu, Aug 12, 2027
+Nights: 3
+
+Quiet hours are 10 pm to 6 am. Generators are not allowed.
+Total charged: $90.00

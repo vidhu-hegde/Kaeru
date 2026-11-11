@@ -1,0 +1,23 @@
+Here's the Acadia booking, just me this time.
+
+Jordan
+
+________________________________
+From: Recreation.gov <reservations@recreation.example>
+Sent: Wednesday, December 1, 2026 10:03 AM
+To: Jordan Ellis <jordan.ellis@example.com>
+Subject: Confirmation: Seawall Campground
+
+Seawall Campground - Acadia National Park
+
+Confirmation Number    0194473652-1
+Site                   D28 (Walk-To)
+Loop                   D-Loop
+Check In               06/25/2027
+Check Out              06/27/2027
+Occupants              1
+Vehicles               1
+
+Walk-to sites are a short walk from the parking area. Carts are not provided.
+
+Amount Charged: $44.00

@@ -1,0 +1,27 @@
+hey can you use this for the trip planning? thx
+
+---------- Forwarded message ---------
+From: Recreation.gov <reservations@recreation.example>
+Date: Mon, Mar 15, 2027 at 7:04 AM
+Subject: Your reservation at North Pines is confirmed
+To: <sam.rivera@example.com>
+
+
+Your reservation is confirmed!
+
+North Pines Campground
+Yosemite National Park, CA
+
+Reservation ID: 0275519830-1
+
+Dates: Wed, Aug 18, 2027 - Fri, Aug 20, 2027 (2 nights)
+Site: 320
+Group Size: 3
+Equipment: Tent
+
+Arrive after 12:00 PM. Departure by 12:00 PM.
+
+Bears are active in Yosemite. All food and scented items must be stored in the
+food locker at your site.
+
+Order total: $72.00

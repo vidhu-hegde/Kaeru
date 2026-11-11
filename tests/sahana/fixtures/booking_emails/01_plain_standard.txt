@@ -1,0 +1,32 @@
+From: Recreation.gov <reservations@recreation.example>
+To: maya.chen@example.com
+Date: Fri, 15 Jan 2027 07:02:41 -0800
+Subject: Reservation Confirmation - Upper Pines
+
+Hi Maya,
+
+Thank you for your reservation. Please review the details below and keep this
+email for your records.
+
+RESERVATION DETAILS
+Reservation #:        0461928374-1
+Facility:             Upper Pines, Yosemite National Park
+Site:                 180
+Loop:                 Upper Pines
+Site Type:            Standard Nonelectric
+Arrival:              Thu, Jun 10, 2027
+Departure:            Sun, Jun 13, 2027
+Nights:               3
+Number of Occupants:  4
+Number of Vehicles:   1
+
+Check-in time: 12:00 PM     Check-out time: 12:00 PM
+
+PAYMENT SUMMARY
+Camping fee (3 nights x $36.00)    $108.00
+Total charged                      $108.00
+
+Need to change or cancel? Sign in to your account and go to My Reservations.
+Cancellations made before arrival are refunded less a $10.00 service fee.
+
+Enjoy your trip!
