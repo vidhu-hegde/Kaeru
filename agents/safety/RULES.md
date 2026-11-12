@@ -1,0 +1,219 @@
+# Safety rules
+
+**Owner:** Supriya Patil · **Workstream:** Safety and ethics · **Due:** Fri Nov 13
+**Status:** Draft. Numbers marked **team choice** need sign-off before the test trips are frozen.
+
+The Safety Checker runs these rules on every hike in a `HikePlan`. **Code decides pass or flag.**
+The LLM only explains a flag in plain words, using the numbers the rule recorded
+(`SafetyResult.rule_results[].values`). The planner cannot override a flag (CLAUDE.md).
+
+Each rule lists:
+
+- **Rule:** what it checks, in plain words.
+- **Flag when:** the exact threshold. Code uses these numbers and nothing else.
+- **Reads:** which fields it uses (shared formats in `schemas/`, trail data in `data/clean/trails.csv`).
+- **Records:** what goes into `values`, so the explanation and the Reviewer can cite it.
+- **Source:** where the threshold comes from. **Team choice** means no outside source sets
+  the exact number; we picked it and say so in the report.
+
+## Summary
+
+| ID | Rule | Flag when (short) | Source |
+|---|---|---|---|
+| `daylight_buffer` | Back before dark | return later than sunset − 60 min, or start before sunrise | Team choice |
+| `storm_window` | No storms on the trail | storm warning for the park and day, or rain ≥ 40% on an exposed trail | NWS (alert types); team choice (40%) |
+| `fitness_per_hike` | Hike fits the hiker | hike difficulty score above the hiker's band | NPS Shenandoah rating |
+| `fitness_per_day` | Day fits the hiker | the day's total difficulty score above the hiker's band | NPS Shenandoah rating |
+| `technical_trail` | Iron-rung trails | technical trail and (fitness below `good`, or rarely hikes, or rain ≥ 30%) | NPS trail notes; team choice |
+| `closure` | Trail is open | an active closure matches the trail on the hike date | NPS alerts |
+| `heat` | Not too hot | high ≥ 90°F and hike over 2 h, or high ≥ 103°F | NWS heat index categories |
+| `wind` | Not too windy | wind ≥ 30 mph on an exposed trail | Team choice |
+| `altitude` | High trails for beginners | trail tops out ≥ 8,000 ft and hiker is `beginner` | CDC (altitude illness threshold) |
+| `tide` | Tidal crossings | trail needs low tide and no tide window is known | NPS trail notes |
+| `data_fresh` | Data is current | conditions older than 6 h, or hike date beyond the 7-day forecast | CLAUDE.md escalation rule; NWS forecast range |
+
+A hike passes only when **every** rule passes (this matches `SafetyResult`: status is `pass`
+exactly when all rule results passed).
+
+---
+
+## Rules
+
+### `daylight_buffer` — back before dark
+
+- **Rule:** The hiker starts after sunrise and is back at least an hour before sunset.
+- **Flag when:** `expected_return > sunset − 60 min`, **or** `start_time < sunrise`.
+- **Reads:** `Hike.start_time`, `Hike.expected_return`; `Conditions.sunrise`, `Conditions.sunset`.
+- **Records:** `return_minutes_before_sunset`, `buffer_required_min` (60), `start_minutes_after_sunrise`.
+- **Source:** Team choice. 60 min covers a slow pace or a wrong turn on the way back.
+  `expected_return` already comes from the hike-time tool (Tobler), so the buffer is for
+  surprises, not pace.
+- **Note:** Two Acadia trails mention sunrise/sunset hikes with a headlamp (Cadillac North
+  Ridge, Beech Mountain). v1 still flags them; sunrise hikes are out of scope.
+
+### `storm_window` — no storms on the trail
+
+- **Rule:** Don't plan a hike on a day with a storm warning, or on an exposed trail when rain
+  is likely.
+- **Flag when:**
+  1. `Conditions.nws_alerts` contains any of: Severe Thunderstorm Warning or Watch, Tornado
+     Warning or Watch, Flash Flood Warning or Watch, Winter Storm Warning, Blizzard Warning,
+     High Wind Warning, Coastal Flood Warning (Acadia); **or**
+  2. the trail is **exposed** and `precip_chance_pct ≥ 40`.
+- **Reads:** `Conditions.nws_alerts`, `Conditions.precip_chance_pct`; trail exposure (see
+  [Data requests](#data-requests), D1).
+- **Records:** `matched_alert`, `precip_chance_pct`, `precip_limit_pct` (40), `exposed`.
+- **Source:** Alert names are NWS products (https://www.weather.gov/safety/lightning and the
+  NWS alert list). 40% is a team choice: NWS calls 30–50% "chance" and 60–70% "likely".
+- **Limit:** `Conditions` has one rain chance for the whole day. The rule we really want is
+  "thunderstorm chance ≥ 30% in any hour between start and return" (D2). Until then, a
+  morning hike on a day with afternoon storms is flagged too. That over-blocks, which is
+  the safe side.
+
+### `fitness_per_hike` — the hike fits the hiker
+
+- **Rule:** Each hike's difficulty is within what the hiker can do.
+- **Difficulty score:** the NPS Shenandoah rating, `sqrt(2 × elevation_gain_ft × distance_miles)`.
+  Hussain already computes it (`difficulty_score` in `trails.csv`). We use the number, not
+  the easy/moderate/hard label, because the label has only three steps.
+- **Hiker's band** (answers O2 for Intake):
+
+  | Step | How the band is set |
+  |---|---|
+  | 1. Fitness level (Intake Q13) | `beginner` → 50 · `moderate` → 100 · `good` → 150 · `very_good` → no limit |
+  | 2. Experience (Q12) | "Rarely or never" moves down one step (beginners stay at 50) |
+  | 3. Recent hike (Q14–Q15) | If the recent hike's score is above the band, move up one step. Never more than one step. |
+
+  Band edges are the Shenandoah categories: under 50 easiest, 50–100 moderate,
+  100–150 moderately strenuous, 150–200 strenuous, over 200 very strenuous.
+- **Flag when:** `trail.difficulty_score > band`.
+- **Reads:** `Hike.trail_id` → `trails.csv` `difficulty_score`; the user's profile (see D4).
+- **Records:** `difficulty_score`, `band_max`, `fitness_level`, `experience`.
+- **Source:** NPS Shenandoah, "How to determine hiking difficulty"
+  (https://www.nps.gov/shen/planyourvisit/how-to-determine-hiking-difficulty.htm). Which band
+  goes with which fitness answer is a team choice.
+- **Recent hike score:** worked out from Q14 miles and Q15 climb with the same formula
+  (for example, 8 mi with 2,000 ft → `sqrt(2 × 2000 × 8)` ≈ 179). If either answer is "not
+  sure" or "haven't hiked", step 3 is skipped.
+
+### `fitness_per_day` — the whole day fits the hiker
+
+- **Rule:** Two or three easy hikes can add up to a hard day.
+- **Flag when:** `sqrt(2 × total_gain_ft × total_miles)` for all of that day's hikes is above
+  the hiker's band from `fitness_per_hike`, with the band stepped up **once** (a day can be
+  one step harder than a single hike). `very_good` has no limit.
+- **Reads:** all `Hike` entries in one `HikeDay`.
+- **Records:** `day_miles`, `day_gain_ft`, `day_score`, `day_band_max`.
+- **Source:** Same formula as above. The one-step allowance is a team choice.
+- **Replaces** Sahana's placeholder `max_daily_miles` / `max_daily_climb_ft` table for safety.
+  The Planner may still use simple miles and climb limits to choose hikes. If it does, they
+  should come from this band so the two never disagree.
+
+### `technical_trail` — iron rungs and ladders
+
+- **Rule:** Trails with iron rungs need a fit, regular hiker and dry rock.
+- **Flag when:** `trails.csv technical = True` **and** any of: fitness is `beginner` or
+  `moderate`; experience is "Rarely or never"; `precip_chance_pct ≥ 30`.
+- **Reads:** `trails.csv technical`; profile; `Conditions.precip_chance_pct`.
+- **Records:** `technical`, `fitness_level`, `experience`, `precip_chance_pct`.
+- **Source:** The NPS trail notes Hussain copied ("not for wet weather" for the Precipice;
+  steep cliff faces on the Beehive). The 30% and the fitness cut-off are team choices.
+- **Applies to:** Beehive Loop and Precipice Loop (the only `technical` trails now).
+
+### `closure` — the trail is open
+
+- **Rule:** Don't plan a closed trail.
+- **Flag when:** any `Conditions.closures` entry has `trail_id == Hike.trail_id` and the hike
+  date is between `starts_on` and `ends_on` (a missing `ends_on` means still closed).
+- **Reads:** `Conditions.closures`, `Hike.trail_id`, `HikeDay.date`.
+- **Records:** `closure_name`, `closure_status`, `starts_on`, `ends_on`.
+- **Source:** NPS alerts (via the Conditions agent).
+- **Limit:** A **road** closure (for example Glacier Point Road, which leads to Sentinel
+  Dome, Taft Point and Dewey Point) can't be matched to a trail yet (D3). Closures with no
+  `trail_id` are passed to the Reviewer to read, not decided by code.
+
+### `heat` — not too hot
+
+- **Rule:** No long hikes on hot days; no hikes on very hot days.
+- **Flag when:** `temp_high_f ≥ 90` and `est_duration_minutes > 120`, **or** `temp_high_f ≥ 103`.
+- **Reads:** `Conditions.temp_high_f`, `Hike.est_duration_minutes`.
+- **Records:** `temp_high_f`, `heat_limit_f`, `est_duration_minutes`.
+- **Source:** NWS heat index categories (https://www.weather.gov/safety/heat-index): 90–103°F
+  "extreme caution", 103°F and up "danger". We only have air temperature, not humidity, so
+  this underestimates the heat index on humid days. The 2-hour cut-off is a team choice.
+
+### `wind` — not too windy on exposed trails
+
+- **Rule:** Strong wind on cliff edges and open summits is a fall risk.
+- **Flag when:** the trail is **exposed** and `wind_mph ≥ 30`.
+- **Reads:** `Conditions.wind_mph`; trail exposure (D1).
+- **Records:** `wind_mph`, `wind_limit_mph` (30), `exposed`.
+- **Source:** Team choice.
+
+### `altitude` — high trails for beginners
+
+- **Rule:** Altitude sickness can start around 8,000 ft. Beginners shouldn't be sent there on
+  the first try.
+- **Flag when:** `trails.csv max_elevation_ft ≥ 8000` and fitness is `beginner`.
+- **Reads:** `trails.csv max_elevation_ft`; profile.
+- **Records:** `max_elevation_ft`, `altitude_limit_ft` (8000), `fitness_level`.
+- **Source:** CDC Yellow Book, "High-Elevation Travel & Altitude Illness" (altitude illness
+  is common above about 8,000 ft / 2,500 m). *Link to be checked.*
+- **Answers O8:** comes from trail data (Hussain's suggestion), so Intake does not need a new
+  question. Only Sentinel Dome (8,121 ft) is above the line now.
+
+### `tide` — tidal crossings
+
+- **Rule:** Bar Island can only be crossed about 1.5 hours either side of low tide.
+- **Flag when:** the trail needs low tide (D5) and the plan has no tide window, **or** the
+  hike falls outside it.
+- **Reads:** trail tide flag (D5); tide times (D5).
+- **Records:** `low_tide_at`, `window_start`, `window_end`.
+- **Source:** NPS note copied into `trails.csv` hazards for `acad-bar-island`.
+- **v1:** We have no tide data, so Bar Island is **always flagged** until D5 is done.
+
+### `data_fresh` — data is current
+
+- **Rule:** Don't check a plan against old or missing data.
+- **Flag when:** any `Conditions.field_provenance[*].fetched_at` is more than 6 hours before
+  the check, **or** the hike date is more than 7 days ahead (beyond the NWS forecast).
+- **Reads:** `Conditions.field_provenance`, `HikeDay.date`, the time of the check.
+- **Records:** `oldest_fetched_at`, `age_hours`, `days_ahead`.
+- **Source:** CLAUDE.md: "Data is stale or a source is down → show a 'data may be out of date'
+  warning; do not plan as if fresh." NWS forecasts cover 7 days. The 6 hours is a team choice.
+- **Note:** Trips are often booked months ahead. Those plans get this flag until a week
+  before, then are re-checked with real forecasts. The explanation should say that.
+
+---
+
+## Data requests
+
+Things these rules need that the data or shared formats don't have yet. Each will become a
+comment on the right pull request or an issue for its owner.
+
+| # | Need | For rule | Owner | Until then |
+|---|---|---|---|---|
+| D1 | An `exposed` yes/no column in `trails.csv` (open summit, cliff edge, granite dome). `hazards` is free text, so code can't read it reliably. | `storm_window`, `wind` | Hussain | Hand-made list of exposed `trail_id`s in the safety module |
+| D2 | Hourly forecast in `Conditions` (thunder or precipitation chance per hour, temperature per hour) | `storm_window`, `heat` | Francesca (format), Hussain (data) | Whole-day values; over-blocks |
+| D3 | Access road per trail (e.g. `access_road: Glacier Point Road`) so a road closure can be matched | `closure` | Hussain | Road closures go to the Reviewer |
+| D4 | A shared **profile** format with `fitness_level`, `experience`, recent hike stats and contacts (Intake O6) | `fitness_*`, `technical_trail`, `altitude`, Check-in | Francesca, Sahana | Safety takes the profile as a plain dict in tests |
+| D5 | A `needs_low_tide` column and tide times (NOAA Tides and Currents, Bar Harbor station) | `tide` | Hussain | Bar Island always flagged |
+
+## Decisions for Supriya (before the 40 test trips are frozen)
+
+1. **Pass / flag only?** The design doc says Safety returns approve, **modify** or block;
+   `SafetyResult` has only `pass` and `flag`. Proposal: keep two states. "Modify" is the
+   Planner's job after a flag (CLAUDE.md: Safety decides, the Planner fixes).
+2. **Warnings that shouldn't block.** For example, a hike that passes but is close to
+   sunset. Proposal: none in v1. Every rule above flags or passes; nothing in between.
+3. **Team-choice numbers:** 60 min daylight, 40% rain on exposed trails, 30% rain on
+   technical trails, 30 mph wind, 2 h in heat, 6 h data age, the band per fitness level and
+   the one-step daily allowance.
+4. **Intake O1 (is one emergency contact required?).** Proposal: **yes.** Without a contact
+   the Check-in Monitor has no one to alert, which defeats the safety promise. A user with no
+   contact can still get campsite alerts and plans, but cannot press "Start hike".
+
+## Out of scope for v1
+
+Snow, ice and mud (no reliable public source); cold and wind chill; river crossings; wildlife;
+group pace. Listed in the report as limits.
