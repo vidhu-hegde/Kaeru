@@ -41,14 +41,14 @@ The runner gives each agent a tool allow-list (Vidhatri, #23):
 
 | Agent | Tools |
 |---|---|
-| Planner | 1 `list_trails`, 2 `hike_times`, 3 `sun_times`, 4 `daylight_left`, 7 `driving_time` |
+| Planner | 1 `list_trails`, 2 `hike_times`, 3 `sun_times`, 4 `daylight_left`, 6 `weather_window_score`, 7 `driving_time` |
 | Conditions agent | 3 `sun_times`, 5 `get_conditions` |
 | Safety | none: reads `Conditions` and `trails.csv`, so a tool change can't change what counts as safe |
 | Confirmation Reader, Notifier | none |
 
-**Open (T5):** tool 6 `weather_window_score` is for the Planner (Supriya, T4), but it isn't in the
-Planner's list above. Either add it, or drop the tool and let the Planner rank start times from
-the hourly values in `Conditions`.
+**T5 (decided):** the Planner keeps `weather_window_score` (tool 6) for comfort ranking, so the
+LLM never ranks hours from raw values. Vidhatri adds it to the Planner's list in the runner once
+the tool exists.
 
 ## The tools
 
@@ -60,7 +60,7 @@ the hourly values in `Conditions`.
 | 4 | `daylight_left` | How much daylight is left at this time? | Planner |
 | 5 | `get_conditions` | What are the weather, sun and closures for this park and day? | Conditions agent |
 | 6 | `weather_window_score` | How comfortable is the weather during this hike? | Planner (comfort only) |
-| 7 | `driving_time` | How long is the drive from the campground to the trailhead? | Planner |
+| 7 | `driving_time` | How long is the drive to a trailhead, from the campground or the previous trailhead? | Planner |
 
 ### 1. `list_trails(park_code, date=None) -> list[TrailInfo]`
 
@@ -128,6 +128,7 @@ Planner copies its numbers from this one tool and the Reviewer can re-run it wit
 ```json
 {
   "trail_id": "yose-grizzly-giant",
+  "name": "Grizzly Giant Loop (Mariposa Grove)",
   "distance_miles": 5.87,
   "elevation_gain_ft": 822,
   "access_extra_included": true,
@@ -142,6 +143,7 @@ Planner copies its numbers from this one tool and the Reviewer can re-run it wit
 }
 ```
 
+- `name` is included because `Hike` requires it (Sahana, #25).
 - `distance_miles` and `elevation_gain_ft` are the numbers **actually used**, including any access
   walk. These go into `Hike`, and the Reviewer compares against the same adjusted values.
 - `turnaround_time`: when to turn back to finish on time, i.e. the time to reach the far end of
@@ -198,24 +200,36 @@ If the score is high but Safety flags the hike, Safety wins.
   formula will be written here before Nov 20.
 - Beyond the forecast: `"score": null`, with the reason "no forecast yet".
 
-### 7. `driving_time(campground_id, trail_id) -> DrivingTime`
+### 7. `driving_time(trail_id, campground_id=None, from_trail_id=None) -> DrivingTime`
 
-`minutes` and `miles` from the **booked campground** to the trailhead, from OpenRouteService
-`driving-car`. There are only 4 × 30 pairs, so they are looked up once, cached, and refreshed with
-the weekly data refresh.
+`minutes` and `miles` of driving to the trailhead of `trail_id`, from OpenRouteService
+`driving-car`. Give **exactly one** starting point:
+
+- `campground_id`: the **booked campground** (first hike of the day), or
+- `from_trail_id`: the **previous hike's trailhead** (2nd and 3rd hikes of the day; Sahana, #17).
+
+Same-trailhead pairs (e.g. Sentinel Dome → Taft Point) return 0 minutes. Every pair is in one park:
+4 × 15 campground pairs + 15 × 14 trailhead pairs per park, about 480 in all. They are looked up
+once, cached, and refreshed with the weekly data refresh. A start in the other park (e.g. Upper
+Pines → an Acadia trail) is rejected with a plain error.
 
 ```json
-{"campground_id": 232447, "trail_id": "yose-mist-vernal", "minutes": 6, "miles": 1.4,
+{"from_campground_id": 232447, "from_trail_id": null, "trail_id": "yose-mist-vernal",
+ "minutes": 6, "miles": 1.4,
  "provenance": {"source": "mcp:driving_time (openrouteservice driving-car)", "fetched_at": "2026-11-12T16:00:00Z"}}
 ```
 
-A trail in the other park (e.g. Upper Pines → an Acadia trail) is rejected with a plain error.
+- The Planner calls it once per leg (camp → hike 1 → hike 2 …), and the Reviewer re-runs the same
+  legs. There's no return-to-camp leg unless the Planner asks for one.
+- **Placeholder (until Nov 17):** covers **campground → trailhead and trailhead → trailhead** with
+  the same fixed sample numbers (15 min, 6.0 mi; 0 for the same trailhead).
 
 ## Open questions
 
-- **T5 (Vidhatri, Sahana):** keep `weather_window_score` and add it to the Planner's allow-list,
-  or drop it and let the Planner rank start times from the hourly values in `Conditions`?
-- **D2 (Francesca):** the hourly field in `Conditions` (proposed shape above).
+- **D2 (Francesca):** the hourly field in `Conditions`. Supriya agreed to the proposed shape on #4;
+  planned for schema 2.1.0.
+
+All of T1–T5 are decided (see What changed).
 
 ## What changed
 
@@ -234,3 +248,11 @@ A trail in the other park (e.g. Upper Pines → an Acadia trail) is rejected wit
 | Beyond-forecast behavior follows #4 (`forecast_available`) | Vidhatri |
 | Weather score is comfort-only; Safety reads raw hourly values (D2) | Supriya (T4) |
 | Allow-list table; new open question T5 | Vidhatri |
+
+**Second round (Sahana, Supriya, Vidhatri), 2026-11-12:**
+
+| Change | Asked by |
+|---|---|
+| T5 decided: keep `weather_window_score`, on the Planner's allow-list | Sahana, Vidhatri |
+| `driving_time` also starts from the previous trailhead (`from_trail_id`) | Sahana, Vidhatri |
+| `hike_times` returns `name` (required by `Hike`) | Sahana (#25) |
