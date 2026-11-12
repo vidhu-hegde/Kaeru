@@ -35,6 +35,75 @@ DIFFICULTY_SOURCE = (
 DIST_LIMIT_PCT, DIST_LIMIT_MI = 15, 0.3
 GAIN_LIMIT_PCT, GAIN_LIMIT_FT = 25, 150
 
+# NPS seasons as months (meteorological seasons).
+SEASON_MONTHS = {
+    "Winter": [12, 1, 2],
+    "Spring": [3, 4, 5],
+    "Summer": [6, 7, 8],
+    "Fall": [9, 10, 11],
+}
+
+# Two trails overlap when at least OVERLAP_SHARE of one trail's 30 m sample points lie within
+# OVERLAP_M of the other trail (so the Planner can avoid hiking the same path twice in a day).
+OVERLAP_M, OVERLAP_SHARE = 30.0, 0.3
+
+OSM_CREDIT = "Route data (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)"
+NO_HAZARDS = "none listed by NPS"
+
+
+def months_text(months: list[int]) -> str:
+    """Months as '1;2;12' (sorted), or '' for none."""
+    return ";".join(str(m) for m in sorted(set(months)))
+
+
+def season_ok_months(trail: dict) -> list[int]:
+    """Months the trail is usually open AND (for Acadia) inside the NPS recommended seasons."""
+    months = set(range(1, 13)) - set(trail.get("closed_months", []))
+    if trail.get("nps_seasons"):
+        recommended = {m for s in trail["nps_seasons"] for m in SEASON_MONTHS[s]}
+        months &= recommended
+    return sorted(months)
+
+
+def near_share(
+    points: list[tuple[float, float]], others: list[tuple[float, float]]
+) -> float:
+    """Share of `points` (lon, lat) lying within OVERLAP_M of any point in `others`."""
+    if not points or not others:
+        return 0.0
+    lat0 = math.radians(points[0][1])
+    kx, ky = (
+        111_320 * math.cos(lat0),
+        110_540,
+    )  # metres per degree (fine at trail scale)
+    limit2 = OVERLAP_M**2
+    hits = 0
+    for x, y in points:
+        if any(
+            ((x - ox) * kx) ** 2 + ((y - oy) * ky) ** 2 <= limit2 for ox, oy in others
+        ):
+            hits += 1
+    return hits / len(points)
+
+
+def find_overlaps(
+    samples: dict[str, list[tuple[float, float]]], park_of: dict[str, str]
+):
+    """trail_id -> sorted list of trail_ids in the same park whose routes overlap it."""
+    result: dict[str, list[str]] = {tid: [] for tid in samples}
+    ids = sorted(samples)
+    for i, a in enumerate(ids):
+        for b in ids[i + 1 :]:
+            if park_of[a] != park_of[b]:
+                continue
+            share = max(
+                near_share(samples[a], samples[b]), near_share(samples[b], samples[a])
+            )
+            if share >= OVERLAP_SHARE:
+                result[a].append(b)
+                result[b].append(a)
+    return {tid: sorted(v) for tid, v in result.items()}
+
 
 def climb_and_descent(profile_ft: list[float]) -> tuple[float, float]:
     """Total up and down along an elevation profile, ignoring wiggles smaller than GAIN_NOISE_FT."""
@@ -111,6 +180,16 @@ def compare(ours: float, nps, limit_pct: float, limit_abs: float):
 def main() -> None:
     trails = json.loads(TRAILS_FILE.read_text(encoding="utf-8"))["trails"]
     rows, features = [], []
+    samples = {
+        t["trail_id"]: [
+            (p["lon"], p["lat"])
+            for p in json.loads(
+                (ELEV_DIR / f"{t['trail_id']}.json").read_text(encoding="utf-8")
+            )["data"]
+        ]
+        for t in trails
+    }
+    overlaps = find_overlaps(samples, {t["trail_id"]: t["park_code"] for t in trails})
     for t in trails:
         tid = t["trail_id"]
         route = json.loads((ROUTES_DIR / f"{tid}.json").read_text(encoding="utf-8"))
@@ -162,8 +241,22 @@ def main() -> None:
                 "difficulty_score": round(score),
                 "difficulty_reason": reason,
                 "technical": t.get("technical", False),
-                "hazards": " | ".join(t["hazards"]),
+                "cliff_exposure": t.get("cliff_exposure", False),
+                "storm_exposure": t.get("storm_exposure", False),
+                "overlaps_with": ";".join(overlaps[tid]),
+                "season_ok_months": months_text(season_ok_months(t)),
+                "closed_months": months_text(t.get("closed_months", [])),
+                "uncertain_months": months_text(t.get("uncertain_months", [])),
+                "icy_months": months_text(t.get("icy_months", [])),
+                "nps_seasons": ";".join(t.get("nps_seasons") or []),
+                "access_extra_months": months_text(
+                    (t.get("access_extra") or {}).get("months", [])
+                ),
+                "access_extra_miles": (t.get("access_extra") or {}).get("miles"),
+                "access_extra_gain_ft": (t.get("access_extra") or {}).get("gain_ft"),
+                "hazards": " | ".join(t["hazards"]) or NO_HAZARDS,
                 "seasonal": t["seasonal"] or "",
+                "season_sources": " ".join(t.get("season_sources", [])),
                 "nps_distance_miles": t["nps_distance_mi"],
                 "nps_elevation_gain_ft": t["nps_gain_ft"],
                 "nps_difficulty": t["nps_difficulty"] or "",
@@ -172,7 +265,10 @@ def main() -> None:
                 "check": "review" if (dist_review or gain_review) else "ok",
                 "ors_gain_ft": round(ors_gain_ft),
                 "nps_url": t["nps_url"],
-                "source": "route: OpenStreetMap via OpenRouteService foot-hiking; elevation: USGS 3DEP (EPQS)",
+                "source": (
+                    "route: OpenStreetMap contributors (ODbL) via OpenRouteService foot-hiking; "
+                    "elevation: USGS 3DEP (EPQS)"
+                ),
                 "fetched_at": elev["_meta"]["fetched_at"],
             }
         )
@@ -204,7 +300,13 @@ def main() -> None:
         for r in rows:
             writer.writerow({k: "" if v is None else v for k, v in r.items()})
     (OUT / "trails.geojson").write_text(
-        json.dumps({"type": "FeatureCollection", "features": features}),
+        json.dumps(
+            {
+                "type": "FeatureCollection",
+                "attribution": OSM_CREDIT,
+                "features": features,
+            }
+        ),
         encoding="utf-8",
     )
     (OUT / "trails_quality.md").write_text(quality_report(rows), encoding="utf-8")
@@ -235,6 +337,11 @@ def quality_report(rows: list[dict]) -> str:
             f"A trail is marked **review** when distance differs from NPS by more than {DIST_LIMIT_PCT}% "
             f"and {DIST_LIMIT_MI} mi, or climb by more than {GAIN_LIMIT_PCT}% and {GAIN_LIMIT_FT} ft."
         ),
+        (
+            "**`ok` does not always mean a close match.** Both limits must be passed, so a large "
+            "percentage on a small number stays `ok` (e.g. Lower Yosemite Fall +79% is only 39 ft "
+            "of climb; Mirror Lake +92% is 92 ft). Read the percentages, not just the check."
+        ),
         "",
         f"Difficulty uses the NPS Shenandoah rating ({DIFFICULTY_SOURCE}): sqrt(2 x climb ft x miles);",
         f"under {EASY_BELOW} easy, {EASY_BELOW}-{MODERATE_BELOW} moderate, {MODERATE_BELOW}+ hard.",
@@ -259,6 +366,29 @@ def quality_report(rows: list[dict]) -> str:
             f"{r['difficulty']} / {r['nps_difficulty'] or '-'} | "
             f"{'**review**' if r['check'] == 'review' else 'ok'} |"
         )
+    lines += [
+        "",
+        "## Seasons, exposure and overlaps",
+        "",
+        "Months are numbers (1 = January). `season_ok_months` = usually open and, for Acadia, inside",
+        (
+            "the NPS recommended seasons. Overlaps are found from the route shapes "
+            f"(at least {OVERLAP_SHARE:.0%} of a route within {OVERLAP_M:.0f} m of the other)."
+        ),
+        "",
+        "| Trail | OK months | Closed | Icy | Cliff | Storm | Overlaps with |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for r in rows:
+        lines.append(
+            f"| {r['name']} | {r['season_ok_months'] or '-'} | {r['closed_months'] or '-'} | "
+            f"{r['icy_months'] or '-'} | {'yes' if r['cliff_exposure'] else ''} | "
+            f"{'yes' if r['storm_exposure'] else ''} | {r['overlaps_with'] or '-'} |"
+        )
+    lines += [
+        "",
+        OSM_CREDIT + ". Elevation: USGS 3D Elevation Program (public domain).",
+    ]
     return "\n".join(lines) + "\n"
 
 

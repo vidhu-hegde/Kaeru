@@ -111,3 +111,62 @@ def test_route_lines_match_the_trail_list() -> None:
     assert ids == {r["trail_id"] for r in read_csv("trails.csv")}
     for f in geo["features"]:
         assert len(f["geometry"]["coordinates"]) >= 2
+
+
+@needs_trails
+def test_seasons_are_month_lists_and_demo_day_closures_hold() -> None:
+    rows = {r["trail_id"]: r for r in read_csv("trails.csv")}
+    for r in rows.values():
+        for col in ("season_ok_months", "closed_months", "icy_months"):
+            months = [int(m) for m in r[col].split(";") if m]
+            assert all(1 <= m <= 12 for m in months), (r["trail_id"], col)
+        ok = {int(m) for m in r["season_ok_months"].split(";") if m}
+        closed = {int(m) for m in r["closed_months"].split(";") if m}
+        assert not ok & closed, r["trail_id"]
+    # Dec 3 demo: Glacier Point Road and the Mist Trail are closed in December.
+    for tid in (
+        "yose-sentinel-dome",
+        "yose-taft-point",
+        "yose-dewey-point",
+        "yose-mist-vernal",
+    ):
+        assert "12" in rows[tid]["closed_months"].split(";"), tid
+    # Precipice: NPS recommends Spring and Fall only (falcon nesting closure).
+    assert rows["acad-precipice"]["season_ok_months"] == "3;4;5;9;10;11"
+
+
+@needs_trails
+def test_every_trail_has_hazards_or_says_none() -> None:
+    for r in read_csv("trails.csv"):
+        assert r["hazards"], r["trail_id"]
+
+
+@needs_trails
+def test_exposure_flags() -> None:
+    rows = {r["trail_id"]: r for r in read_csv("trails.csv")}
+    for tid in ("yose-taft-point", "acad-beehive", "acad-precipice", "acad-ocean-path"):
+        assert rows[tid]["cliff_exposure"] == "True", tid
+    assert rows["yose-sentinel-dome"]["storm_exposure"] == "True"
+
+
+@needs_trails
+def test_overlaps_are_symmetric_and_catch_the_mist_trail() -> None:
+    rows = {r["trail_id"]: r for r in read_csv("trails.csv")}
+    for tid, r in rows.items():
+        for other in filter(None, r["overlaps_with"].split(";")):
+            assert tid in rows[other]["overlaps_with"].split(";"), (tid, other)
+    assert set(rows["yose-vernal-footbridge"]["overlaps_with"].split(";")) == {
+        "yose-mist-vernal",
+        "yose-mist-nevada",
+    }
+
+
+def test_peak_season_dates_for_2027() -> None:
+    rows = {r["name"]: r for r in read_csv("campgrounds.csv")}
+    assert rows["Upper Pines"]["stay_limit_peak_start"] == "2027-05-01"
+    assert rows["Upper Pines"]["stay_limit_peak_end"] == "2027-09-15"
+    assert rows["Upper Pines"]["stay_limit_peak_scope_code"] == "valley_and_wawona"
+    # Friday before Memorial Day (May 31, 2027) and Columbus Day (Oct 11, 2027).
+    assert rows["Blackwoods"]["stay_limit_peak_start"] == "2027-05-28"
+    assert rows["Blackwoods"]["stay_limit_peak_end"] == "2027-10-11"
+    assert rows["Seawall"]["stay_limit_peak_scope_code"] == "park"
