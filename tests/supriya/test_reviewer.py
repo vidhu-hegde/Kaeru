@@ -41,6 +41,7 @@ class Day:
 class Plan:
     trip_id: str
     days: tuple[Day, ...]
+    revision: int = 1
 
 
 @dataclass(frozen=True)
@@ -52,9 +53,17 @@ class Booking:
 
 
 @dataclass(frozen=True)
+class Rule:
+    rule_id: str
+    passed: bool
+
+
+@dataclass(frozen=True)
 class Safety:
-    plan_id: str = "trip-1"
+    trip_id: str = "trip-1"
+    plan_revision: int = 1
     status: str = "pass"
+    rule_results: tuple[Rule, ...] = ()
 
 
 TRAILS = {
@@ -147,8 +156,12 @@ def test_booking_not_confirmed() -> None:
     ("safety", "check"),
     [
         (None, "safety_missing"),
-        (Safety(plan_id="trip-2"), "safety_wrong_plan"),
-        (Safety(status="flag"), "safety_flagged"),
+        (Safety(trip_id="trip-2"), "safety_wrong_plan"),
+        (
+            Safety(status="flag", rule_results=(Rule("storm_window", False),)),
+            "safety_flagged",
+        ),
+        (Safety(plan_revision=2), "safety_old_revision"),
     ],
 )
 def test_safety_must_have_passed_for_this_plan(
@@ -260,7 +273,7 @@ def test_unresolved_summary_lists_every_problem_in_plain_words() -> None:
     bad = with_day15(hike("acad-beehive", 15, 8, 60))
     r = review(bad, Booking(), None, TRAILS, round=3)
     text = r.unresolved_summary()
-    assert "after 3 tries" in text
+    assert "after 3 rounds of changes" in text
     assert "safety check" in text and "Beehive Loop" in text
 
 
@@ -303,6 +316,7 @@ def test_works_with_the_shared_formats() -> None:
     prov = {"source": "mcp:math_tools", "fetched_at": at(10, 9)}
     plan = hp.HikePlan(
         trip_id="trip-1",
+        revision=1,
         days=[
             {
                 "date": d.date,
@@ -325,6 +339,7 @@ def test_works_with_the_shared_formats() -> None:
         provenance={"source": "planner agent", "fetched_at": at(10, 9)},
     )
     booking = res.Reservation(
+        trip_id="trip-1",
         confirmation_no="ABC123",
         campground_id=232447,
         site_name="031",
@@ -335,9 +350,116 @@ def test_works_with_the_shared_formats() -> None:
         provenance={"source": "user booking email", "fetched_at": at(10, 9)},
     )
     safety = sr.SafetyResult(
-        plan_id="trip-1",
+        trip_id="trip-1",
+        plan_revision=1,
         status="pass",
         rule_results=[{"rule_id": "daylight_buffer", "passed": True}],
         provenance={"source": "safety rules", "fetched_at": at(10, 9)},
     )
-    assert review(plan, booking, safety, TRAILS).verdict == "pass"
+    result = review(plan, booking, safety, TRAILS)
+    assert result.verdict == "pass"
+    rr = pytest.importorskip("schemas.review_result")
+    shared = rr.ReviewResult(**result.contract_fields("trip-1", 1, at(10, 9)))
+    assert shared.verdict == "approved" and shared.reason is None
+
+
+# ---- Review on #13: shared verdicts, things the Planner can't fix, winter numbers ------
+def bad_plan() -> Plan:
+    return with_day15(hike("acad-beehive", 15, 8, 60))  # wrong park
+
+
+@pytest.mark.parametrize(
+    ("round_no", "verdict"),
+    [(1, "send_back"), (2, "send_back"), (3, "send_back"), (4, "escalate")],
+)
+def test_shared_verdict_send_back_on_rounds_1_to_3_then_escalate(
+    round_no: int, verdict: str
+) -> None:
+    r = review(bad_plan(), Booking(), Safety(), TRAILS, round=round_no)
+    assert r.shared_verdict == verdict
+
+
+def test_shared_verdict_approved_when_nothing_is_wrong() -> None:
+    assert review(GOOD, Booking(), Safety(), TRAILS).shared_verdict == "approved"
+
+
+def test_no_forecast_yet_goes_straight_to_the_user() -> None:
+    stale = Safety(status="flag", rule_results=(Rule("data_fresh", False),))
+    r = review(GOOD, Booking(), stale, TRAILS, round=1)
+    assert r.check_ids == ["data_out_of_date"]
+    assert not r.planner_can_fix and r.shared_verdict == "escalate"
+    assert "needs your attention" in r.unresolved_summary()
+
+
+def test_unconfirmed_booking_goes_straight_to_the_user() -> None:
+    r = review(GOOD, Booking(is_fully_confirmed=False), Safety(), TRAILS, round=1)
+    assert r.shared_verdict == "escalate"
+
+
+def test_a_fixable_safety_flag_with_stale_data_is_still_sent_back() -> None:
+    both = Safety(
+        status="flag",
+        rule_results=(Rule("data_fresh", False), Rule("storm_window", False)),
+    )
+    r = review(GOOD, Booking(), both, TRAILS, round=1)
+    assert r.check_ids == ["safety_flagged"] and r.shared_verdict == "send_back"
+
+
+def test_reason_is_given_unless_approved() -> None:
+    sent = review(bad_plan(), Booking(), Safety(), TRAILS, round=1)
+    fields = sent.contract_fields("trip-1", 1, at(10, 9))
+    assert fields["verdict"] == "send_back" and "different park" in str(
+        fields["reason"]
+    )
+    final = review(bad_plan(), Booking(), Safety(), TRAILS, round=4)
+    fields = final.contract_fields("trip-1", 4, at(10, 9))
+    assert fields["verdict"] == "escalate" and "rounds of changes" in str(
+        fields["reason"]
+    )
+
+
+GROVE = TrailFacts(
+    "yose-grizzly-giant",
+    "Grizzly Giant Loop",
+    "yose",
+    1.87,
+    322,
+    access_extra_months=frozenset({1, 2, 3, 4, 12}),
+    access_extra_miles=4.0,
+    access_extra_gain_ft=500,
+)
+
+
+def test_winter_access_walk_numbers_are_expected_in_winter() -> None:
+    trails = {**TRAILS, GROVE.trail_id: GROVE}
+    winter = Booking(arrival_date=date(2026, 12, 2), departure_date=date(2026, 12, 4))
+    start = datetime(2026, 12, 3, 10, tzinfo=timezone(timedelta(hours=-8)))
+
+    def plan(miles: float, gain: float) -> Plan:
+        h = Hike(
+            GROVE.trail_id,
+            GROVE.name,
+            miles,
+            gain,
+            200,
+            start,
+            start + timedelta(minutes=200),
+        )
+        return Plan("trip-1", (Day(date(2026, 12, 3), (h,)),))
+
+    assert review(plan(5.87, 822), winter, Safety(), trails).verdict == "pass"
+    base = review(plan(1.87, 322), winter, Safety(), trails)
+    assert base.check_ids == ["numbers_dont_match"]
+    assert "5.87 mi and 822 ft" in base.issues[0].message
+
+
+def test_reads_access_walk_columns(tmp_path: Path) -> None:
+    f = tmp_path / "trails.csv"
+    f.write_text(
+        "trail_id,name,park_code,distance_miles,elevation_gain_ft,overlaps_with,"
+        "access_extra_months,access_extra_miles,access_extra_gain_ft\n"
+        "yose-g,G,yose,1.87,322,,1;12,4.0,500\n",
+        encoding="utf-8",
+    )
+    g = load_trail_facts(f)["yose-g"]
+    assert g.miles_and_gain(12) == (5.87, 822) and g.miles_and_gain(7) == (1.87, 322)
