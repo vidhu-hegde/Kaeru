@@ -11,6 +11,7 @@ One line per phase per workstream: date, phase, state, evidence.
 | 2026-11-11 | 1b Conditions: source per value + closures (Hussain's request) | ready for review (not committed) | `pytest tests/francesca/contract -q` → 126 passed; full offline suite 128 passed; ruff clean; closure fields may change after Hussain answers |
 | 2026-11-11 | 1c Review fixes on PR #4 (Vidhatri, Hussain) | ready for review (not committed) | `pytest tests/francesca/contract -q` and full suite green (see commit); schema 2.0.0: trip_id everywhere, revision, ReviewResult, 3 new events, forecast_available, closure campground_id, trail-ID pattern, tzdata; hourly weather and Python version still open |
 | 2026-11-12 | 1d Intake needs (Sahana, PR #5): Watch.trip_id + equipment/vehicle length, UserProfile, Contact | committed on feat/contracts | `pytest -m "not live"` → 208 passed; ruff clean; 12 schema files; same unreleased 2.0.0 |
+| 2026-11-12 | 1e Review round 3 on PR #4 (Vidhatri): event payload states, merged main | committed on feat/contracts | `pytest -m "not live"` → 368 passed, 1 failing = Reviewer test fixed by #26; ruff clean |
 
 ## Data and tools (Hussain)
 

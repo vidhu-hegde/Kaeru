@@ -27,7 +27,7 @@ A plan version is `trip_id` + `revision`. Trails use IDs like `yose-mist-vernal`
 
 **Event types (v2.0.0):** `OpeningFound` → Opening · `CheckInOverdue` → CheckIn · `AlertSent` → Alert ·
 `PlanProposed` → HikePlan · `SafetyChecked` → SafetyResult · `ReservationConfirmed` → Reservation ·
-`HikeStarted` → CheckIn · `PlanReviewed` → ReviewResult. A type must carry its own payload format.
+`HikeStarted` → CheckIn · `PlanReviewed` → ReviewResult. A type must carry its own payload format, in the right state: `ReservationConfirmed` needs a fully confirmed Reservation, `HikeStarted` a `pending` CheckIn, `CheckInOverdue` an `overdue` one.
 
 **Owners to review in the Phase 1 PR:** Conditions, HikePlan, SafetyResult, CheckIn and Reservation
 were drafted from the project spec; the people who write them should check the fields.

@@ -27,6 +27,9 @@ EVENT_PAYLOADS: dict[str, type[ContractModel]] = {
     "PlanReviewed": ReviewResult,
 }
 
+# Events that announce a check-in in one particular state.
+CHECK_IN_STATUS_FOR_EVENT = {"HikeStarted": "pending", "CheckInOverdue": "overdue"}
+
 
 class Event(ContractModel):
     event_id: NonEmptyStr
@@ -56,4 +59,20 @@ class Event(ContractModel):
             raise ValueError(  # noqa: TRY004
                 f"event type {self.type} must carry a {expected.__name__}"
             )
+        # The state of the payload must match what the event announces, or it routes wrongly.
+        if (
+            self.type == "ReservationConfirmed"
+            and isinstance(self.payload, Reservation)
+            and not self.payload.is_fully_confirmed
+        ):
+            raise ValueError(
+                "ReservationConfirmed needs a reservation with every field confirmed"
+            )
+        if isinstance(self.payload, CheckIn):
+            needed = CHECK_IN_STATUS_FOR_EVENT.get(self.type)
+            if needed and self.payload.status != needed:
+                raise ValueError(
+                    f"{self.type} needs a check-in with status '{needed}', "
+                    f"got '{self.payload.status}'"
+                )
         return self

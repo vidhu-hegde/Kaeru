@@ -29,6 +29,8 @@ merged on 1.0.0, but IDs were renamed, so this is a major version.
   hike stats (Planner and Safety read it). Contact = name, US phone (+1XXXXXXXXXX) and/or email
   (Notifier and Check-in Monitor read it). Kept apart so the Planner never sees phone numbers.
   12 formats in total.
+- **Event payload states (Vidhatri's review):** `ReservationConfirmed` needs a fully confirmed
+  Reservation; `HikeStarted` needs a CheckIn with status `pending`; `CheckInOverdue` needs `overdue`.
 - **Not done yet:** hourly weather in Conditions (waiting for the Safety owner's answer on rule D2).
 
 ## 1.0.0 — 2026-11-11 (reviewed, never merged)

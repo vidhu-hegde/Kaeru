@@ -487,3 +487,40 @@ def test_profile_without_recent_hikes_is_valid():
     data = load_example("user_profile")
     data["recent_longest_miles"] = data["recent_climb_ft"] = None
     assert validate("user_profile", data).recent_longest_miles is None
+
+
+# ---- event payload states (review of PR #4) ---------------------------------
+
+
+def _event_with(event_type: str, payload_file: str, **changes):
+    data = load_example("event")
+    payload = load_example(payload_file)
+    payload.update(changes)
+    data["type"], data["payload"] = event_type, payload
+    return data
+
+
+def test_reservation_confirmed_needs_every_field_confirmed():
+    data = _event_with(
+        "ReservationConfirmed", "reservation", user_confirmed_fields=["party_size"]
+    )
+    with pytest.raises(ValidationError):
+        validate("event", data)
+
+
+def test_hike_started_needs_a_pending_check_in():
+    for status, extra in (
+        ("overdue", {}),
+        ("escalated", {}),
+        ("checked_in", {"checked_in_at": "2027-06-12T15:00:00Z"}),
+    ):
+        data = _event_with("HikeStarted", "check_in", status=status, **extra)
+        with pytest.raises(ValidationError):
+            validate("event", data)
+
+
+def test_check_in_overdue_needs_an_overdue_check_in():
+    with pytest.raises(ValidationError):
+        validate("event", _event_with("CheckInOverdue", "check_in"))  # pending
+    ok = validate("event", _event_with("CheckInOverdue", "check_in", status="overdue"))
+    assert ok.type == "CheckInOverdue"
