@@ -14,6 +14,25 @@ never from an LLM (CLAUDE.md). This file is the agreement on **tool names, input
 
 Switching from placeholder to real needs **no change** in the code that calls the tools.
 
+## Running the MCP server
+
+The tools are served by an MCP server in `tools/server.py` (package `mcp==2.3.0`). It serves exactly
+the tools in `tools.TOOL_SPECS` and runs every call through `tools.call_tool`, so the server, the
+in-process runner and the tests share one implementation and one set of input checks.
+
+```bash
+python -m tools.server          # from the repo root; speaks MCP over stdin/stdout
+```
+
+- Any MCP client can start it this way, e.g. the MCP Inspector
+  (`npx @modelcontextprotocol/inspector python -m tools.server`) or Claude Desktop.
+- Each answer comes back as JSON text **and** as `structured_content`. `list_trails` returns a
+  list, so its structured content is `{"items": [...]}`.
+- A bad input (unknown trail, missing timezone, ...) is returned as a tool error with the plain
+  message (`is_error = true`), not as a crash.
+- The orchestration runner (#23) can keep calling `tools.call_tool` in-process; the server is for
+  MCP clients and the demo.
+
 ## Rules for every tool
 
 - **Numbers come from code.** Trail data from `data/clean/trails.csv`, sun times calculated,

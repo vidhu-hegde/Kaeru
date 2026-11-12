@@ -6,3 +6,6 @@ pydantic==2.14.3
 httpx==0.28.1
 pytest==9.2.0
 ruff==0.17.4
+
+# Data and tools (Hussain): MCP server for the tools (python -m tools.server)
+mcp==2.3.0
