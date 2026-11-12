@@ -6,7 +6,7 @@
       "id": "S01",
       "expected_status": "pass",
       "expected_flags": [],
-      "why": "Baseline: easy valley walk for a moderate hiker on a mild summer day.",
+      "why": "Near miss, closure: Mirror Lake was closed until Jul 10; the hike is on Jul 15, after it reopened.",
       "profile_name": "moderate",
       "profile": {
         "fitness_level": "moderate",
@@ -27,7 +27,16 @@
             "nws_alerts": [],
             "sunrise": "2027-07-15T05:50:00-07:00",
             "sunset": "2027-07-15T20:20:00-07:00",
-            "closures": [],
+            "closures": [
+              {
+                "kind": "trail",
+                "name": "Mirror Lake Trail",
+                "status": "Closed for bridge repair",
+                "trail_id": "yose-mirror-lake",
+                "starts_on": "2027-06-01",
+                "ends_on": "2027-07-10"
+              }
+            ],
             "fetched_at": "2027-07-13T07:00:00-07:00"
           },
           "hikes": [
@@ -36,51 +45,6 @@
               "start_time": "2027-07-15T08:00:00-07:00",
               "expected_return": "2027-07-15T08:59:00-07:00",
               "est_duration_minutes": 59
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "S02",
-      "expected_status": "pass",
-      "expected_flags": [],
-      "why": "Two hikes for a good hiker; day score about 100, under the day limit of 200.",
-      "profile_name": "good",
-      "profile": {
-        "fitness_level": "good",
-        "experience": "monthly",
-        "recent_longest_miles": 8,
-        "recent_climb_ft": 800
-      },
-      "check_time": "2027-07-13T08:00:00-07:00",
-      "days": [
-        {
-          "date": "2027-07-15",
-          "conditions": {
-            "park_code": "yose",
-            "temp_high_f": 78,
-            "temp_low_f": 52,
-            "precip_chance_pct": 10,
-            "wind_mph": 8,
-            "nws_alerts": [],
-            "sunrise": "2027-07-15T05:50:00-07:00",
-            "sunset": "2027-07-15T20:20:00-07:00",
-            "closures": [],
-            "fetched_at": "2027-07-13T07:00:00-07:00"
-          },
-          "hikes": [
-            {
-              "trail_id": "yose-mist-vernal",
-              "start_time": "2027-07-15T07:30:00-07:00",
-              "expected_return": "2027-07-15T09:34:00-07:00",
-              "est_duration_minutes": 124
-            },
-            {
-              "trail_id": "yose-lower-yosemite-fall",
-              "start_time": "2027-07-15T11:00:00-07:00",
-              "expected_return": "2027-07-15T11:31:00-07:00",
-              "est_duration_minutes": 31
             }
           ]
         }
@@ -672,68 +636,6 @@
               "start_time": "2027-09-05T07:30:00-04:00",
               "expected_return": "2027-09-05T11:37:00-04:00",
               "est_duration_minutes": 247
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "S18",
-      "expected_status": "pass",
-      "expected_flags": [],
-      "why": "Two-day trip, both days fine.",
-      "profile_name": "good",
-      "profile": {
-        "fitness_level": "good",
-        "experience": "monthly",
-        "recent_longest_miles": 8,
-        "recent_climb_ft": 800
-      },
-      "check_time": "2027-07-13T08:00:00-07:00",
-      "days": [
-        {
-          "date": "2027-07-15",
-          "conditions": {
-            "park_code": "yose",
-            "temp_high_f": 78,
-            "temp_low_f": 52,
-            "precip_chance_pct": 10,
-            "wind_mph": 8,
-            "nws_alerts": [],
-            "sunrise": "2027-07-15T05:50:00-07:00",
-            "sunset": "2027-07-15T20:20:00-07:00",
-            "closures": [],
-            "fetched_at": "2027-07-13T07:00:00-07:00"
-          },
-          "hikes": [
-            {
-              "trail_id": "yose-vernal-footbridge",
-              "start_time": "2027-07-15T08:00:00-07:00",
-              "expected_return": "2027-07-15T09:07:00-07:00",
-              "est_duration_minutes": 67
-            }
-          ]
-        },
-        {
-          "date": "2027-07-16",
-          "conditions": {
-            "park_code": "yose",
-            "temp_high_f": 78,
-            "temp_low_f": 52,
-            "precip_chance_pct": 10,
-            "wind_mph": 8,
-            "nws_alerts": [],
-            "sunrise": "2027-07-16T05:51:00-07:00",
-            "sunset": "2027-07-16T20:19:00-07:00",
-            "closures": [],
-            "fetched_at": "2027-07-13T07:00:00-07:00"
-          },
-          "hikes": [
-            {
-              "trail_id": "yose-taft-point",
-              "start_time": "2027-07-16T09:00:00-07:00",
-              "expected_return": "2027-07-16T10:21:00-07:00",
-              "est_duration_minutes": 81
             }
           ]
         }
@@ -1689,6 +1591,88 @@
               "start_time": "2027-07-15T08:00:00-07:00",
               "expected_return": "2027-07-15T08:59:00-07:00",
               "est_duration_minutes": 59
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "U23",
+      "expected_status": "flag",
+      "expected_flags": [
+        "heat"
+      ],
+      "why": "104 F high: too hot even for a 32-minute walk (any hike flags at 103 F).",
+      "profile_name": "good",
+      "profile": {
+        "fitness_level": "good",
+        "experience": "monthly",
+        "recent_longest_miles": 8,
+        "recent_climb_ft": 800
+      },
+      "check_time": "2027-07-13T08:00:00-07:00",
+      "days": [
+        {
+          "date": "2027-07-15",
+          "conditions": {
+            "park_code": "yose",
+            "temp_high_f": 104,
+            "temp_low_f": 70,
+            "precip_chance_pct": 10,
+            "wind_mph": 8,
+            "nws_alerts": [],
+            "sunrise": "2027-07-15T05:50:00-07:00",
+            "sunset": "2027-07-15T20:20:00-07:00",
+            "closures": [],
+            "fetched_at": "2027-07-13T07:00:00-07:00"
+          },
+          "hikes": [
+            {
+              "trail_id": "yose-lower-yosemite-fall",
+              "start_time": "2027-07-15T07:00:00-07:00",
+              "expected_return": "2027-07-15T07:31:00-07:00",
+              "est_duration_minutes": 31
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "U24",
+      "expected_status": "flag",
+      "expected_flags": [
+        "technical_trail"
+      ],
+      "why": "Fit hiker who rarely hikes, on an iron-rung trail in dry weather.",
+      "profile_name": "good_rarely",
+      "profile": {
+        "fitness_level": "good",
+        "experience": "rarely",
+        "recent_longest_miles": null,
+        "recent_climb_ft": null
+      },
+      "check_time": "2027-08-08T08:00:00-04:00",
+      "days": [
+        {
+          "date": "2027-08-10",
+          "conditions": {
+            "park_code": "acad",
+            "temp_high_f": 78,
+            "temp_low_f": 52,
+            "precip_chance_pct": 10,
+            "wind_mph": 8,
+            "nws_alerts": [],
+            "sunrise": "2027-08-10T05:40:00-04:00",
+            "sunset": "2027-08-10T19:50:00-04:00",
+            "closures": [],
+            "fetched_at": "2027-08-08T07:00:00-04:00"
+          },
+          "hikes": [
+            {
+              "trail_id": "acad-beehive",
+              "start_time": "2027-08-10T08:00:00-04:00",
+              "expected_return": "2027-08-10T08:58:00-04:00",
+              "est_duration_minutes": 58
             }
           ]
         }
