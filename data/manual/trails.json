@@ -7,7 +7,12 @@
     "nps_*: the numbers NPS publishes, used only to check our own measurements. null = NPS does not give one.",
     "hazards and seasonal: copied from the NPS page in nps_url (checked 2026-11-11).",
     "technical: true = iron rungs/ladders on exposed cliffs; always rated hard whatever the distance and climb.",
-    "nps_gain_ft is null when NPS gives no number (e.g. \"Mostly flat\" for the Valley Loop)."
+    "nps_gain_ft is null when NPS gives no number (e.g. \"Mostly flat\" for the Valley Loop).",
+    "closed_months: months the trail (or its access road) is usually closed, per NPS. uncertain_months: opening/closing month that varies with snow; check live conditions.",
+    "icy_months: months NPS warns of ice or snow on the trail. nps_seasons: NPS recommended seasons (Acadia 'Things To Do' API).",
+    "cliff_exposure: NPS describes cliff edges, steep drops or exposed ledges on the route. storm_exposure: exposed summit, dome or ridge NPS warns about (lightning).",
+    "access_extra: extra walking needed in some months to reach the trailhead (added to distance/climb by the Planner for those months).",
+    "hazards: [] means NPS lists none (shown as 'none listed by NPS')."
   ],
   "trails": [
     {
@@ -33,9 +38,25 @@
       "nps_gain_ft": 80,
       "nps_difficulty": "Easy",
       "nps_url": "https://www.nps.gov/yose/planyourvisit/valleyhikes.htm",
-      "hazards": [],
+      "hazards": [
+        "Icy and very slick in winter.",
+        "Rocks above the viewing platform are slippery even when dry: stay on the paved trail."
+      ],
       "seasonal": null,
-      "technical": false
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [
+        12,
+        1,
+        2,
+        3
+      ],
+      "nps_seasons": null,
+      "cliff_exposure": false,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": []
     },
     {
       "trail_id": "yose-lower-yosemite-fall",
@@ -72,9 +93,25 @@
       "nps_gain_ft": 50,
       "nps_difficulty": "Easy",
       "nps_url": "https://www.nps.gov/yose/planyourvisit/valleyhikes.htm",
-      "hazards": [],
+      "hazards": [
+        "Icy in places in winter, especially the short climb to the footbridge on the western side.",
+        "Rocks above the footbridge are slippery even when dry."
+      ],
       "seasonal": null,
-      "technical": false
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [
+        12,
+        1,
+        2,
+        3
+      ],
+      "nps_seasons": null,
+      "cliff_exposure": false,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": []
     },
     {
       "trail_id": "yose-cooks-meadow",
@@ -115,9 +152,24 @@
       "nps_gain_ft": 0,
       "nps_difficulty": "Easy",
       "nps_url": "https://www.nps.gov/yose/planyourvisit/valleyhikes.htm",
-      "hazards": [],
+      "hazards": [
+        "Boardwalks are slippery when wet, and more so with snow or frost."
+      ],
       "seasonal": null,
-      "technical": false
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [
+        12,
+        1,
+        2,
+        3
+      ],
+      "nps_seasons": null,
+      "cliff_exposure": false,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": []
     },
     {
       "trail_id": "yose-mirror-lake",
@@ -142,9 +194,24 @@
       "nps_gain_ft": 100,
       "nps_difficulty": "Easy to Moderate",
       "nps_url": "https://www.nps.gov/yose/planyourvisit/valleyhikes.htm",
-      "hazards": [],
+      "hazards": [
+        "Icy and snowy in winter, especially on the south side of Tenaya Creek."
+      ],
       "seasonal": null,
-      "technical": false
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [
+        12,
+        1,
+        2,
+        3
+      ],
+      "nps_seasons": null,
+      "cliff_exposure": false,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": []
     },
     {
       "trail_id": "yose-grizzly-giant",
@@ -193,9 +260,37 @@
       "nps_gain_ft": 300,
       "nps_difficulty": null,
       "nps_url": "https://www.nps.gov/yose/planyourvisit/wawonahikes.htm",
-      "hazards": [],
+      "hazards": [
+        "Trails may be snowy or icy in winter."
+      ],
       "seasonal": "Free shuttle from the parking area runs late April to November; otherwise walk from the Welcome Plaza.",
-      "technical": false
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [
+        12,
+        1,
+        2,
+        3
+      ],
+      "nps_seasons": null,
+      "cliff_exposure": false,
+      "storm_exposure": false,
+      "access_extra": {
+        "months": [
+          12,
+          1,
+          2,
+          3,
+          4
+        ],
+        "miles": 4.0,
+        "gain_ft": 500,
+        "reason": "No shuttle from Dec 1 to at least Apr 15: walk 2 miles each way from the Welcome Plaza (about 500 ft of climb)."
+      },
+      "season_sources": [
+        "https://www.nps.gov/yose/planyourvisit/mg.htm"
+      ]
     },
     {
       "trail_id": "yose-vernal-footbridge",
@@ -220,9 +315,27 @@
       "nps_gain_ft": 400,
       "nps_difficulty": "Moderate",
       "nps_url": "https://www.nps.gov/yose/planyourvisit/vernalnevadatrail.htm",
-      "hazards": [],
+      "hazards": [
+        "Trail sections open in winter may be very icy or snowy.",
+        "Use extreme caution near flowing water or wet rock."
+      ],
       "seasonal": null,
-      "technical": false
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [
+        12,
+        1,
+        2,
+        3
+      ],
+      "nps_seasons": null,
+      "cliff_exposure": false,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/yose/planyourvisit/vernalnevadatrail.htm"
+      ]
     },
     {
       "trail_id": "yose-columbia-rock",
@@ -247,9 +360,22 @@
       "nps_gain_ft": 1000,
       "nps_difficulty": "Moderate to Strenuous",
       "nps_url": "https://www.nps.gov/yose/planyourvisit/valleyhikes.htm",
-      "hazards": [],
+      "hazards": [
+        "Steep drops next to the trail: stay on the maintained path.",
+        "Loose decomposed granite can be slippery, especially when hot and dry."
+      ],
       "seasonal": null,
-      "technical": false
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": null,
+      "cliff_exposure": true,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/yose/planyourvisit/yosemitefallstrail.htm"
+      ]
     },
     {
       "trail_id": "yose-valley-loop-half",
@@ -292,9 +418,24 @@
       "nps_gain_ft": null,
       "nps_difficulty": "Moderate",
       "nps_url": "https://www.nps.gov/yose/planyourvisit/valleyhikes.htm",
-      "hazards": [],
+      "hazards": [
+        "Often snowy and icy in winter, especially on the south side; snow can hide the trail."
+      ],
       "seasonal": null,
-      "technical": false
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [
+        12,
+        1,
+        2,
+        3
+      ],
+      "nps_seasons": null,
+      "cliff_exposure": false,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": []
     },
     {
       "trail_id": "yose-sentinel-dome",
@@ -323,7 +464,27 @@
         "Granite dome: stay off domes during thunderstorms."
       ],
       "seasonal": "Glacier Point Road is usually open May to November.",
-      "technical": false
+      "technical": false,
+      "closed_months": [
+        12,
+        1,
+        2,
+        3,
+        4
+      ],
+      "uncertain_months": [
+        5,
+        11
+      ],
+      "icy_months": [],
+      "nps_seasons": null,
+      "cliff_exposure": false,
+      "storm_exposure": true,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/yose/planyourvisit/glacierhikes.htm",
+        "https://www.nps.gov/yose/planyourvisit/winter.htm"
+      ]
     },
     {
       "trail_id": "yose-taft-point",
@@ -352,7 +513,27 @@
         "Ends at the rim of Yosemite Valley (cliff edge)."
       ],
       "seasonal": "Glacier Point Road is usually open May to November.",
-      "technical": false
+      "technical": false,
+      "closed_months": [
+        12,
+        1,
+        2,
+        3,
+        4
+      ],
+      "uncertain_months": [
+        5,
+        11
+      ],
+      "icy_months": [],
+      "nps_seasons": null,
+      "cliff_exposure": true,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/yose/planyourvisit/glacierhikes.htm",
+        "https://www.nps.gov/yose/planyourvisit/winter.htm"
+      ]
     },
     {
       "trail_id": "yose-dewey-point",
@@ -381,7 +562,27 @@
         "Ends at the rim of Yosemite Valley (cliff edge)."
       ],
       "seasonal": "Glacier Point Road is usually open May to November.",
-      "technical": false
+      "technical": false,
+      "closed_months": [
+        12,
+        1,
+        2,
+        3,
+        4
+      ],
+      "uncertain_months": [
+        5,
+        11
+      ],
+      "icy_months": [],
+      "nps_seasons": null,
+      "cliff_exposure": true,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/yose/planyourvisit/glacierhikes.htm",
+        "https://www.nps.gov/yose/planyourvisit/winter.htm"
+      ]
     },
     {
       "trail_id": "yose-mist-vernal",
@@ -418,10 +619,27 @@
       "nps_url": "https://www.nps.gov/yose/planyourvisit/vernalnevadatrail.htm",
       "hazards": [
         "Steep granite stairway (600+ steps) with slippery footing and heavy spray in spring and early summer.",
-        "Swimming above the falls is illegal and dangerous."
+        "Swimming above the falls is illegal and dangerous.",
+        "Top of Vernal Fall: views straight down a 317 ft waterfall. Do not cross the railings."
       ],
-      "seasonal": null,
-      "technical": false
+      "seasonal": "The Mist Trail along Vernal Fall closes in winter (falling ice and rock). A different winter route to the top stays open.",
+      "technical": false,
+      "closed_months": [
+        12,
+        1,
+        2,
+        3
+      ],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": null,
+      "cliff_exposure": true,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/yose/planyourvisit/vernalnevadatrail.htm",
+        "https://www.nps.gov/yose/planyourvisit/winter.htm"
+      ]
     },
     {
       "trail_id": "yose-mist-nevada",
@@ -453,10 +671,27 @@
       "nps_url": "https://www.nps.gov/yose/planyourvisit/vernalnevadatrail.htm",
       "hazards": [
         "Steep granite stairway with slippery footing and heavy spray in spring and early summer.",
-        "Swimming above the falls is illegal and dangerous."
+        "Swimming above the falls is illegal and dangerous.",
+        "Top of Vernal Fall: views straight down a 317 ft waterfall. Do not cross the railings."
       ],
-      "seasonal": null,
-      "technical": false
+      "seasonal": "The Mist Trail along Vernal Fall closes in winter (falling ice and rock). A different winter route to the top stays open.",
+      "technical": false,
+      "closed_months": [
+        12,
+        1,
+        2,
+        3
+      ],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": null,
+      "cliff_exposure": true,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/yose/planyourvisit/vernalnevadatrail.htm",
+        "https://www.nps.gov/yose/planyourvisit/winter.htm"
+      ]
     },
     {
       "trail_id": "yose-upper-yosemite-fall",
@@ -486,9 +721,28 @@
       "nps_gain_ft": 2700,
       "nps_difficulty": "Strenuous",
       "nps_url": "https://www.nps.gov/yose/planyourvisit/valleyhikes.htm",
-      "hazards": [],
+      "hazards": [
+        "Steep drops next to the trail: stay on the maintained path. Extreme caution near the creek above the waterfall.",
+        "Upper half is steep and rocky; exposed with no shade until late afternoon.",
+        "In winter the upper portion can be very icy or buried in snow."
+      ],
       "seasonal": null,
-      "technical": false
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [
+        12,
+        1,
+        2,
+        3
+      ],
+      "nps_seasons": null,
+      "cliff_exposure": true,
+      "storm_exposure": true,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/yose/planyourvisit/yosemitefallstrail.htm"
+      ]
     },
     {
       "trail_id": "yose-snow-creek",
@@ -518,9 +772,25 @@
       "nps_gain_ft": 2700,
       "nps_difficulty": "Strenuous",
       "nps_url": "https://www.nps.gov/yose/planyourvisit/valleyhikes.htm",
-      "hazards": [],
+      "hazards": [
+        "Steep switchbacks (2,700 ft climb).",
+        "Lower portion can be snow-covered and very icy in winter."
+      ],
       "seasonal": null,
-      "technical": false
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [
+        12,
+        1,
+        2,
+        3
+      ],
+      "nps_seasons": null,
+      "cliff_exposure": false,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": []
     },
     {
       "trail_id": "acad-ship-harbor",
@@ -582,7 +852,21 @@
       "nps_url": "https://www.nps.gov/thingstodo/hike-ship-harbor-trail.htm",
       "hazards": [],
       "seasonal": null,
-      "technical": false
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "cliff_exposure": false,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-ship-harbor-trail.htm (season)"
+      ]
     },
     {
       "trail_id": "acad-wonderland",
@@ -615,7 +899,22 @@
         "Rocky coastline: never turn your back on the water."
       ],
       "seasonal": null,
-      "technical": false
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Winter",
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "cliff_exposure": false,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-wonderland-trail.htm (season)"
+      ]
     },
     {
       "trail_id": "acad-jordan-pond-path",
@@ -657,10 +956,26 @@
       "nps_difficulty": null,
       "nps_url": "https://www.nps.gov/thingstodo/hike-jordan-pond-path.htm",
       "hazards": [
-        "Western half has rocks and boardwalks with uneven footing."
+        "Western half has rocks and boardwalks with uneven footing.",
+        "Boulder field on the west side may need some scrambling."
       ],
       "seasonal": null,
-      "technical": false
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Winter",
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "cliff_exposure": false,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-jordan-pond-path.htm (season)"
+      ]
     },
     {
       "trail_id": "acad-ocean-path",
@@ -686,10 +1001,26 @@
       "nps_difficulty": null,
       "nps_url": "https://www.nps.gov/thingstodo/hike-ocean-path-trail.htm",
       "hazards": [
-        "Cliff edges along the coast."
+        "Steep drops into the ocean: keep children away from the edge.",
+        "Gravel and rocky, uneven surfaces past Thunder Hole."
       ],
       "seasonal": null,
-      "technical": false
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Winter",
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "cliff_exposure": true,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-ocean-path-trail.htm (season)"
+      ]
     },
     {
       "trail_id": "acad-great-head",
@@ -746,10 +1077,26 @@
       "nps_difficulty": null,
       "nps_url": "https://www.nps.gov/thingstodo/hike-great-head-trail.htm",
       "hazards": [
-        "Rocky, uneven footing with cliff edges."
+        "Steep drops into the ocean: keep children away from the edge.",
+        "Rocky, uneven footing with short steep sections."
       ],
       "seasonal": null,
-      "technical": false
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Winter",
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "cliff_exposure": true,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-great-head-trail.htm (season)"
+      ]
     },
     {
       "trail_id": "acad-bar-island",
@@ -783,7 +1130,22 @@
         "TIDE: the gravel bar is only exposed 1.5 hours either side of low tide. Miss it and the next safe crossing is about 9 hours later."
       ],
       "seasonal": null,
-      "technical": false
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Winter",
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "cliff_exposure": false,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-bar-island-trail.htm (season)"
+      ]
     },
     {
       "trail_id": "acad-flying-mountain",
@@ -821,7 +1183,21 @@
         "Exposed ledges and rocky granite steps."
       ],
       "seasonal": null,
-      "technical": false
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "cliff_exposure": true,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-flying-mountain-loop.htm (season)"
+      ]
     },
     {
       "trail_id": "acad-beech-mountain",
@@ -863,7 +1239,22 @@
         "Granite stairs and slopes; carry a headlamp if hiking at sunset."
       ],
       "seasonal": null,
-      "technical": false
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Winter",
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "cliff_exposure": false,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-beech-mountain-trail.htm (season)"
+      ]
     },
     {
       "trail_id": "acad-st-sauveur-acadia",
@@ -922,7 +1313,22 @@
         "Rugged exposed granite slopes near cliff edges: choose dry weather."
       ],
       "seasonal": null,
-      "technical": false
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Winter",
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "cliff_exposure": true,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-st-sauveur-acadia-mountain-loop.htm (season)"
+      ]
     },
     {
       "trail_id": "acad-bubbles",
@@ -973,7 +1379,21 @@
         "Steep open granite ledges that are slick when wet."
       ],
       "seasonal": null,
-      "technical": false
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "cliff_exposure": true,
+      "storm_exposure": true,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-bubbles.htm (season)"
+      ]
     },
     {
       "trail_id": "acad-gorham-mountain",
@@ -1011,7 +1431,21 @@
         "Rocky, uneven footing. The optional Cadillac Cliffs section has iron rungs."
       ],
       "seasonal": null,
-      "technical": false
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "cliff_exposure": false,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-gorham-mountain-loop.htm (season)"
+      ]
     },
     {
       "trail_id": "acad-cadillac-north-ridge",
@@ -1048,7 +1482,22 @@
         "Mostly exposed; carry a headlamp for sunrise or sunset hikes."
       ],
       "seasonal": null,
-      "technical": false
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Winter",
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "cliff_exposure": false,
+      "storm_exposure": true,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-cadillac-north-ridge-trail.htm (season)"
+      ]
     },
     {
       "trail_id": "acad-cadillac-south-ridge",
@@ -1077,7 +1526,22 @@
         "Exposed granite ridgeline with one iron rung."
       ],
       "seasonal": null,
-      "technical": false
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Winter",
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "cliff_exposure": false,
+      "storm_exposure": true,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-cadillac-south-ridge-trail.htm (season)"
+      ]
     },
     {
       "trail_id": "acad-beehive",
@@ -1139,7 +1603,21 @@
         "Iron rung and ladder trail: steep granite staircases, iron rungs and exposed cliff faces."
       ],
       "seasonal": null,
-      "technical": true
+      "technical": true,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "cliff_exposure": true,
+      "storm_exposure": true,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-beehive-loop.htm (season)"
+      ]
     },
     {
       "trail_id": "acad-precipice",
@@ -1202,7 +1680,20 @@
         "Iron rungs, open cliff faces and sheer drops: not for wet weather, small children or fear of heights. Do not descend the Precipice."
       ],
       "seasonal": "Closed seasonally to protect nesting peregrine falcons. Check current NPS conditions before hiking.",
-      "technical": true
+      "technical": true,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Spring",
+        "Fall"
+      ],
+      "cliff_exposure": true,
+      "storm_exposure": true,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-precipice-loop.htm (season)"
+      ]
     }
   ]
 }

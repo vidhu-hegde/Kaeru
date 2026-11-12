@@ -1,5 +1,9 @@
 {
-  "_about": "Stay limits are not in the RIDB or NPS APIs, so they were copied by hand from the official pages below. Re-check these pages if the rules change.",
+  "_about": [
+    "Stay limits are not in the RIDB or NPS APIs, so they were copied by hand from the official pages below. Re-check these pages if the rules change.",
+    "peak_rule: machine-readable peak season. 'MM-DD' is a fixed date; 'friday_before_memorial_day' and 'columbus_day' are computed for each year (Memorial Day = last Monday in May, Columbus Day = 2nd Monday in October).",
+    "peak_scope_code: which stays count toward the peak limit. 'park' = all campgrounds in the park; 'valley_and_wawona' = all Yosemite Valley and Wawona campgrounds. The year limit counts the whole park."
+  ],
   "yose": {
     "peak_nights": 7,
     "peak_period": "May 1 - Sep 15",
@@ -7,7 +11,12 @@
     "year_nights": 30,
     "source_url": "https://www.nps.gov/yose/planyourvisit/campregs.htm",
     "source_name": "Yosemite NPS camping regulations page",
-    "checked_on": "2026-11-10"
+    "checked_on": "2026-11-10",
+    "peak_rule": {
+      "start": "05-01",
+      "end": "09-15"
+    },
+    "peak_scope_code": "valley_and_wawona"
   },
   "acad": {
     "peak_nights": 14,
@@ -16,6 +25,11 @@
     "year_nights": 30,
     "source_url": "https://www.recreation.gov/camping/campgrounds/232508",
     "source_name": "Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages)",
-    "checked_on": "2026-11-10"
+    "checked_on": "2026-11-10",
+    "peak_rule": {
+      "start": "friday_before_memorial_day",
+      "end": "columbus_day"
+    },
+    "peak_scope_code": "park"
   }
 }

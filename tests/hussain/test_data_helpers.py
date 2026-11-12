@@ -181,3 +181,49 @@ def test_resample_spacing_and_both_ends() -> None:
     assert distances[-1] == pytest.approx(111.2, abs=0.5)
     assert points[-1][1:] == (-119.0, 37.001)
     assert all(math.isclose(p[1], -119.0) for p in points)
+
+
+@pytest.mark.parametrize(
+    ("year", "memorial_friday", "columbus"),
+    [(2026, "2026-05-22", "2026-10-12"), (2027, "2027-05-28", "2027-10-11")],
+)
+def test_holiday_peak_rules(year: int, memorial_friday: str, columbus: str) -> None:
+    assert (
+        bct.rule_date("friday_before_memorial_day", year).isoformat() == memorial_friday
+    )
+    assert bct.rule_date("columbus_day", year).isoformat() == columbus
+    assert bct.rule_date("05-01", year).isoformat() == f"{year}-05-01"
+
+
+def test_season_ok_months_combines_closures_and_nps_seasons() -> None:
+    assert bt.season_ok_months({"closed_months": [12, 1, 2, 3]}) == [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+    ]
+    assert bt.season_ok_months({"nps_seasons": ["Spring", "Fall"]}) == [
+        3,
+        4,
+        5,
+        9,
+        10,
+        11,
+    ]
+    assert bt.months_text([12, 1, 3]) == "1;3;12"
+
+
+def test_overlap_detection() -> None:
+    line = [
+        (-119.0, 37.0 + i * 0.0003) for i in range(20)
+    ]  # ~33 m apart, heading north
+    shifted = [(x + 0.0001, y) for x, y in line]  # ~9 m east: same path
+    far = [(x + 0.01, y) for x, y in line]  # ~900 m east: different path
+    found = bt.find_overlaps(
+        {"a": line, "b": shifted, "c": far}, {"a": "p", "b": "p", "c": "p"}
+    )
+    assert found == {"a": ["b"], "b": ["a"], "c": []}
