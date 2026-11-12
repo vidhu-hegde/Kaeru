@@ -100,8 +100,21 @@ class DaylightLeftInput(Part):
 
 
 class DrivingTimeInput(Part):
-    campground_id: CampgroundId = Field(description="The booked campground's RIDB ID.")
-    trail_id: TrailId
+    trail_id: TrailId = Field(description="Trail whose trailhead you drive TO.")
+    campground_id: CampgroundId | None = Field(
+        default=None,
+        description="Start at the booked campground (first hike of the day). Give this OR from_trail_id.",
+    )
+    from_trail_id: TrailId | None = Field(
+        default=None,
+        description="Start at the previous hike's trailhead. Give this OR campground_id.",
+    )
+
+    @model_validator(mode="after")
+    def _exactly_one_start(self) -> DrivingTimeInput:
+        if (self.campground_id is None) == (self.from_trail_id is None):
+            raise ValueError("give exactly one of campground_id or from_trail_id")
+        return self
 
 
 # ---------- outputs ----------
@@ -137,6 +150,7 @@ class HikeTimes(Part):
     """Maps onto schemas.hike_plan.Hike (distance, climb, duration, start, turnaround, return)."""
 
     trail_id: TrailId
+    name: NonEmptyStr
     distance_miles: float = Field(gt=0)
     elevation_gain_ft: int = Field(ge=0)
     access_extra_included: bool
@@ -196,7 +210,8 @@ class DaylightLeft(Part):
 
 
 class DrivingTime(Part):
-    campground_id: CampgroundId
+    from_campground_id: CampgroundId | None = None
+    from_trail_id: TrailId | None = None
     trail_id: TrailId
     minutes: int = Field(ge=0)
     miles: float = Field(ge=0)

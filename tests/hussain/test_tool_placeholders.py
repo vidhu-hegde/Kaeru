@@ -174,3 +174,114 @@ def test_bad_input_fails_with_a_plain_message(
 ) -> None:
     with pytest.raises(ToolError, match=message):
         call_tool(name, arguments)
+
+
+# ---------- real trail data in the placeholders (Sahana and Vidhatri on #25) ----------
+
+
+def _by_id(trails: list[dict]) -> dict[str, dict]:
+    return {t["trail_id"]: t for t in trails}
+
+
+def test_list_trails_returns_the_real_trail_columns() -> None:
+    yose = _by_id(call_tool("list_trails", {"park_code": "yose"}))
+    acad = _by_id(call_tool("list_trails", {"park_code": "acad"}))
+    # Beginner filtering is testable: there are easy trails in both parks.
+    assert any(t["difficulty"] == "easy" for t in yose.values())
+    assert any(t["difficulty"] == "easy" for t in acad.values())
+    assert acad["acad-beehive"]["technical"] is True
+    assert acad["acad-beehive"]["difficulty"] == "hard"
+    assert set(yose["yose-vernal-footbridge"]["overlaps_with"]) == {
+        "yose-mist-vernal",
+        "yose-mist-nevada",
+    }
+    assert yose["yose-mist-vernal"]["distance_miles"] == 2.96
+    assert yose["yose-sentinel-dome"]["storm_exposure"] is True
+    assert acad["acad-ship-harbor"]["hazards"] == []  # "none listed by NPS"
+
+
+def test_on_date_answers_use_safetys_season_rule() -> None:
+    december = _by_id(
+        call_tool("list_trails", {"park_code": "yose", "date": "2026-12-03"})
+    )
+    assert (
+        december["yose-taft-point"]["open_on_date"] is False
+    )  # Glacier Point Road closed
+    assert (
+        december["yose-mist-vernal"]["open_on_date"] is False
+    )  # Mist Trail closed in winter
+    assert december["yose-bridalveil-fall"]["open_on_date"] is True
+    assert december["yose-bridalveil-fall"]["icy_on_date"] is True
+    assert december["yose-grizzly-giant"]["access_extra_on_date"] == {
+        "miles": 4.0,
+        "gain_ft": 500,
+    }
+    # May is an "uncertain" month for Glacier Point Road: counted as closed, like Safety does.
+    may = _by_id(call_tool("list_trails", {"park_code": "yose", "date": "2027-05-15"}))
+    assert may["yose-sentinel-dome"]["open_on_date"] is False
+    # Open but outside NPS's recommended seasons: Precipice in July.
+    july = _by_id(call_tool("list_trails", {"park_code": "acad", "date": "2027-07-04"}))
+    assert july["acad-precipice"]["open_on_date"] is True
+    assert july["acad-precipice"]["recommended_on_date"] is False
+
+
+def test_hike_times_adds_the_winter_access_walk_and_name() -> None:
+    winter = call_tool(
+        "hike_times",
+        {"trail_id": "yose-grizzly-giant", "start_time": "2027-01-10T09:00:00-08:00"},
+    )
+    summer = call_tool(
+        "hike_times",
+        {"trail_id": "yose-grizzly-giant", "start_time": "2027-07-10T09:00:00-07:00"},
+    )
+    assert winter["name"] == "Grizzly Giant Loop (Mariposa Grove)"
+    assert (winter["distance_miles"], winter["elevation_gain_ft"]) == (5.87, 822)
+    assert winter["access_extra_included"] is True
+    assert (summer["distance_miles"], summer["elevation_gain_ft"]) == (1.87, 322)
+    assert summer["access_extra_included"] is False
+    assert winter["est_duration_minutes"] > summer["est_duration_minutes"]
+
+
+def test_driving_between_trailheads() -> None:
+    leg = call_tool(
+        "driving_time",
+        {"from_trail_id": "yose-mist-vernal", "trail_id": "yose-taft-point"},
+    )
+    assert (
+        leg["from_trail_id"] == "yose-mist-vernal" and leg["from_campground_id"] is None
+    )
+    assert leg["minutes"] > 0
+    same = call_tool(
+        "driving_time",
+        {"from_trail_id": "yose-sentinel-dome", "trail_id": "yose-taft-point"},
+    )
+    assert (same["minutes"], same["miles"]) == (0, 0.0)  # shared trailhead
+    camp = call_tool(
+        "driving_time", {"campground_id": 232447, "trail_id": "yose-mist-vernal"}
+    )
+    assert camp["from_campground_id"] == 232447 and camp["from_trail_id"] is None
+
+
+@pytest.mark.parametrize(
+    ("arguments", "message"),
+    [
+        ({"trail_id": "yose-taft-point"}, "exactly one"),
+        (
+            {
+                "trail_id": "yose-taft-point",
+                "campground_id": 232447,
+                "from_trail_id": "yose-mist-vernal",
+            },
+            "exactly one",
+        ),
+        (
+            {"trail_id": "acad-beehive", "from_trail_id": "yose-mist-vernal"},
+            "not in the same park",
+        ),
+    ],
+)
+def test_driving_needs_one_start_in_the_same_park(
+    arguments: dict, message: str
+) -> None:
+    with pytest.raises(ToolError, match=message):
+        call_tool("driving_time", arguments)
