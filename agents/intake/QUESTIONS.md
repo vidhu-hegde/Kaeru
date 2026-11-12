@@ -12,7 +12,8 @@ The questions are checked against:
 - the project proposal (Nov 6): trips of 1 to 4 nights, one hiker per trip; the profile has
   fitness level, recent hike stats, experience and up to 2 emergency contacts; campsite
   alerts go by text and email
-- the shared data formats on `feat/contracts` (schema 1.0.0)
+- the shared data formats on `feat/contracts` (PR #4, schema **2.0.0**), including the
+  `UserProfile` and `Contact` formats Francesca is adding there for O6 and O9
 - Hussain's campground data on `hussain/ridb-data`
 
 Changes are listed under [What changed](#what-changed).
@@ -22,8 +23,9 @@ Changes are listed under [What changed](#what-changed).
 Each question lists:
 
 - **Choices:** what the user sees. *(free text)* means a typed answer.
-- **Saves to:** where the answer goes. `Watch.*` and `Reservation.*` are shared formats.
-  `profile.*` and `contacts.*` belong to Intake and user memory (not shared formats yet).
+- **Saves to:** where the answer goes. All are shared formats (PR #4, schema 2.0.0):
+  `Watch`, `Reservation`, `UserProfile` (read by the Planner and Safety) and `Contact`
+  (read only by the Notifier and Check-in Monitor). `trip.*` is the Orchestrator's trip record.
 - **Ask when:** shown only when this holds. If nothing is listed, it is always asked.
 - **Check:** done by code, never by the LLM. If a check fails, explain why in plain words
   and ask the same question again.
@@ -53,7 +55,7 @@ until sections 2 and 3 are done.
 
 **Q1. What should we call you?**
 - Choices: *(free text)*
-- Saves to: `profile.display_name`
+- Saves to: `UserProfile.display_name`
 
 **Q2. Which park are you visiting?**
 - Choices: Yosemite National Park · Acadia National Park
@@ -66,6 +68,10 @@ until sections 2 and 3 are done.
 - If Yes: go to the **Confirmation Reader** (paste the booking email). It fills
   `Reservation`, and the user confirms each field. Then skip to Q12.
 - If No: continue with Q4 to build a `Watch`.
+- **Trip ID:** Intake creates the `trip_id` when the trip starts (right after Q2). The
+  Confirmation Reader reuses it for `Reservation.trip_id`, and a Watch made in Q4–Q11 gets
+  the same `Watch.trip_id`. A user who books later from a watch keeps the same trip. See
+  [From a watch to a booking](#from-a-watch-to-a-booking).
 
 **Q4. Which campground would you like? You can pick more than one.**
 - Ask when: Q3 = No
@@ -123,7 +129,7 @@ until sections 2 and 3 are done.
 - Choices: A tent · A camper van or pickup camper · An RV or motorhome · A trailer or
   pop-up · A fifth wheel
 - On the same screen, a checkbox: **"I need a wheelchair-accessible site."**
-- Saves to: `Watch.filters.site_types` and `trip.equipment` (see
+- Saves to: `Watch.filters.site_types` and `Watch.filters.equipment` (see
   [Site type mapping](#site-type-mapping)), and `Watch.filters.accessible` (checked →
   `true`; unchecked → `null`, which means any site)
 - Why the site's allowed equipment matters too: 21 of the 286 bookable "standard" sites don't
@@ -133,8 +139,8 @@ until sections 2 and 3 are done.
 **Q9b. About how long is your vehicle or trailer?**
 - Ask when: Q3 = No, and Q9 is not "A tent"
 - Choices: Under 20 ft · 20–24 ft · 25–30 ft · 31–35 ft · Over 35 ft · I'm not sure
-- Saves to: `trip.vehicle_length_ft` (top of the range: 20 · 24 · 30 · 35 · 40; `null` if
-  not sure)
+- Saves to: `Watch.filters.vehicle_length_ft` (top of the range: 20 · 24 · 30 · 35 · 40;
+  `null` if not sure, which means no length filter)
 - Why: every bookable RV and standard site has a `max_vehicle_length_ft` (18 to 40 ft). It
   matters: a 35 ft RV fits only 50 of the 139 RV sites.
 - If "I'm not sure": don't filter on length, and tell the user "Some sites may be too short
@@ -145,16 +151,18 @@ until sections 2 and 3 are done.
 **Q10. What's your mobile number? We'll text you the moment a campsite opens up.**
 - Ask when: Q3 = No
 - Choices: *(phone number)*
-- Saves to: `contacts.self.phone` (the Watch keeps only the ID, `Watch.contact_ref`)
+- Saves to: `Contact.phone` with `role = "self"` (the Watch keeps only its ID,
+  `Watch.contact_ref`)
 - Check: valid US mobile number, stored as `+12075551234`.
 
 **Q11. What's your email address? We'll send the same alert there too, in case a text doesn't come through.**
 - Ask when: Q3 = No
 - Choices: *(email)*
-- Saves to: `contacts.self.email`
+- Saves to: `Contact.email` on the same `role = "self"` contact
 - Check: valid email address.
-- Why both: campsites go fast, so we alert on both channels. The Twilio trial only texts
-  numbers we've approved, so email is the backup.
+- Why both: the proposal sends campsite alerts by text **and** email, and openings go fast,
+  so both go out at once rather than email only after a text fails. Email also covers the
+  Twilio trial, which only texts verified numbers (see the [Known limits](#known-limits)).
 - **Not asked; set by default and shown on the review screen (Q21):**
   - **Night alerts:** no campsite texts between 10 pm and 7 am in the park's time zone
     (`Watch.quiet_hours`). Emails still arrive. The user can turn this off on the review
@@ -173,7 +181,8 @@ Guard use (see [Fitness mapping](#fitness-mapping)).
 
 **Q12. How often do you go hiking?**
 - Choices: Rarely or never · A few times a year · Once or twice a month · Every week or more
-- Saves to: `profile.experience`
+- Saves to: `UserProfile.experience` (`rarely` · `few_times_a_year` · `monthly` · `weekly`;
+  see O10 about the second value)
 - Used by: the fitness mapping ("Rarely or never" lowers the limits one step) and the Safety
   Guard's difficulty-vs-fitness check.
 
@@ -183,12 +192,12 @@ Guard use (see [Fitness mapping](#fitness-mapping)).
   - I can walk a few miles comfortably.
   - I can handle longer walks and some hills.
   - I'm comfortable on long, hard hikes.
-- Saves to: `profile.fitness_level` (`beginner` · `moderate` · `good` · `very_good`)
+- Saves to: `UserProfile.fitness_level` (`beginner` · `moderate` · `good` · `very_good`)
 
 **Q14. What's the longest hike you've done in the last 6 months?**
 - Choices: Under 2 miles · 2–5 miles · 5–8 miles · 8–12 miles · More than 12 miles ·
   I haven't hiked in the last 6 months
-- Saves to: `profile.recent_longest_miles` (top of the range; `null` if none)
+- Saves to: `UserProfile.recent_longest_miles` (top of the range; `null` if none)
 
 **Q15. About how much uphill did that hike have?**
 - Ask when: Q14 is not "I haven't hiked in the last 6 months"
@@ -198,7 +207,7 @@ Guard use (see [Fitness mapping](#fitness-mapping)).
   - A long climb (about 1,000–2,000 ft)
   - A big climb (more than 2,000 ft)
   - I'm not sure
-- Saves to: `profile.recent_climb_ft` (`null` if "I'm not sure")
+- Saves to: `UserProfile.recent_climb_ft` (`null` if "I'm not sure")
 
 ## 3. Emergency contacts
 
@@ -206,31 +215,40 @@ Show first: "If you don't check in after a hike, we'll text the people you add h
 with your hike plan. They don't need an account. We never call rescue services. That's up
 to your contact or you."
 
+**What a contact receives, and privacy.** The hike plan is location data, so a contact gets
+only the minimum needed to find you: the trail, trailhead, start time and expected return.
+No live location, no other trips and no health details. The plan and contact messages are
+deleted after the trip, like all trip location data (CLAUDE.md). Show the user one line about
+this on the Q16 screen: "They'll only get this hike's plan, and we delete it after your trip."
+
 **Q16. Who should we contact if you don't check in after a hike? What's their name?**
 - Choices: *(free text)*
-- Saves to: `contacts[0].name`
-- Ask when: always. At least one contact is needed (see open question O1).
+- Saves to: `Contact.name` with `role = "emergency"`
+- Ask when: always. **One emergency contact is required** (decided, O1): the late-hiker
+  alert does nothing without one. The user can't finish this section without adding one.
 
 **Q17. How do you know them?**
 - Choices: Parent · Spouse or partner · Brother or sister · Other family · Friend · Other
-- Saves to: `contacts[n].relationship`
+- Saves to: `Contact.relationship`
 
 **Q18. What's their mobile number?**
 - Choices: *(phone number)*
-- Saves to: `contacts[n].phone`
+- Saves to: `Contact.phone`
 - Check: valid **US** mobile number, stored as `+12075551234`. Non-US numbers are not
   supported in v1 (see the [Known limits](#known-limits)).
 
 **Q19. Have you told them they're your emergency contact?**
 - Choices: Yes, they know · Not yet, I'll tell them before the trip
-- Saves to: `contacts[n].informed`
+- Saves to: `Contact.informed`
 - If "Not yet": remind the user before the trip starts. A text from an unknown number
   could be ignored.
 
 **Q20. Would you like to add a second emergency contact?**
 - Ask when: only one contact has been added.
 - Choices: Yes · No
-- If Yes: ask Q16–Q19 again for `contacts[1]`. Two contacts at most.
+- If Yes: ask Q16–Q19 again for a second `role = "emergency"` contact.
+- Check: **two emergency contacts at most.** The `Contact` format doesn't enforce this, so
+  Intake does.
 
 ## 4. Review and save
 
@@ -241,6 +259,29 @@ to your contact or you."
   any follow-ups that depend on it (e.g. a new park re-asks the campground, new dates
   re-ask the fewest nights). No other answers are lost.
 - Choices: Looks good, save it · Change something
+
+## From a watch to a booking
+
+A user who started with a Watch (Q3 = No) books the site later, outside TrailMate, and comes
+back with the booking email. Intake doesn't re-ask anything: the profile and contacts are
+already saved, and the trip keeps its `trip_id`.
+
+| Step | What happens | Trip status |
+|---|---|---|
+| 1 | The Watch is active. | `watching` |
+| 2 | The Monitor finds an opening and the Notifier alerts the user (text and email). | `opening_found` → `awaiting_booking` |
+| 3 | The user books on Recreation.gov themselves. TrailMate never books. | `awaiting_booking` |
+| 4 | The user comes back and taps **"I booked a site"** on their trip, then pastes or forwards the booking email. | → `reading_email` |
+| 5 | The Confirmation Reader reads it into `Reservation` (same `trip_id`), and the user confirms each field. | `awaiting_confirmation` → `confirmed` |
+| 6 | Code sets the Watch to `active = false`, so no more alerts for this trip. | `confirmed` → `planning` |
+
+- **Booked without our alert:** a user can also tap "I booked a site" while still `watching`
+  (they found a site on their own). That goes straight from `watching` to `reading_email`.
+- **The opening was gone:** if the user couldn't book in time, they tap "It was gone" and the
+  trip goes back to `watching`, with the Watch still active.
+- **Booking doesn't match the Watch:** if the confirmed dates or campground differ from the
+  Watch, that's fine. The booking wins and the Watch is turned off. The user is told once:
+  "We've stopped watching for this trip, because you have a booking."
 
 ---
 
@@ -313,10 +354,11 @@ Notes:
 - North Pines has no tent-only sites, and `WALK TO` sites are only at Seawall.
 - The equipment values are spelled exactly as in the data, including the stray backtick in
   ``LARGE TENT OVER 9X12` ``. Code should compare them exactly, not by guessing.
-- **Needs a schema change (O9).** The Watch format has no equipment or vehicle-length filter
-  yet, only `site_types`, `min_people`, `accessible` and `loops`. Until Francesca adds them,
-  Intake saves the answers in `trip.equipment` and `trip.vehicle_length_ft`, and alerts
-  filter on site type only.
+- **Saved in the Watch (O9, decided).** Francesca is adding `Watch.filters.equipment` (a site
+  matches if it allows any listed value, compared exactly as written) and
+  `Watch.filters.vehicle_length_ft` (the site's max length must be at least this) in PR #4.
+  If the user gave a length and a site's length is unknown, the site doesn't match. That's
+  safe: all 220 sites with an unknown length are tent-only.
 
 ## Stay limits
 
@@ -350,6 +392,10 @@ never hard-code them. As of Nov 10:
 - **No specific campsite.** A Watch covers whole campgrounds, not one site (O3).
 - **Stay limits are checked for one trip only.** TrailMate can't see the user's other
   bookings in the park.
+- **Twilio trial: texts only reach verified numbers.** On the trial account, a text to an
+  unverified number isn't delivered. That applies to the user (Q10) and to emergency contacts
+  (Q18). Campsite alerts still go by email too, but **late-hiker alerts to contacts are texts**,
+  so for the demo every contact must be a teammate whose number is verified in Twilio.
 - **US phone numbers only.** Emergency contacts and text alerts need a US mobile number.
   Many Yosemite visitors come from abroad, so international numbers are a likely later
   improvement. Out of scope for the class demo.
@@ -361,7 +407,22 @@ never hard-code them. As of Nov 10:
 
 ## What changed
 
-### After Hussain's review (this version)
+### After Vidhatri's and Francesca's reviews (this version)
+
+| Change | Asked by |
+|---|---|
+| Schema version is 2.0.0 (PR #4) | Francesca |
+| `trip_id` created by Intake when the trip starts, reused by the Reader and the Watch | Francesca |
+| Answers save to the new shared formats: `UserProfile`, `Contact` (`role` self or emergency), `Watch.filters.equipment` and `vehicle_length_ft` | Francesca (O6, O9) |
+| Kept text **and** email for campsite alerts, both at once | Francesca suggested email only as a backup. Kept both because the proposal says so and openings go fast. |
+| One emergency contact is required (O1 closed) | Vidhatri |
+| New section [From a watch to a booking](#from-a-watch-to-a-booking), with trip statuses | Vidhatri |
+| Twilio trial limit added to Known limits (demo: verified teammates only) | Vidhatri |
+| Privacy: contacts get only this hike's plan, deleted after the trip | Vidhatri |
+| Intake checks the two-contact limit | Francesca |
+| New O10: `few_times_a_year` vs `few_per_year` | Found while checking #4 against #23 |
+
+### After Hussain's review
 
 | Change | Why |
 |---|---|
@@ -428,9 +489,8 @@ The result: 21 questions at most (up from 18).
 
 ## Open questions
 
-- **O1 (team, Supriya):** Should one emergency contact be *required*? The proposal says "up
-  to 2", which allows zero. This draft requires one. If not required, what does the
-  check-in step do for a user with no contacts?
+- **O1 (closed, decided by Vidhatri):** One emergency contact is required. The late-hiker
+  alert does nothing without one. See Q16.
 - **O2 (Supriya, Planner):** Is this profile (experience, fitness level, recent hike stats)
   enough for the Safety Guard's difficulty-vs-fitness check? Please confirm or replace the
   placeholder numbers and steps in the [Fitness mapping](#fitness-mapping), ideally with a
@@ -443,9 +503,12 @@ The result: 21 questions at most (up from 18).
 - **O5 (answered by Hussain):** Filter on `site_type` **and** `allowed_equipment`, plus
   `max_vehicle_length_ft` when the user gives a length. Done in Q9, Q9b and the
   [Site type mapping](#site-type-mapping). Needs O9 for alerts to use it.
-- **O6 (Francesca / user memory):** `profile` and `contacts` aren't shared formats yet. Do
-  they stay inside Intake and memory, or become a `UserProfile` format? Safety and the
-  Check-in timer will need to read them.
+- **O6 (closed, decided by Francesca on #4):** Two shared formats, kept apart on purpose.
+  `UserProfile` (`user_id`, `display_name`, `experience`, `fitness_level`,
+  `recent_longest_miles`, `recent_climb_ft`) is read by the Planner and Safety. `Contact`
+  (`contact_id`, `user_id`, `role` = `self` or `emergency`, `name`, `relationship`, `phone`,
+  `email`, `informed`) is read only by the Notifier and Check-in Monitor. Intake checks the
+  two-contact limit.
 - **O7 (closed, out of scope):** "Will you hike alone or with others?" v1 is one hiker per
   trip, so it's not asked. Revisit with group trips in v3.
 - **O8 (Supriya):** Altitude. Yosemite Valley is about 4,000 ft and many trails climb much
@@ -454,8 +517,11 @@ The result: 21 questions at most (up from 18).
   altitude before?")? Hussain's view: it can come from data, since his trails table
   (`data/clean/trails.csv`, next PR) has `trailhead_elevation_ft` and `max_elevation_ft` for
   all 30 trails. Intake won't ask unless Supriya decides it should.
-- **O9 (Francesca):** The equipment and vehicle-length filters from O5 need new Watch fields,
-  for example `filters.equipment: tuple[str, ...]` and
-  `filters.min_vehicle_length_ft: int | None`. That's a schema change (version bump plus
-  contracts owner approval). Until then, alerts filter on site type only, so a few RV users
-  may be told about sites they can't use.
+- **O9 (closed, decided by Francesca on #4):** `Watch.filters.equipment` and
+  `Watch.filters.vehicle_length_ft`, in the same 2.0.0 version as O6. See the
+  [Site type mapping](#site-type-mapping).
+- **O10 (Francesca, Vidhatri):** The second `experience` value is spelled two ways:
+  `few_times_a_year` in Francesca's `UserProfile` (#4) and `few_per_year` in the
+  Orchestrator's `Profile` (`orchestrator/models.py`, #23). They need to match, or a saved
+  profile won't pass between them. This doc uses Francesca's spelling, since the shared
+  format is the agreement.
