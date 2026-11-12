@@ -200,8 +200,13 @@ exactly when all rule results passed).
 - **Flag when:** `trails.csv max_elevation_ft ≥ 8000` and fitness is `beginner`.
 - **Reads:** `trails.csv max_elevation_ft`; profile.
 - **Records:** `max_elevation_ft`, `altitude_limit_ft` (8000), `fitness_level`.
-- **Source:** CDC Yellow Book, "High-Elevation Travel & Altitude Illness" (altitude illness
-  is common above about 8,000 ft / 2,500 m). *Link to be checked.*
+- **Source:** CDC Yellow Book, "High-Altitude Travel and Altitude Illness"
+  (https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html):
+  unacclimatized travelers at 8,000 ft (2,500 m) or higher are at risk of altitude illness.
+  Link checked Nov 12, 2026.
+- **Cautious on purpose:** the CDC's 8,000 ft is about *sleeping* altitude. Our hikers sleep at
+  the campground (about 4,000 ft in Yosemite Valley) and only reach the high point for a short
+  time, which is lower risk. We still flag beginners above 8,000 ft as a cautious team choice.
 - **Answers O8:** comes from trail data (Hussain's suggestion), so Intake does not need a new
   question. Only Sentinel Dome (8,121 ft) is above the line now.
 
