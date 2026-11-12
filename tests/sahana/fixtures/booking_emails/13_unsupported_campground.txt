@@ -1,0 +1,15 @@
+From: Recreation.gov <reservations@recreation.example>
+To: riley.morgan@example.com
+Date: Fri, 15 Jan 2027 07:03:12 -0800
+Subject: Reservation Confirmation - Lower Pines
+
+Your reservation is confirmed.
+
+Lower Pines, Yosemite National Park
+Reservation #: 0488123390-1
+Site: 012
+Arrival: Tue, Jun 1, 2027
+Departure: Thu, Jun 3, 2027
+Occupants: 2
+
+Total charged: $72.00

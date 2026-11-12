@@ -1,0 +1,26 @@
+From: Recreation.gov <reservations@recreation.example>
+To: lee.okafor@example.com
+Date: Tue, 2 Mar 2027 18:20:09 -0800
+Subject: Your reservation has been changed - Upper Pines
+
+Hi Lee,
+
+Your reservation has been changed. Your updated reservation details are below.
+
+Reservation #: 0519937006-1
+Campground: Upper Pines, Yosemite National Park
+Site: 011
+
+PREVIOUS DATES
+Arrival:   Thu, Jul 1, 2027
+Departure: Sat, Jul 3, 2027
+
+NEW DATES
+Arrival:   Fri, Jul 2, 2027
+Departure: Mon, Jul 5, 2027
+
+Occupants: 2
+
+Change fee: $10.00
+Additional camping fee (1 night): $36.00
+Total charged today: $46.00

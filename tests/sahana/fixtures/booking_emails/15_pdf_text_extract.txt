@@ -1,0 +1,17 @@
+Reservation Receipt                                         Page 1 of 2
+Recreation.gov
+
+Facility Name                    Site          Arrival       Departure
+Blackwoods Campground            B010 20FT     10/01/2027    10/03/2027
+(ME)
+Acadia National Park
+
+Occupants      Equipment          Reservation Number
+4              Tent               0957413360-1
+
+Fees           Nights     Rate        Amount
+Camping        2          $30.00      $60.00
+                                      ------
+                          TOTAL       $60.00
+
+Printed 06/02/2027 3:14 PM                                     RCPT-55120
