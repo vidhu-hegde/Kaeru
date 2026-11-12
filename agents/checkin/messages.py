@@ -35,14 +35,23 @@ def reminder(details: HikeDetails, alert_at: datetime) -> str:
     )
 
 
-def late_hiker(details: HikeDetails, contact_name: str, expected: datetime) -> str:
+def late_hiker(
+    details: HikeDetails,
+    contact_name: str,
+    expected: datetime,
+    last_off_route_at: datetime | None = None,
+) -> str:
+    off = ""
+    if last_off_route_at is not None:
+        seen = last_off_route_at.astimezone(expected.tzinfo)
+        off = f"Our route check last saw them off the trail at {clock(seen)}. "
     return (
         f"TrailMate safety alert for {contact_name}: {details.hiker_name} has not checked in "
         f"after a hike. They planned to be back by {clock(expected)} on {day(expected)}. "
         f"Hike: {details.trail_name}, {details.park_name}. Started {clock(details.start_time)} "
-        f"from {details.trailhead}. Please try to call or text them. If you can't reach them "
-        f"and are worried, call 911 and share these details. TrailMate has not contacted "
-        f"anyone else."
+        f"from {details.trailhead}. {off}Please try to call or text them. If you can't reach "
+        f"them and are worried, call 911 and share these details. TrailMate has not "
+        f"contacted anyone else."
     )
 
 
@@ -50,4 +59,12 @@ def all_clear(details: HikeDetails, contact_name: str, checked_in_at: datetime) 
     return (
         f"TrailMate update for {contact_name}: good news, {details.hiker_name} checked in "
         f"at {clock(checked_in_at)} and is back from {details.trail_name}. No action needed."
+    )
+
+
+def off_route(details: HikeDetails, distance_m: float, away_since: datetime) -> str:
+    return (
+        f"TrailMate: you seem to be about {distance_m:.0f} m off {details.trail_name} "
+        f"(since {clock(away_since)}). If you're not sure where you are, stop, check your map "
+        f"and head back the way you came. Your planned return time hasn't changed."
     )

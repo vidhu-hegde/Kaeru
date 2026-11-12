@@ -37,6 +37,33 @@ Example: a 3-hour hike, planned return **3:00 pm**, so the grace period is **60 
   deletes the check-ins after the trip.
 - **At least one emergency contact** is needed to start a hike (Intake question O1), at most two.
 
+## Off-route check (demo)
+
+`offroute.py` replays a recorded GPS hike against the planned trail line (Hussain's
+`trails.geojson`). The app doesn't track location in the background; this shows what a future
+phone app could do (proposal: "off-route shown with recorded GPS replay").
+
+- A GPS point more than **100 m** from the trail counts as "away". Phone GPS is often 10 to 30 m
+  off, so small gaps are normal.
+- The hiker is **off route** only after **5 minutes** away in a row, so one bad GPS reading
+  never raises an alarm. They're back as soon as a point is near the trail again.
+- When off route, the **hiker** gets a warning, once per wrong turn: "You seem to be about 256 m
+  off Jordan Pond Path (since 9:44 am). If you're not sure where you are, stop, check your map
+  and head back the way you came."
+- **Contacts are not alerted for this alone** (GPS can be wrong; people take side paths). If the
+  hiker is also late, the late alert adds "Our route check last saw them off the trail at 9:49 am."
+- **No coordinates are kept.** GPS points are checked and thrown away; the check-in stores only
+  the time the hiker was last seen off the trail.
+
+The two recorded hikes are in `eval/gps_tracks/` (one stays on the trail, one takes a wrong
+turn). Both are simulated from the route line; see that folder's README.
+
+```bash
+python -m agents.checkin.offroute acad-jordan-pond-path eval/gps_tracks/jordan_pond_off_route.gpx
+```
+
+100 m and 5 minutes are team choices.
+
 ## Use
 
 ```python
@@ -91,4 +118,3 @@ Result: **10 of 10 correct, 0 false alerts.**
 - **AI-written alert:** the plan says the AI writes the alert. Until the shared LLM runner
   (`llm/`) exists, `messages.py` uses fixed templates with real times and names. They stay as
   the backup.
-- **Off-route check** with recorded GPS hikes (due Tue Nov 24).
