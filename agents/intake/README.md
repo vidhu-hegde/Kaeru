@@ -59,11 +59,9 @@ contact required, two at most · the trip name has no names, phone numbers or em
 - **No LLM yet.** The questions are fixed plain-language text from QUESTIONS.md, and every
   check is code anyway. Wording could later go through the shared LLM runner without
   changing the flow.
-- **Own copies of the shared formats.** `models.py` uses the exact field names of
-  `UserProfile`, `Contact` and `Watch` from #4 (schema 2.0.0), plus the fields Francesca
-  announced on #5 (`Watch.trip_id`, `filters.equipment`, `filters.vehicle_length_ft`). This
-  package doesn't import unmerged code. The Orchestrator's adapter builds the shared
-  objects from these, like the Reviewer and Check-in adapters.
+- **Shared formats.** The profile, contacts and Watch are the shared `UserProfile`,
+  `Contact` and `Watch` from `schemas/` (#4, schema 2.0.0), so every agent gets them exactly
+  as defined there. Only `Question`, `Choice` and `IntakeResult` are Intake's own.
 - **Answers to numbers** for `UserProfile`: bounded ranges use the top of the range
   (QUESTIONS.md Q14). Open-ended answers use the lower bound, the cautious side:
   "More than 12 miles" → 12, "a big climb (more than 2,000 ft)" → 2,000. "Mostly flat" →

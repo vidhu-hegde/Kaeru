@@ -125,15 +125,28 @@ def test_a_booked_trip_skips_the_watch_questions():
     assert "booking email" in r.reply
 
 
-def test_contact_values_match_the_shared_contact_format():
-    """Same values as schemas/contact.py on #4, so the Orchestrator can build the shared
-    Contact without translating anything."""
-    from agents.intake.questions import RELATIONSHIPS
-    from agents.intake.session import IntakeSession, SessionState
+def test_answers_use_the_shared_formats_and_their_values():
+    """Intake returns the shared formats from schemas/ (#4), and every choice it offers is a
+    value those formats accept, so nothing needs translating."""
+    from typing import get_args
 
-    shared = {"parent", "partner", "sibling", "other_family", "friend", "other"}
+    import schemas
+    from agents.intake.questions import BY_ID, RELATIONSHIPS
+    from agents.intake.session import IntakeSession, SessionState
+    from schemas.contact import Relationship
+    from schemas.user_profile import Experience, FitnessLevel
+
     session = IntakeSession(SessionState("t", "u"), NOW)
-    assert {c.value for c in RELATIONSHIPS(session.ctx)} == shared
+    assert {c.value for c in RELATIONSHIPS(session.ctx)} == set(get_args(Relationship))
+    for qid, shared in (("experience", Experience), ("fitness", FitnessLevel)):
+        offered = {c.value for c in BY_ID[qid].choice_list(session.ctx)}
+        assert offered == set(get_args(shared)), qid
+
+    r = run(make(), WATCH_TRIP)
+    assert isinstance(r.profile, schemas.UserProfile)
+    assert isinstance(r.watch, schemas.Watch)
+    assert all(isinstance(c, schemas.Contact) for c in r.contacts)
+    assert r.watch.schema_version == "2.0.0"
 
     trip = [
         (q, "Spouse or partner" if q == "ec1_relationship" else v)
