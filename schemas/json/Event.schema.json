@@ -1,0 +1,728 @@
+{
+  "$defs": {
+    "Alert": {
+      "additionalProperties": false,
+      "properties": {
+        "alert_id": {
+          "minLength": 1,
+          "title": "Alert Id",
+          "type": "string"
+        },
+        "body": {
+          "minLength": 1,
+          "title": "Body",
+          "type": "string"
+        },
+        "channel": {
+          "enum": [
+            "sms",
+            "email",
+            "console"
+          ],
+          "title": "Channel",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "idempotency_key": {
+          "minLength": 1,
+          "title": "Idempotency Key",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "campsite_opening",
+            "late_hiker"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "link": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Link"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "recipient_ref": {
+          "minLength": 1,
+          "title": "Recipient Ref",
+          "type": "string"
+        },
+        "related_id": {
+          "minLength": 1,
+          "title": "Related Id",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "2.0.0",
+          "default": "2.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provenance",
+        "alert_id",
+        "kind",
+        "recipient_ref",
+        "channel",
+        "body",
+        "related_id",
+        "idempotency_key",
+        "created_at"
+      ],
+      "title": "Alert",
+      "type": "object"
+    },
+    "CheckIn": {
+      "additionalProperties": false,
+      "properties": {
+        "checked_in_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Checked In At"
+        },
+        "expected_return_at": {
+          "format": "date-time",
+          "title": "Expected Return At",
+          "type": "string"
+        },
+        "grace_minutes": {
+          "minimum": 0,
+          "title": "Grace Minutes",
+          "type": "integer"
+        },
+        "hike_ref": {
+          "minLength": 1,
+          "title": "Hike Ref",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "schema_version": {
+          "const": "2.0.0",
+          "default": "2.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "checked_in",
+            "overdue",
+            "escalated"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "trip_id": {
+          "minLength": 1,
+          "title": "Trip Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provenance",
+        "trip_id",
+        "hike_ref",
+        "expected_return_at",
+        "grace_minutes",
+        "status"
+      ],
+      "title": "CheckIn",
+      "type": "object"
+    },
+    "Hike": {
+      "additionalProperties": false,
+      "properties": {
+        "distance_miles": {
+          "exclusiveMinimum": 0,
+          "title": "Distance Miles",
+          "type": "number"
+        },
+        "elevation_gain_ft": {
+          "minimum": 0,
+          "title": "Elevation Gain Ft",
+          "type": "number"
+        },
+        "est_duration_minutes": {
+          "exclusiveMinimum": 0,
+          "title": "Est Duration Minutes",
+          "type": "integer"
+        },
+        "expected_return": {
+          "format": "date-time",
+          "title": "Expected Return",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "start_time": {
+          "format": "date-time",
+          "title": "Start Time",
+          "type": "string"
+        },
+        "trail_id": {
+          "pattern": "^(yose|acad)-[a-z0-9-]+$",
+          "title": "Trail Id",
+          "type": "string"
+        },
+        "turnaround_time": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Turnaround Time"
+        }
+      },
+      "required": [
+        "trail_id",
+        "name",
+        "distance_miles",
+        "elevation_gain_ft",
+        "est_duration_minutes",
+        "start_time",
+        "expected_return",
+        "provenance"
+      ],
+      "title": "Hike",
+      "type": "object"
+    },
+    "HikeDay": {
+      "additionalProperties": false,
+      "properties": {
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "hikes": {
+          "items": {
+            "$ref": "#/$defs/Hike"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Hikes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "date",
+        "hikes"
+      ],
+      "title": "HikeDay",
+      "type": "object"
+    },
+    "HikePlan": {
+      "additionalProperties": false,
+      "properties": {
+        "days": {
+          "items": {
+            "$ref": "#/$defs/HikeDay"
+          },
+          "minItems": 1,
+          "title": "Days",
+          "type": "array"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "revision": {
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "schema_version": {
+          "const": "2.0.0",
+          "default": "2.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "trip_id": {
+          "minLength": 1,
+          "title": "Trip Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provenance",
+        "trip_id",
+        "revision",
+        "days"
+      ],
+      "title": "HikePlan",
+      "type": "object"
+    },
+    "Opening": {
+      "additionalProperties": false,
+      "properties": {
+        "campground_id": {
+          "enum": [
+            232447,
+            232449,
+            232508,
+            234674
+          ],
+          "title": "Campground Id",
+          "type": "integer"
+        },
+        "campsite_id": {
+          "minLength": 1,
+          "title": "Campsite Id",
+          "type": "string"
+        },
+        "end_date": {
+          "format": "date",
+          "title": "End Date",
+          "type": "string"
+        },
+        "first_seen_at": {
+          "format": "date-time",
+          "title": "First Seen At",
+          "type": "string"
+        },
+        "loop": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Loop"
+        },
+        "nights": {
+          "minimum": 1,
+          "title": "Nights",
+          "type": "integer"
+        },
+        "opening_id": {
+          "minLength": 1,
+          "title": "Opening Id",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "schema_version": {
+          "const": "2.0.0",
+          "default": "2.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "site_name": {
+          "minLength": 1,
+          "title": "Site Name",
+          "type": "string"
+        },
+        "site_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Site Type"
+        },
+        "start_date": {
+          "format": "date",
+          "title": "Start Date",
+          "type": "string"
+        },
+        "watch_id": {
+          "minLength": 1,
+          "title": "Watch Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provenance",
+        "opening_id",
+        "watch_id",
+        "campground_id",
+        "campsite_id",
+        "site_name",
+        "start_date",
+        "end_date",
+        "nights",
+        "first_seen_at"
+      ],
+      "title": "Opening",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "description": "Where a piece of data came from and when it was fetched.",
+      "properties": {
+        "fetched_at": {
+          "format": "date-time",
+          "title": "Fetched At",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "fetched_at"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "Reservation": {
+      "additionalProperties": false,
+      "properties": {
+        "arrival_date": {
+          "format": "date",
+          "title": "Arrival Date",
+          "type": "string"
+        },
+        "campground_id": {
+          "enum": [
+            232447,
+            232449,
+            232508,
+            234674
+          ],
+          "title": "Campground Id",
+          "type": "integer"
+        },
+        "confirmation_no": {
+          "minLength": 1,
+          "title": "Confirmation No",
+          "type": "string"
+        },
+        "departure_date": {
+          "format": "date",
+          "title": "Departure Date",
+          "type": "string"
+        },
+        "party_size": {
+          "minimum": 1,
+          "title": "Party Size",
+          "type": "integer"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "schema_version": {
+          "const": "2.0.0",
+          "default": "2.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "site_name": {
+          "minLength": 1,
+          "title": "Site Name",
+          "type": "string"
+        },
+        "trip_id": {
+          "minLength": 1,
+          "title": "Trip Id",
+          "type": "string"
+        },
+        "user_confirmed_fields": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "User Confirmed Fields",
+          "type": "array"
+        }
+      },
+      "required": [
+        "provenance",
+        "trip_id",
+        "confirmation_no",
+        "campground_id",
+        "site_name",
+        "arrival_date",
+        "departure_date",
+        "party_size"
+      ],
+      "title": "Reservation",
+      "type": "object"
+    },
+    "ReviewResult": {
+      "additionalProperties": false,
+      "properties": {
+        "plan_revision": {
+          "minimum": 1,
+          "title": "Plan Revision",
+          "type": "integer"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "round_number": {
+          "minimum": 1,
+          "title": "Round Number",
+          "type": "integer"
+        },
+        "schema_version": {
+          "const": "2.0.0",
+          "default": "2.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "trip_id": {
+          "minLength": 1,
+          "title": "Trip Id",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "approved",
+            "send_back",
+            "escalate"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provenance",
+        "trip_id",
+        "plan_revision",
+        "verdict",
+        "round_number"
+      ],
+      "title": "ReviewResult",
+      "type": "object"
+    },
+    "RuleResult": {
+      "additionalProperties": false,
+      "properties": {
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "rule_id": {
+          "minLength": 1,
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "values": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "title": "Values",
+          "type": "object"
+        }
+      },
+      "required": [
+        "rule_id",
+        "passed"
+      ],
+      "title": "RuleResult",
+      "type": "object"
+    },
+    "SafetyResult": {
+      "additionalProperties": false,
+      "properties": {
+        "explanation": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Explanation"
+        },
+        "plan_revision": {
+          "minimum": 1,
+          "title": "Plan Revision",
+          "type": "integer"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "rule_results": {
+          "items": {
+            "$ref": "#/$defs/RuleResult"
+          },
+          "title": "Rule Results",
+          "type": "array"
+        },
+        "schema_version": {
+          "const": "2.0.0",
+          "default": "2.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "flag"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "trip_id": {
+          "minLength": 1,
+          "title": "Trip Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provenance",
+        "trip_id",
+        "plan_revision",
+        "status",
+        "rule_results"
+      ],
+      "title": "SafetyResult",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "correlation_id": {
+      "minLength": 1,
+      "title": "Correlation Id",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "event_id": {
+      "minLength": 1,
+      "title": "Event Id",
+      "type": "string"
+    },
+    "payload": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Opening"
+        },
+        {
+          "$ref": "#/$defs/CheckIn"
+        },
+        {
+          "$ref": "#/$defs/Alert"
+        },
+        {
+          "$ref": "#/$defs/HikePlan"
+        },
+        {
+          "$ref": "#/$defs/SafetyResult"
+        },
+        {
+          "$ref": "#/$defs/Reservation"
+        },
+        {
+          "$ref": "#/$defs/ReviewResult"
+        }
+      ],
+      "title": "Payload"
+    },
+    "producer": {
+      "minLength": 1,
+      "title": "Producer",
+      "type": "string"
+    },
+    "provenance": {
+      "$ref": "#/$defs/Provenance"
+    },
+    "schema_version": {
+      "const": "2.0.0",
+      "default": "2.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "type": {
+      "enum": [
+        "OpeningFound",
+        "CheckInOverdue",
+        "AlertSent",
+        "PlanProposed",
+        "SafetyChecked",
+        "ReservationConfirmed",
+        "HikeStarted",
+        "PlanReviewed"
+      ],
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "provenance",
+    "event_id",
+    "type",
+    "payload",
+    "correlation_id",
+    "producer",
+    "created_at"
+  ],
+  "title": "Event",
+  "type": "object"
+}
