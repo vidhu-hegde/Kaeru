@@ -341,6 +341,39 @@ def test_icy_warning_is_shown_but_does_not_flag() -> None:
     assert warnings_text(SafetyCheck("pass", ())) is None
 
 
+def test_icy_warning_is_said_once_per_day_with_trail_names() -> None:
+    """Sahana's review on #35: a 3-hike icy day gets one note, with names, not three."""
+    dec3, dec4 = date(2026, 12, 3), date(2026, 12, 4)
+    icy_flat = replace(FLAT, icy_months=frozenset({12}))
+
+    def warned(trail_id: str, day: date) -> RuleResult:
+        values = rules.icy(icy_flat, day, BEGINNER).values
+        return RuleResult(
+            "icy", True, {"date": day.isoformat(), "trail_id": trail_id} | values
+        )
+
+    check = SafetyCheck(
+        "pass",
+        (
+            warned("yose-cooks-meadow", dec3),
+            warned("yose-lower-yosemite-fall", dec3),
+            warned("yose-bridalveil-fall", dec3),
+            warned("yose-mirror-lake", dec4),
+        ),
+    )
+    text = warnings_text(check) or ""
+    assert text.startswith(
+        "On Thu Dec 3, Cook's Meadow Loop, Lower Yosemite Fall Loop and Bridalveil Fall "
+        "Trail may all be icy in December. Wear shoes with good grip or traction spikes"
+    ), text
+    assert (
+        "On Fri Dec 4, Mirror Lake (to lake and back) may be icy in December." in text
+    )
+    assert text.count("traction spikes") == 2  # once per day, not once per hike
+    assert text.count("new to hiking") == 2
+    assert "yose-" not in text and "month 12" not in text and "2026-12-03" not in text
+
+
 def test_missing_conditions_flags_never_passes() -> None:
     check = check_plan([HikeDay(DAY, (hike(),))], {}, GOOD, TRAILS, CHECKED)
     assert check.status == "flag" and check.flags == ["data_fresh"]
@@ -491,3 +524,22 @@ def test_no_forecast_with_the_real_conditions_format() -> None:
         [HikeDay(DAY, (hike("t-rungs"),))], {DAY: real}, GOOD, TRAILS, CHECKED
     )
     assert check.flags == ["data_fresh"]
+
+
+# ---- Readable explanations ---------------------------------------------------------------
+def test_explanations_use_trail_names_dates_and_month_names() -> None:
+    road = replace(FLAT, closed_months=frozenset({7}))
+    check = check_plan(
+        [HikeDay(DAY, (hike(),))], {DAY: cond()}, GOOD, {"t-flat": road}, CHECKED
+    )
+    text = explain(check, names={"t-flat": "Taft Point"}) or ""
+    assert (
+        "Taft Point on Thu Jul 15 is usually closed, or may be closed, in July." in text
+    )
+    assert "t-flat" not in text and "month 7" not in text
+
+
+def test_whole_numbers_drop_the_decimal() -> None:
+    easy = replace(FLAT, distance_miles=3.0, elevation_gain_ft=400)
+    r = rules.fitness_per_day([easy, easy, easy], DAY, BEGINNER)
+    assert "daily limit of 100." in explain_result(r)
