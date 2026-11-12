@@ -66,6 +66,15 @@
           "default": null,
           "title": "Accessible"
         },
+        "equipment": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Equipment",
+          "type": "array"
+        },
         "loops": {
           "default": [],
           "items": {
@@ -94,6 +103,19 @@
           },
           "title": "Site Types",
           "type": "array"
+        },
+        "vehicle_length_ft": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vehicle Length Ft"
         }
       },
       "title": "WatchFilters",
@@ -135,9 +157,11 @@
       "$ref": "#/$defs/WatchFilters",
       "default": {
         "accessible": null,
+        "equipment": [],
         "loops": [],
         "min_people": null,
-        "site_types": []
+        "site_types": [],
+        "vehicle_length_ft": null
       }
     },
     "min_nights": {
@@ -174,6 +198,19 @@
       "format": "date",
       "title": "Start Date",
       "type": "string"
+    },
+    "trip_id": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Trip Id"
     },
     "watch_id": {
       "minLength": 1,

@@ -22,6 +22,13 @@ merged on 1.0.0, but IDs were renamed, so this is a major version.
 - **Trail IDs** (`Hike.trail_id`, `Closure.trail_id`) must look like `yose-mist-vernal` or
   `acad-precipice`.
 - `tzdata` added to requirements (Windows has no timezone data).
+- **Watch (Sahana's questions, O9):** `trip_id` (optional; set when the user starts a trip from
+  the watch), `filters.equipment` (matches if the site allows ANY listed value, compared exactly as
+  written in `campsites.csv`) and `filters.vehicle_length_ft` (site max length must be at least this).
+- **New formats `UserProfile` and `Contact` (O6):** profile = experience, fitness level and recent
+  hike stats (Planner and Safety read it). Contact = name, US phone (+1XXXXXXXXXX) and/or email
+  (Notifier and Check-in Monitor read it). Kept apart so the Planner never sees phone numbers.
+  12 formats in total.
 - **Not done yet:** hourly weather in Conditions (waiting for the Safety owner's answer on rule D2).
 
 ## 1.0.0 — 2026-11-11 (reviewed, never merged)

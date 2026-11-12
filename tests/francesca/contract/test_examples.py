@@ -9,7 +9,7 @@ from pydantic import ValidationError
 import schemas
 
 
-def test_ten_models_registered():
+def test_all_models_registered():
     assert sorted(schemas.ALL_MODELS) == sorted(EXAMPLES.values())
 
 
@@ -50,10 +50,11 @@ def schemas_fixture_dir():
 
 
 def test_one_trip_id_ties_the_formats_together():
-    """Reservation, plan, safety result, review and check-in all use the same `trip_id`."""
+    """Watch, reservation, plan, safety result, review and check-in all use the same `trip_id`."""
     ids = {
         name: load_example(name)["trip_id"]
         for name in (
+            "watch",
             "reservation",
             "hike_plan",
             "safety_result",

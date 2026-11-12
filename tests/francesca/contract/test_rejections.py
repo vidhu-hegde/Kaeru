@@ -90,6 +90,22 @@ CASES = [
         _set("quiet_hours.end", "22:00:00"),
         "watch quiet hours start equals end",
     ),
+    ("watch", _set("trip_id", ""), "watch empty trip_id"),
+    ("watch", _set("filters.vehicle_length_ft", 0), "watch vehicle length zero"),
+    ("watch", _set("filters.equipment", [""]), "watch empty equipment value"),
+    # UserProfile
+    ("user_profile", _set("fitness_level", "elite"), "profile unknown fitness level"),
+    ("user_profile", _set("experience", "daily"), "profile unknown experience"),
+    ("user_profile", _set("recent_longest_miles", -1), "profile negative miles"),
+    ("user_profile", _set("recent_climb_ft", -5), "profile negative climb"),
+    ("user_profile", _set("display_name", ""), "profile empty display name"),
+    # Contact
+    ("contact", _set("phone", "2075551234"), "contact phone without +1"),
+    ("contact", _set("phone", "+442071234567"), "contact non-US phone"),
+    ("contact", _set("phone", None), "contact with neither phone nor email"),
+    ("contact", _set("email", "not-an-email"), "contact bad email"),
+    ("contact", _set("role", "boss"), "contact unknown role"),
+    ("contact", _set("relationship", "enemy"), "contact unknown relationship"),
     # Opening
     ("opening", _set("end_date", "2027-06-12"), "opening end equals start"),
     ("opening", _set("nights", 5), "opening nights do not match dates"),
@@ -434,3 +450,40 @@ def test_no_forecast_still_needs_sources_for_sun_times_and_alerts():
         del data["field_provenance"][field]
         with pytest.raises(ValidationError, match=field):
             validate("conditions", data)
+
+
+# ---- Watch.trip_id, equipment filters, UserProfile and Contact -------------
+
+
+def test_watch_trip_id_is_optional():
+    data = load_example("watch")
+    del data["trip_id"]
+    assert validate("watch", data).trip_id is None
+
+
+def test_watch_equipment_filters_are_optional():
+    data = load_example("watch")
+    del data["filters"]["equipment"]
+    del data["filters"]["vehicle_length_ft"]
+    watch = validate("watch", data)
+    assert watch.filters.equipment == ()
+    assert watch.filters.vehicle_length_ft is None
+
+
+def test_watch_keeps_equipment_exactly_as_written():
+    """The data has a stray backtick in 'LARGE TENT OVER 9X12`'; values are compared as-is."""
+    data = load_example("watch")
+    data["filters"]["equipment"] = ["LARGE TENT OVER 9X12`"]
+    assert validate("watch", data).filters.equipment == ("LARGE TENT OVER 9X12`",)
+
+
+def test_contact_with_only_an_email_is_valid():
+    data = load_example("contact")
+    data["phone"], data["email"] = None, "sam@example.com"
+    assert validate("contact", data).email == "sam@example.com"
+
+
+def test_profile_without_recent_hikes_is_valid():
+    data = load_example("user_profile")
+    data["recent_longest_miles"] = data["recent_climb_ft"] = None
+    assert validate("user_profile", data).recent_longest_miles is None

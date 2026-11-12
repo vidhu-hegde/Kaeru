@@ -17,6 +17,12 @@ class WatchFilters(Part):
     min_people: int | None = Field(default=None, ge=1)
     accessible: bool | None = None
     loops: tuple[str, ...] = ()
+    # Compared exactly as written in data/clean/campsites.csv (including its odd spellings).
+    # A site matches when its allowed equipment includes ANY of these.
+    equipment: tuple[NonEmptyStr, ...] = ()
+    # Longest vehicle/trailer in feet; a site matches only if its max length is at least this.
+    # None = do not filter on length.
+    vehicle_length_ft: int | None = Field(default=None, ge=1)
 
 
 class QuietHours(Part):
@@ -44,6 +50,9 @@ class QuietHours(Part):
 
 class Watch(ContractModel):
     watch_id: NonEmptyStr
+    trip_id: NonEmptyStr | None = (
+        None  # set when the user starts a trip from this watch
+    )
     nickname: NonEmptyStr  # the only watch detail the Notifier's LLM may see
     campground_ids: tuple[CampgroundId, ...] = Field(min_length=1)
     start_date: date  # first night wanted

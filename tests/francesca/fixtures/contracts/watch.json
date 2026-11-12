@@ -1,6 +1,7 @@
 {
   "schema_version": "2.0.0",
   "watch_id": "w-001",
+  "trip_id": "t-001",
   "nickname": "June pines trip",
   "campground_ids": [
     232447,
@@ -15,7 +16,12 @@
     ],
     "min_people": 4,
     "accessible": null,
-    "loops": []
+    "loops": [],
+    "equipment": [
+      "Tent",
+      "SMALL TENT"
+    ],
+    "vehicle_length_ft": null
   },
   "contact_ref": "contact-001",
   "quiet_hours": {

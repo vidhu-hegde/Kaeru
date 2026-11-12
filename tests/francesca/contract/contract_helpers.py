@@ -17,6 +17,8 @@ EXAMPLES = {
     "check_in": "CheckIn",
     "alert": "Alert",
     "review_result": "ReviewResult",
+    "user_profile": "UserProfile",
+    "contact": "Contact",
     "event": "Event",
 }
 
