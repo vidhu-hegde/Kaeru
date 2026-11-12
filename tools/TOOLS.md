@@ -1,14 +1,14 @@
-# MCP tools — proposal
+# MCP tools
 
-**Owner:** Hussain Al Shabib · **Workstream:** Data and tools · **Status:** Proposal, waiting for review (Sahana, Vidhatri)
+**Owner:** Hussain Al Shabib · **Workstream:** Data and tools
+**Status:** Reviewed by Vidhatri and Supriya on #17; updated with their answers (see [What changed](#what-changed)).
 
 The Trip Planner, Safety checker and Conditions agent get every number from these tools,
 never from an LLM (CLAUDE.md). This file is the agreement on **tool names, inputs and outputs**.
-Once it is approved:
 
 | When | What |
 |---|---|
-| **Fri Nov 13** | **Placeholder versions**: same names, inputs and output shapes, returning fixed sample answers, so the Planner can be built against them now. |
+| **Fri Nov 13** | **Placeholder versions**: same names, inputs and output models, returning fixed sample answers, so the Planner can be built now. |
 | **Tue Nov 17** | **Real versions** of tools 1–4 and 7 (trails, hike time, sun times, daylight, driving time), with tests. |
 | **Fri Nov 20** | **Real versions** of tools 5–6 (conditions, weather window), with the Conditions agent. |
 
@@ -18,15 +18,37 @@ Switching from placeholder to real needs **no change** in the code that calls th
 
 - **Numbers come from code.** Trail data from `data/clean/trails.csv`, sun times calculated,
   weather from the National Weather Service, driving time from OpenRouteService.
-- **Every answer carries `source` and `fetched_at`**, using the `Provenance` shape from
-  `schemas/base.py`. Placeholder answers say `"source": "mcp:placeholder"` so they can never be
-  mistaken for real data.
-- **Times are timezone-aware.** Yosemite uses `America/Los_Angeles` and Acadia uses
-  `America/New_York`. The park sets the time zone; callers never pass one.
+- **Outputs are Pydantic models** (in `tools/models.py`), frozen, with unknown fields rejected, like
+  the shared formats. They reuse `Provenance` from `schemas/base.py` and serialize to JSON for MCP.
+  `get_conditions` returns the shared `Conditions` model itself.
+- **Every answer's `provenance.source` starts with `mcp:`**, e.g.
+  `mcp:list_trails (data/clean/trails.csv)`. The Reviewer (#13) sends a plan back if a hike's
+  numbers don't come from an `mcp:` source.
+- **Placeholders say `mcp:placeholder`.** That still starts with `mcp:`, so the Reviewer will
+  **reject `mcp:placeholder` outside test and demo mode** (Vidhatri, in the Reviewer). Fake data
+  can never reach a real user's plan.
+- **Times must be timezone-aware.** A naive time (no timezone) is rejected with a plain error.
+  The park sets the time zone for every answer: Yosemite `America/Los_Angeles`, Acadia
+  `America/New_York`.
 - **Errors are plain and specific**, e.g. `unknown trail_id: yose-foo`. A tool never guesses.
 - **Offline tests use fakes.** Live calls (NWS, OpenRouteService) only run in tests marked `live`.
 - `park_code` is `"yose"` or `"acad"`. `trail_id` is one of the 30 IDs in
   `data/clean/trails.csv` (e.g. `yose-mist-vernal`). `campground_id` is one of the 4 RIDB IDs.
+
+## Who may call what
+
+The runner gives each agent a tool allow-list (Vidhatri, #23):
+
+| Agent | Tools |
+|---|---|
+| Planner | 1 `list_trails`, 2 `hike_times`, 3 `sun_times`, 4 `daylight_left`, 7 `driving_time` |
+| Conditions agent | 3 `sun_times`, 5 `get_conditions` |
+| Safety | none: reads `Conditions` and `trails.csv`, so a tool change can't change what counts as safe |
+| Confirmation Reader, Notifier | none |
+
+**Open (T5):** tool 6 `weather_window_score` is for the Planner (Supriya, T4), but it isn't in the
+Planner's list above. Either add it, or drop the tool and let the Planner rank start times from
+the hourly values in `Conditions`.
 
 ## The tools
 
@@ -35,18 +57,14 @@ Switching from placeholder to real needs **no change** in the code that calls th
 | 1 | `list_trails` | Which trails are in this park, and are they open on this date? | Planner |
 | 2 | `hike_times` | How long will this hike take, and when will they be back? | Planner, Check-in |
 | 3 | `sun_times` | When are sunrise and sunset? | Conditions, Planner |
-| 4 | `daylight_left` | How much daylight is left at this time? | Safety |
-| 5 | `get_conditions` | What are the weather, sun and closures for this park and day? | Planner, Safety |
-| 6 | `weather_window_score` | How good is the weather during this hike? | Planner, Safety |
+| 4 | `daylight_left` | How much daylight is left at this time? | Planner |
+| 5 | `get_conditions` | What are the weather, sun and closures for this park and day? | Conditions agent |
+| 6 | `weather_window_score` | How comfortable is the weather during this hike? | Planner (comfort only) |
 | 7 | `driving_time` | How long is the drive from the campground to the trailhead? | Planner |
 
-### 1. `list_trails(park_code, date=None)`
+### 1. `list_trails(park_code, date=None) -> list[TrailInfo]`
 
-Trails for one park, with the numbers and flags the Planner and Safety need.
-
-**Input:** `park_code`, and optionally `date` (`YYYY-MM-DD`).
-
-**Output:** a list with one entry per trail:
+Trails for one park, with the numbers and flags the Planner needs.
 
 ```json
 {
@@ -63,107 +81,156 @@ Trails for one park, with the numbers and flags the Planner and Safety need.
   "trailhead_lat": 37.73282,
   "trailhead_lon": -119.55778,
   "open_on_date": false,
+  "recommended_on_date": false,
   "icy_on_date": false,
-  "extra_access_miles": 0,
-  "extra_access_gain_ft": 0,
-  "provenance": {"source": "data/clean/trails.csv", "fetched_at": "2026-11-12T00:31:00Z"}
+  "access_extra_on_date": {"miles": 0.0, "gain_ft": 0},
+  "provenance": {"source": "mcp:list_trails (data/clean/trails.csv)", "fetched_at": "2026-11-12T00:31:00Z"}
 }
 ```
 
-- `open_on_date`, `icy_on_date` and `extra_access_*` are only filled when `date` is given (from
-  `season_ok_months`, `icy_months` and `access_extra_*` in `trails.csv`). Without a date they are
-  `null`.
-- `extra_access_*` is extra walking just to reach the trailhead, e.g. Mariposa Grove has no
-  shuttle Dec 1–Apr 15 (+4 mi, +500 ft). The Planner adds it to the hike.
+The `*_on_date` fields are filled only when `date` is given (otherwise `null`):
+
+- **`open_on_date`** uses **the same rule as Safety's `season` check**: false when the month is in
+  `closed_months` **or** `uncertain_months`. Uncertain months count as closed (the safe side).
+- **`recommended_on_date`**: the month is in `season_ok_months` (also inside NPS's recommended
+  seasons for Acadia). A trail can be open but outside its recommended season.
+- **`icy_on_date`**: the month is in `icy_months`.
+- **`access_extra_on_date`**: extra walking just to reach the trailhead that month, e.g. Mariposa
+  Grove has no shuttle Dec 1–Apr 15 (+4.0 mi, +500 ft). `hike_times` adds it automatically.
 - `overlaps_with`: don't plan two of these on the same day.
-- Live closures (NPS alerts) are **not** here; they come in `get_conditions` (tool 5).
+- Live closures (NPS alerts) are **not** here; they are in `Conditions.closures` (tool 5).
 
-### 2. `hike_times(trail_id, start_time, pace_factor=1.0)`
+### 2. `hike_times(trail_id, start_time, pace_factor=1.0) -> HikeTimes`
 
-How long the hike takes, using **Tobler's hiking function** on the trail's real elevation profile
-(USGS points every 30 m), so steep sections count as slower.
+How long the hike takes. The output maps directly onto `Hike` in `schemas/hike_plan.py`, so the
+Planner copies its numbers from this one tool and the Reviewer can re-run it with the same inputs.
 
-**Input:** `trail_id`, `start_time` (timezone-aware), `pace_factor` (1.0 = average hiker,
-1.25 = 25% slower; allowed range 0.5–2.0).
+**Inputs:**
+- `trail_id`
+- `start_time`: timezone-aware; naive times are rejected
+- `pace_factor`: multiplies the moving time (1.0 = average hiker, 1.25 = 25% slower). Allowed
+  range 0.5–2.0. **The Planner's code sets it from the fitness level through a fixed table**
+  (Intake doesn't ask about speed, and the LLM never sets it). The value used is returned.
 
-**Output:** the same field names as `Hike` in `schemas/hike_plan.py`:
+**How it's calculated:**
+1. **Moving time:** Tobler's hiking function, `speed (km/h) = 6 × exp(−3.5 × |slope + 0.05|)`,
+   on every 30 m step of the trail's USGS elevation profile. Steep steps count as slower, and
+   gentle downhill as slightly faster. For out-and-back trails, the profile is walked out and back.
+   The total is multiplied by `pace_factor`.
+2. **Winter access walk:** if `start_time` falls in the trail's `access_extra_months`, the access
+   walk (e.g. Mariposa Grove, 2 mi each way, 500 ft up on the way in) is added to the distance,
+   climb and moving time, also with Tobler.
+3. **Rest:** **10 minutes per hour of moving time**, prorated (e.g. 3 h moving → 30 min rest).
+4. `est_duration_minutes` = moving + rest, **rounded up to the next 5 minutes**.
+
+**Output:**
 
 ```json
 {
-  "trail_id": "yose-mist-vernal",
+  "trail_id": "yose-grizzly-giant",
+  "distance_miles": 5.87,
+  "elevation_gain_ft": 822,
+  "access_extra_included": true,
+  "pace_factor": 1.0,
+  "moving_minutes": 128,
+  "rest_minutes": 21,
   "est_duration_minutes": 150,
-  "turnaround_time": "2027-06-12T09:15:00-07:00",
-  "expected_return": "2027-06-12T10:30:00-07:00",
-  "provenance": {"source": "mcp:math_tools (Tobler)", "fetched_at": "2026-11-12T16:00:00Z"}
+  "start_time": "2027-01-10T09:00:00-08:00",
+  "turnaround_time": null,
+  "expected_return": "2027-01-10T11:30:00-08:00",
+  "provenance": {"source": "mcp:hike_times (Tobler)", "fetched_at": "2026-11-13T16:00:00Z"}
 }
 ```
 
-- `turnaround_time` is the time to reach the far end (out-and-back trails). It is `null` for loops.
-- Includes a short rest allowance per hour of hiking (the exact value is stated in the tool's docs).
+- `distance_miles` and `elevation_gain_ft` are the numbers **actually used**, including any access
+  walk. These go into `Hike`, and the Reviewer compares against the same adjusted values.
+- `turnaround_time`: when to turn back to finish on time, i.e. the time to reach the far end of
+  an out-and-back trail (plus the access walk in). `null` for loops.
+- `expected_return` is what Safety's daylight buffer and the Check-in grace period use.
 
-### 3. `sun_times(park_code, date)`
+### 3. `sun_times(park_code, date) -> SunTimes`
 
-**Output:** `sunrise`, `sunset` (timezone-aware) and `daylight_minutes`, calculated by code (solar
-position, no web call). The source is `"mcp:math_tools (sun position)"`, which matches the
-Conditions example.
+`sunrise`, `sunset` (timezone-aware) and `daylight_minutes`, calculated by code (solar position,
+NOAA method; no web call). Source: `mcp:sun_times (solar position)`.
 
-### 4. `daylight_left(park_code, date, time)`
+### 4. `daylight_left(park_code, date, time) -> DaylightLeft`
 
-**Output:** `minutes_left` = minutes between `time` and sunset (negative if after sunset), plus
-`sunset`. Safety decides whether that is too little; this tool only measures.
+`minutes_left` = minutes between `time` and sunset (negative if after sunset), plus `sunset`.
+It only measures; Safety's `daylight_buffer` rule decides what is too little.
 
-### 5. `get_conditions(park_code, date)`
+### 5. `get_conditions(park_code, date) -> Conditions`
 
-**Output:** one **`Conditions`** object exactly as in `schemas/conditions.py`: temperatures, rain
-chance, wind, NWS alerts, sun times and closures, each with its own source and time
+One **`Conditions`** object exactly as in `schemas/conditions.py` (schema 2.0.0, #4): temperatures,
+rain chance, wind, NWS alerts, sun times and closures, each with its own source and time
 (`field_provenance`).
 
-- **Closures:** campground closure dates, NPS alerts and seasonal trail closures. Trail closures
-  are matched to `trail_id` **by code**. One alert can produce one `Closure` per affected trail. An
-  alert that isn't clearly about one of our trails stays park-wide (`trail_id = null`).
-- **Beyond the forecast:** NWS only forecasts about 7 days ahead. For later dates, how this is
-  represented is still being decided on #4 (optional weather fields plus a `forecast_available`
-  flag was proposed). It will never invent a forecast.
+- **Beyond the forecast** (NWS reaches about 7 days): `forecast_available = false` and the four
+  weather values are `None`, as decided on #4. Sun times and alerts are always filled. No forecast
+  is ever invented.
+- **Closures:** campground closure dates (with `campground_id`), NPS alerts, and seasonal trail
+  closures. Trail closures are matched to `trail_id` **by code**, one `Closure` per affected trail.
+  An alert that isn't clearly about one of our trails stays park-wide (`trail_id = None`).
+- **Hourly values (Safety request D2):** Safety checks the raw hourly values for the hike window
+  (thunder %, rain %, temperature, wind) against fixed limits, e.g. "thunder ≥ 30% in any hour of
+  the hike". The NWS gridpoint forecast has all four, including `probabilityOfThunder` (checked
+  2026-11-12). NWS gives each value for a time range (e.g. "0% for 15 hours"), which the tool
+  splits into hours.
+  They go into `Conditions` once Francesca adds an hourly field on #4. Proposed shape: a list of
+  `{time, temp_f, precip_chance_pct, thunder_chance_pct, wind_mph}`, one per hour.
 
-### 6. `weather_window_score(park_code, date, start_time, end_time)`
+### 6. `weather_window_score(park_code, date, start_time, end_time) -> WeatherWindow`
 
-How good the weather is **during the hike itself**, from the hourly NWS forecast.
-
-**Output:**
+**Comfort only, for the Planner** (Supriya, T4). It ranks start times, e.g. cooler morning hours
+score higher. **It never decides safe or not safe.** Safety does not read it and checks the raw
+hourly values against its own limits, so changing this formula can't change what counts as safe.
+If the score is high but Safety flags the hike, Safety wins.
 
 ```json
 {
   "score": 72,
   "reasons": ["40% chance of thunderstorms after 14:00", "High 91°F at 15:00"],
   "worst_hour": "2027-06-12T14:00:00-07:00",
-  "provenance": {"source": "nws hourly forecast", "fetched_at": "2026-11-12T16:00:00Z"}
+  "provenance": {"source": "mcp:weather_window_score (nws hourly)", "fetched_at": "2026-11-12T16:00:00Z"}
 }
 ```
 
-- `score` runs from 0 (bad) to 100 (good). The scoring formula will be written in this file and
-  agreed with Supriya so it doesn't overlap the Safety rules (**Safety decides pass or flag**).
-- Same ~7-day limit as tool 5. Beyond it, the answer is `"score": null` with the reason "no
-  forecast yet".
+- Uses the same hourly values as tool 5 (rain and thunder chance, temperature, wind). The exact
+  formula will be written here before Nov 20.
+- Beyond the forecast: `"score": null`, with the reason "no forecast yet".
 
-### 7. `driving_time(campground_id, trail_id)`
+### 7. `driving_time(campground_id, trail_id) -> DrivingTime`
 
-**Output:** `minutes` and `miles` from the campground to the trailhead, from OpenRouteService
-`driving-car`, cached so the same trip is only looked up once.
+`minutes` and `miles` from the **booked campground** to the trailhead, from OpenRouteService
+`driving-car`. There are only 4 × 30 pairs, so they are looked up once, cached, and refreshed with
+the weekly data refresh.
 
 ```json
-{"minutes": 12, "miles": 4.1,
- "provenance": {"source": "openrouteservice driving-car", "fetched_at": "2026-11-12T16:00:00Z"}}
+{"campground_id": 232447, "trail_id": "yose-mist-vernal", "minutes": 6, "miles": 1.4,
+ "provenance": {"source": "mcp:driving_time (openrouteservice driving-car)", "fetched_at": "2026-11-12T16:00:00Z"}}
 ```
+
+A trail in the other park (e.g. Upper Pines → an Acadia trail) is rejected with a plain error.
 
 ## Open questions
 
-- **T1 (Sahana): pace.** Intake saves max miles and climb per day, but not hiking speed. Is
-  `pace_factor` okay, and who sets it: Intake (from the fitness answers), the Planner, or a
-  default of 1.0?
-- **T2 (Sahana): starting point.** Is it fine to always measure driving time from the user's
-  campground?
-- **T3 (Sahana, Vidhatri): output format.** Plain dictionaries as above, or the Pydantic objects
-  from `schemas/` where one exists (`Conditions`)? Proposal: `Conditions` as the Pydantic object,
-  everything else as dictionaries with `provenance`.
-- **T4 (Supriya): weather window.** Which weather values should the score use, and which should be
-  left to Safety rules only? See also the hourly-weather question on #4.
+- **T5 (Vidhatri, Sahana):** keep `weather_window_score` and add it to the Planner's allow-list,
+  or drop it and let the Planner rank start times from the hourly values in `Conditions`?
+- **D2 (Francesca):** the hourly field in `Conditions` (proposed shape above).
+
+## What changed
+
+**After review on #17 (Vidhatri, Supriya), 2026-11-12:**
+
+| Change | Asked by |
+|---|---|
+| Every `source` starts with `mcp:`; placeholders are rejected outside test and demo mode | Vidhatri |
+| Outputs are Pydantic models reusing `Provenance`; `hike_times` maps onto `Hike` | Vidhatri (T3) |
+| `hike_times` adds the winter access walk and returns the distance and climb it used | Vidhatri |
+| Rest allowance stated: 10 min per hour of moving time; total rounded up to 5 min | Vidhatri |
+| `pace_factor` is set by the Planner's code from fitness, and returned | Vidhatri (T1) |
+| Driving time always from the booked campground | Vidhatri (T2) |
+| Naive times are rejected | Vidhatri |
+| `open_on_date` uses Safety's `season` rule; new `recommended_on_date` | Vidhatri |
+| Beyond-forecast behavior follows #4 (`forecast_available`) | Vidhatri |
+| Weather score is comfort-only; Safety reads raw hourly values (D2) | Supriya (T4) |
+| Allow-list table; new open question T5 | Vidhatri |
