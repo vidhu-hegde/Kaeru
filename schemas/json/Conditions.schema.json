@@ -94,6 +94,47 @@
       "title": "Closure",
       "type": "object"
     },
+    "HourlyWeather": {
+      "additionalProperties": false,
+      "description": "Raw forecast values for one hour. Safety's storm, heat and wind rules check these.",
+      "properties": {
+        "precip_chance_pct": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Precip Chance Pct",
+          "type": "integer"
+        },
+        "temp_f": {
+          "title": "Temp F",
+          "type": "number"
+        },
+        "thunder_chance_pct": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Thunder Chance Pct",
+          "type": "integer"
+        },
+        "time": {
+          "format": "date-time",
+          "title": "Time",
+          "type": "string"
+        },
+        "wind_mph": {
+          "minimum": 0,
+          "title": "Wind Mph",
+          "type": "number"
+        }
+      },
+      "required": [
+        "time",
+        "temp_f",
+        "precip_chance_pct",
+        "thunder_chance_pct",
+        "wind_mph"
+      ],
+      "title": "HourlyWeather",
+      "type": "object"
+    },
     "Provenance": {
       "additionalProperties": false,
       "description": "Where a piece of data came from and when it was fetched.",
@@ -148,6 +189,14 @@
       "title": "Forecast Available",
       "type": "boolean"
     },
+    "hourly": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/HourlyWeather"
+      },
+      "title": "Hourly",
+      "type": "array"
+    },
     "nws_alerts": {
       "default": [],
       "items": {
@@ -182,8 +231,8 @@
       "$ref": "#/$defs/Provenance"
     },
     "schema_version": {
-      "const": "2.0.0",
-      "default": "2.0.0",
+      "const": "2.1.0",
+      "default": "2.1.0",
       "title": "Schema Version",
       "type": "string"
     },

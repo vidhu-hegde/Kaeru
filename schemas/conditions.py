@@ -11,6 +11,7 @@ Sun times can always be calculated, so they are always present.
 
 from __future__ import annotations
 
+import itertools
 from datetime import date
 from typing import Literal
 
@@ -27,6 +28,22 @@ WEATHER_FIELDS = (
 )  # only with a forecast
 ALWAYS_FIELDS = ("nws_alerts", "sunrise", "sunset", "daylight_minutes")
 VALUE_FIELDS = WEATHER_FIELDS + ALWAYS_FIELDS
+
+
+class HourlyWeather(Part):
+    """Raw forecast values for one hour. Safety's storm, heat and wind rules check these."""
+
+    time: AwareDatetime  # start of the hour, in the park's time zone
+    temp_f: float
+    precip_chance_pct: int = Field(ge=0, le=100)
+    thunder_chance_pct: int = Field(ge=0, le=100)
+    wind_mph: float = Field(ge=0)
+
+    @model_validator(mode="after")
+    def _on_the_hour(self) -> HourlyWeather:
+        if (self.time.minute, self.time.second, self.time.microsecond) != (0, 0, 0):
+            raise ValueError("hourly time must be the start of an hour")
+        return self
 
 
 class Closure(Part):
@@ -66,6 +83,9 @@ class Conditions(ContractModel):
     # when forecast_available is True.
     field_provenance: dict[str, Provenance]
     closures: tuple[Closure, ...] = ()
+    # Hour by hour for this date; empty when forecast_available is False. One source entry under
+    # field_provenance["hourly"] covers all of them (they come from one NWS fetch).
+    hourly: tuple[HourlyWeather, ...] = ()
 
     @model_validator(mode="after")
     def _consistent(self) -> Conditions:
@@ -90,6 +110,16 @@ class Conditions(ContractModel):
                     f"forecast_available is False but weather is set: {present}"
                 )
             required = set(ALWAYS_FIELDS)
+
+        if self.hourly:
+            if not self.forecast_available:
+                raise ValueError("forecast_available is False but hourly is set")
+            times = [h.time for h in self.hourly]
+            if any(later <= earlier for earlier, later in itertools.pairwise(times)):
+                raise ValueError("hourly times must be in order, one per hour")
+            if wrong := [t.isoformat() for t in times if t.date() != self.date]:
+                raise ValueError(f"hourly times are not on {self.date}: {wrong}")
+            required = required | {"hourly"}
 
         given = set(self.field_provenance)
         if missing := required - given:
