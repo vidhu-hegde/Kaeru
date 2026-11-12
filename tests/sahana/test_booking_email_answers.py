@@ -132,7 +132,9 @@ class BookingEmailAnswersTest(unittest.TestCase):
         if not CAMPSITES_CSV.is_file():
             self.skipTest("data/clean/campsites.csv not on this branch yet")
         with CAMPSITES_CSV.open(encoding="utf-8", newline="") as f:
-            sites = {(int(r["campground_id"]), r["site_name"]) for r in csv.DictReader(f)}
+            sites = {
+                (int(r["campground_id"]), r["site_name"]) for r in csv.DictReader(f)
+            }
         for e in self.with_fields():
             x = e["expected"]
             if x["site_name"] is None:
