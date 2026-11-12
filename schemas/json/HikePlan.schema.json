@@ -37,7 +37,7 @@
           "type": "string"
         },
         "trail_id": {
-          "minLength": 1,
+          "pattern": "^(yose|acad)-[a-z0-9-]+$",
           "title": "Trail Id",
           "type": "string"
         },
@@ -129,9 +129,14 @@
     "provenance": {
       "$ref": "#/$defs/Provenance"
     },
+    "revision": {
+      "minimum": 1,
+      "title": "Revision",
+      "type": "integer"
+    },
     "schema_version": {
-      "const": "1.0.0",
-      "default": "1.0.0",
+      "const": "2.0.0",
+      "default": "2.0.0",
       "title": "Schema Version",
       "type": "string"
     },
@@ -144,6 +149,7 @@
   "required": [
     "provenance",
     "trip_id",
+    "revision",
     "days"
   ],
   "title": "HikePlan",

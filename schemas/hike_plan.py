@@ -6,11 +6,11 @@ from datetime import date
 
 from pydantic import AwareDatetime, Field, model_validator
 
-from .base import ContractModel, NonEmptyStr, Part, Provenance
+from .base import ContractModel, NonEmptyStr, Part, Provenance, TrailId
 
 
 class Hike(Part):
-    trail_id: NonEmptyStr
+    trail_id: TrailId
     name: NonEmptyStr
     distance_miles: float = Field(gt=0)
     elevation_gain_ft: float = Field(ge=0)
@@ -39,4 +39,6 @@ class HikeDay(Part):
 
 class HikePlan(ContractModel):
     trip_id: NonEmptyStr
+    # 1 for the first plan; +1 each time the Reviewer sends it back and the Planner revises it.
+    revision: int = Field(ge=1)
     days: tuple[HikeDay, ...] = Field(min_length=1)

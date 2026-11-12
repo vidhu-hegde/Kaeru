@@ -150,6 +150,12 @@ CASES = [
         "closure with a naive time",
     ),
     ("conditions", _set("closures.0.status", ""), "closure with an empty status"),
+    (
+        "conditions",
+        _set("closures.0.trail_id", "mist-trail"),
+        "closure trail_id not a real trail ID",
+    ),
+    ("conditions", _set("closures.0.campground_id", 999), "closure unknown campground"),
     # HikePlan
     ("hike_plan", _set("days", []), "hike plan with no days"),
     ("hike_plan", _set("days.0.hikes", []), "hike day with no hikes"),
@@ -164,7 +170,19 @@ CASES = [
         _set("days.0.hikes.0.start_time", "2027-06-12T08:00:00"),
         "hike naive start",
     ),
+    ("hike_plan", _set("revision", 0), "plan revision zero"),
+    (
+        "hike_plan",
+        _set("days.0.hikes.0.trail_id", "mist-trail"),
+        "hike trail_id not a real trail ID",
+    ),
+    (
+        "hike_plan",
+        _set("days.0.hikes.0.trail_id", "zion-angels-landing"),
+        "hike trail in another park",
+    ),
     # SafetyResult
+    ("safety_result", _set("plan_revision", 0), "safety plan revision zero"),
     ("safety_result", _set("status", "pass"), "status pass while a rule failed"),
     ("safety_result", _set("status", "maybe"), "unknown status"),
     # CheckIn
@@ -184,6 +202,13 @@ CASES = [
     ),
     ("alert", _set("channel", "pigeon"), "unknown channel"),
     ("alert", _set("kind", "gossip"), "unknown alert kind"),
+    # ReviewResult
+    ("review_result", _set("verdict", "maybe"), "unknown verdict"),
+    ("review_result", _set("reason", None), "send_back without a reason"),
+    ("review_result", _set("reason", ""), "send_back with an empty reason"),
+    ("review_result", _set("round_number", 0), "round number zero"),
+    ("review_result", _set("round_number", 4), "plan sent back a fourth time"),
+    ("review_result", _set("plan_revision", 0), "review plan revision zero"),
     # Event
     ("event", _set("type", "AlertSent"), "event type does not match its payload"),
     ("event", _set("type", "Nonsense"), "unknown event type"),
@@ -263,3 +288,149 @@ def test_conditions_closures_are_optional_and_open_ended_closure_is_valid():
     assert validate("conditions", data).closures[0].ends_on is None
     data["closures"] = []
     assert validate("conditions", data).closures == ()
+
+
+@pytest.mark.parametrize(
+    "file_name,path",
+    [
+        ("reservation", "trip_id"),
+        ("hike_plan", "revision"),
+        ("safety_result", "trip_id"),
+        ("safety_result", "plan_revision"),
+        ("review_result", "trip_id"),
+        ("review_result", "plan_revision"),
+        ("review_result", "round_number"),
+        ("review_result", "verdict"),
+        ("conditions", "forecast_available"),
+    ],
+)
+def test_required_field_missing_rejected(file_name, path):
+    data = load_example(file_name)
+    del data[path]
+    with pytest.raises(ValidationError):
+        validate(file_name, data)
+
+
+def test_safety_result_old_plan_id_name_is_gone():
+    data = load_example("safety_result")
+    data["plan_id"] = data["trip_id"]
+    with pytest.raises(ValidationError):
+        validate("safety_result", data)
+
+
+# ---- review loop ---------------------------------------------------------
+
+
+def test_review_approved_needs_no_reason():
+    data = load_example("review_result")
+    data["verdict"], data["reason"] = "approved", None
+    assert validate("review_result", data).verdict == "approved"
+
+
+def test_review_escalate_needs_a_reason_and_can_be_round_four():
+    data = load_example("review_result")
+    data["verdict"], data["round_number"] = "escalate", 4
+    assert validate("review_result", data).round_number == 4
+    data["reason"] = None
+    with pytest.raises(ValidationError):
+        validate("review_result", data)
+
+
+def test_review_send_back_allowed_in_rounds_one_to_three():
+    for n in (1, 2, 3):
+        data = load_example("review_result")
+        data["round_number"] = n
+        assert validate("review_result", data).round_number == n
+
+
+# ---- events added for the Orchestrator -------------------------------------
+
+NEW_EVENTS = [
+    ("ReservationConfirmed", "reservation"),
+    ("HikeStarted", "check_in"),
+    ("PlanReviewed", "review_result"),
+]
+
+
+@pytest.mark.parametrize("event_type,payload_file", NEW_EVENTS)
+def test_new_event_types_carry_their_payload(event_type, payload_file):
+    data = load_example("event")
+    data["type"], data["payload"] = event_type, load_example(payload_file)
+    assert validate("event", data).type == event_type
+
+
+@pytest.mark.parametrize("event_type,payload_file", NEW_EVENTS)
+def test_new_event_types_reject_the_wrong_payload(event_type, payload_file):
+    data = load_example("event")  # payload is an Opening
+    data["type"] = event_type
+    with pytest.raises(ValidationError):
+        validate("event", data)
+
+
+# ---- closures: campground or trail ------------------------------------------
+
+
+def test_campground_closure_can_name_a_campground():
+    data = load_example("conditions")
+    data["closures"] = [
+        {
+            "kind": "campground",
+            "name": "North Pines",
+            "status": "Closed for the season",
+            "campground_id": 232449,
+            "trail_id": None,
+            "starts_on": "2026-10-26",
+            "ends_on": "2027-04-21",
+            "provenance": {"source": "nps", "fetched_at": "2026-11-11T16:02:00Z"},
+        }
+    ]
+    assert validate("conditions", data).closures[0].campground_id == 232449
+
+
+# ---- no forecast beyond ~7 days ---------------------------------------------
+
+WEATHER = ("temp_high_f", "temp_low_f", "precip_chance_pct", "wind_mph")
+
+
+def _without_forecast(data: dict) -> dict:
+    data["forecast_available"] = False
+    for field in WEATHER:
+        data[field] = None
+        del data["field_provenance"][field]
+    return data
+
+
+def test_conditions_without_a_forecast_is_valid():
+    c = validate("conditions", _without_forecast(load_example("conditions")))
+    assert c.forecast_available is False
+    assert c.temp_high_f is None and c.daylight_minutes > 0  # sun times still computed
+
+
+def test_forecast_available_true_requires_all_weather_values():
+    for field in WEATHER:
+        data = load_example("conditions")
+        data[field] = None
+        with pytest.raises(ValidationError):
+            validate("conditions", data)
+
+
+def test_no_forecast_rejects_weather_values_and_their_sources():
+    data = _without_forecast(load_example("conditions"))
+    data["wind_mph"] = 5.0
+    with pytest.raises(ValidationError):
+        validate("conditions", data)
+    data = _without_forecast(load_example("conditions"))
+    data["field_provenance"]["wind_mph"] = {
+        "source": "nws",
+        "fetched_at": "2026-11-11T16:00:00Z",
+    }
+    with pytest.raises(ValidationError):
+        validate("conditions", data)
+
+
+def test_no_forecast_still_needs_sources_for_sun_times_and_alerts():
+    for field in ("nws_alerts", "sunrise", "sunset", "daylight_minutes"):
+        data = _without_forecast(load_example("conditions"))
+        del data["field_provenance"][field]
+        with pytest.raises(ValidationError, match=field):
+            validate("conditions", data)

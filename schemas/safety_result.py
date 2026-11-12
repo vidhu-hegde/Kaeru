@@ -17,7 +17,8 @@ class RuleResult(Part):
 
 
 class SafetyResult(ContractModel):
-    plan_id: NonEmptyStr
+    trip_id: NonEmptyStr
+    plan_revision: int = Field(ge=1)  # which HikePlan.revision was checked
     status: Literal["pass", "flag"]
     rule_results: tuple[RuleResult, ...]
     # The ONLY LLM-written field: a plain-words explanation of a flag. Never decides pass/flag.

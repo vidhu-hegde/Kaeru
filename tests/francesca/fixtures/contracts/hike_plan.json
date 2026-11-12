@@ -1,12 +1,12 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "2.0.0",
   "trip_id": "t-001",
   "days": [
     {
       "date": "2027-06-12",
       "hikes": [
         {
-          "trail_id": "mist-trail",
+          "trail_id": "yose-mist-vernal",
           "name": "Mist Trail to Vernal Fall",
           "distance_miles": 2.4,
           "elevation_gain_ft": 1000,
@@ -25,5 +25,6 @@
   "provenance": {
     "source": "planner agent",
     "fetched_at": "2026-11-11T16:00:00Z"
-  }
+  },
+  "revision": 1
 }

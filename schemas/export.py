@@ -25,7 +25,8 @@ def export_all(out_dir: Path) -> list[Path]:
         path = out_dir / f"{name}.schema.json"
         # sorted keys + trailing newline: the same input always gives the same bytes
         path.write_text(
-            json.dumps(model.model_json_schema(), indent=2, sort_keys=True) + "\n"
+            json.dumps(model.model_json_schema(), indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
         )
         written.append(path)
     return written

@@ -15,7 +15,7 @@ def test_export_writes_one_file_per_model(tmp_path):
         f"{name}.schema.json" for name in schemas.ALL_MODELS
     )
     for path in written:
-        doc = json.loads(path.read_text())
+        doc = json.loads(path.read_text(encoding="utf-8"))
         assert doc["title"] == path.name.removesuffix(".schema.json")
         assert "provenance" in doc["required"]
 
@@ -23,4 +23,6 @@ def test_export_writes_one_file_per_model(tmp_path):
 def test_committed_schema_files_are_up_to_date(tmp_path):
     """If this fails, run `python -m schemas.export` and commit the result."""
     for path in export_all(tmp_path):
-        assert (COMMITTED / path.name).read_text() == path.read_text(), path.name
+        assert (COMMITTED / path.name).read_text(encoding="utf-8") == path.read_text(
+            encoding="utf-8"
+        ), path.name

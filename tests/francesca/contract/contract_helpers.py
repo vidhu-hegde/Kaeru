@@ -16,10 +16,13 @@ EXAMPLES = {
     "safety_result": "SafetyResult",
     "check_in": "CheckIn",
     "alert": "Alert",
+    "review_result": "ReviewResult",
     "event": "Event",
 }
 
 
 def load_example(name: str) -> dict:
     """Return a fresh copy of the valid example, so a test can break it safely."""
-    return copy.deepcopy(json.loads((FIXTURE_DIR / f"{name}.json").read_text()))
+    return copy.deepcopy(
+        json.loads((FIXTURE_DIR / f"{name}.json").read_text(encoding="utf-8"))
+    )

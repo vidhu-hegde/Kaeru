@@ -22,6 +22,9 @@ CONFIRMABLE_FIELDS = (
 class Reservation(ContractModel):
     CONFIRMABLE: ClassVar[tuple[str, ...]] = CONFIRMABLE_FIELDS
 
+    trip_id: (
+        NonEmptyStr  # ties the reservation to the plan, safety result and check-ins
+    )
     confirmation_no: NonEmptyStr
     campground_id: CampgroundId
     site_name: NonEmptyStr

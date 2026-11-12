@@ -8,10 +8,11 @@ from .event import Event
 from .hike_plan import Hike, HikeDay, HikePlan
 from .opening import Opening
 from .reservation import Reservation
+from .review_result import MAX_SEND_BACKS, ReviewResult
 from .safety_result import RuleResult, SafetyResult
 from .watch import QuietHours, Watch, WatchFilters
 
-# The 9 formats, by class name. The export script and the tests loop over this.
+# The 10 formats, by class name. The export script and the tests loop over this.
 ALL_MODELS: dict[str, type[ContractModel]] = {
     cls.__name__: cls
     for cls in (
@@ -21,6 +22,7 @@ ALL_MODELS: dict[str, type[ContractModel]] = {
         Conditions,
         HikePlan,
         SafetyResult,
+        ReviewResult,
         CheckIn,
         Alert,
         Event,
@@ -30,6 +32,7 @@ ALL_MODELS: dict[str, type[ContractModel]] = {
 __all__ = [
     "ALL_MODELS",
     "CAMPGROUND_NAMES",
+    "MAX_SEND_BACKS",
     "SCHEMA_VERSION",
     "Alert",
     "CheckIn",
@@ -43,6 +46,7 @@ __all__ = [
     "Provenance",
     "QuietHours",
     "Reservation",
+    "ReviewResult",
     "RuleResult",
     "SafetyResult",
     "Watch",

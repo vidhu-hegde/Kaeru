@@ -14,7 +14,7 @@ from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, StringConstraints
 
-SCHEMA_VERSION = "1.0.0"
+SCHEMA_VERSION = "2.0.0"
 
 # The four campgrounds we cover (Recreation.gov facility IDs, from data/clean/campgrounds.csv).
 CAMPGROUND_NAMES = {
@@ -26,6 +26,9 @@ CAMPGROUND_NAMES = {
 CampgroundId = Literal[232447, 232449, 232508, 234674]
 
 NonEmptyStr = Annotated[str, StringConstraints(min_length=1, strip_whitespace=True)]
+
+# Curated trail IDs look like "yose-mist-vernal" or "acad-precipice" (data/clean/trails.csv).
+TrailId = Annotated[str, StringConstraints(pattern=r"^(yose|acad)-[a-z0-9-]+$")]
 
 
 class Part(BaseModel):
@@ -42,7 +45,7 @@ class Provenance(Part):
 
 
 class ContractModel(Part):
-    """Base class for the 9 shared formats: adds schema_version and required provenance."""
+    """Base class for the shared formats: adds schema_version and required provenance."""
 
-    schema_version: Literal["1.0.0"] = SCHEMA_VERSION
+    schema_version: Literal["2.0.0"] = SCHEMA_VERSION
     provenance: Provenance

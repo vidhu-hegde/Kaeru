@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "2.0.0",
   "confirmation_no": "ABC123456",
   "campground_id": 232447,
   "site_name": "031",
@@ -17,5 +17,6 @@
   "provenance": {
     "source": "user booking email",
     "fetched_at": "2026-11-11T16:00:00Z"
-  }
+  },
+  "trip_id": "t-001"
 }

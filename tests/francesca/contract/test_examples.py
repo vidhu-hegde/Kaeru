@@ -9,7 +9,7 @@ from pydantic import ValidationError
 import schemas
 
 
-def test_nine_models_registered():
+def test_ten_models_registered():
     assert sorted(schemas.ALL_MODELS) == sorted(EXAMPLES.values())
 
 
@@ -38,10 +38,27 @@ def test_models_are_frozen(file_name, class_name):
 
 def test_fixture_files_exist_for_every_model():
     for file_name in EXAMPLES:
-        json.loads((schemas_fixture_dir() / f"{file_name}.json").read_text())
+        json.loads(
+            (schemas_fixture_dir() / f"{file_name}.json").read_text(encoding="utf-8")
+        )
 
 
 def schemas_fixture_dir():
     from contract_helpers import FIXTURE_DIR
 
     return FIXTURE_DIR
+
+
+def test_one_trip_id_ties_the_formats_together():
+    """Reservation, plan, safety result, review and check-in all use the same `trip_id`."""
+    ids = {
+        name: load_example(name)["trip_id"]
+        for name in (
+            "reservation",
+            "hike_plan",
+            "safety_result",
+            "review_result",
+            "check_in",
+        )
+    }
+    assert set(ids.values()) == {"t-001"}, ids

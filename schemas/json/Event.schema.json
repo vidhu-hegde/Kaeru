@@ -66,8 +66,8 @@
           "type": "string"
         },
         "schema_version": {
-          "const": "1.0.0",
-          "default": "1.0.0",
+          "const": "2.0.0",
+          "default": "2.0.0",
           "title": "Schema Version",
           "type": "string"
         }
@@ -121,8 +121,8 @@
           "$ref": "#/$defs/Provenance"
         },
         "schema_version": {
-          "const": "1.0.0",
-          "default": "1.0.0",
+          "const": "2.0.0",
+          "default": "2.0.0",
           "title": "Schema Version",
           "type": "string"
         },
@@ -190,7 +190,7 @@
           "type": "string"
         },
         "trail_id": {
-          "minLength": 1,
+          "pattern": "^(yose|acad)-[a-z0-9-]+$",
           "title": "Trail Id",
           "type": "string"
         },
@@ -260,9 +260,14 @@
         "provenance": {
           "$ref": "#/$defs/Provenance"
         },
+        "revision": {
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
         "schema_version": {
-          "const": "1.0.0",
-          "default": "1.0.0",
+          "const": "2.0.0",
+          "default": "2.0.0",
           "title": "Schema Version",
           "type": "string"
         },
@@ -275,6 +280,7 @@
       "required": [
         "provenance",
         "trip_id",
+        "revision",
         "days"
       ],
       "title": "HikePlan",
@@ -334,8 +340,8 @@
           "$ref": "#/$defs/Provenance"
         },
         "schema_version": {
-          "const": "1.0.0",
-          "default": "1.0.0",
+          "const": "2.0.0",
+          "default": "2.0.0",
           "title": "Schema Version",
           "type": "string"
         },
@@ -404,6 +410,140 @@
       "title": "Provenance",
       "type": "object"
     },
+    "Reservation": {
+      "additionalProperties": false,
+      "properties": {
+        "arrival_date": {
+          "format": "date",
+          "title": "Arrival Date",
+          "type": "string"
+        },
+        "campground_id": {
+          "enum": [
+            232447,
+            232449,
+            232508,
+            234674
+          ],
+          "title": "Campground Id",
+          "type": "integer"
+        },
+        "confirmation_no": {
+          "minLength": 1,
+          "title": "Confirmation No",
+          "type": "string"
+        },
+        "departure_date": {
+          "format": "date",
+          "title": "Departure Date",
+          "type": "string"
+        },
+        "party_size": {
+          "minimum": 1,
+          "title": "Party Size",
+          "type": "integer"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "schema_version": {
+          "const": "2.0.0",
+          "default": "2.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "site_name": {
+          "minLength": 1,
+          "title": "Site Name",
+          "type": "string"
+        },
+        "trip_id": {
+          "minLength": 1,
+          "title": "Trip Id",
+          "type": "string"
+        },
+        "user_confirmed_fields": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "User Confirmed Fields",
+          "type": "array"
+        }
+      },
+      "required": [
+        "provenance",
+        "trip_id",
+        "confirmation_no",
+        "campground_id",
+        "site_name",
+        "arrival_date",
+        "departure_date",
+        "party_size"
+      ],
+      "title": "Reservation",
+      "type": "object"
+    },
+    "ReviewResult": {
+      "additionalProperties": false,
+      "properties": {
+        "plan_revision": {
+          "minimum": 1,
+          "title": "Plan Revision",
+          "type": "integer"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "round_number": {
+          "minimum": 1,
+          "title": "Round Number",
+          "type": "integer"
+        },
+        "schema_version": {
+          "const": "2.0.0",
+          "default": "2.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "trip_id": {
+          "minLength": 1,
+          "title": "Trip Id",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "approved",
+            "send_back",
+            "escalate"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provenance",
+        "trip_id",
+        "plan_revision",
+        "verdict",
+        "round_number"
+      ],
+      "title": "ReviewResult",
+      "type": "object"
+    },
     "RuleResult": {
       "additionalProperties": false,
       "properties": {
@@ -456,10 +596,10 @@
           "default": null,
           "title": "Explanation"
         },
-        "plan_id": {
-          "minLength": 1,
-          "title": "Plan Id",
-          "type": "string"
+        "plan_revision": {
+          "minimum": 1,
+          "title": "Plan Revision",
+          "type": "integer"
         },
         "provenance": {
           "$ref": "#/$defs/Provenance"
@@ -472,8 +612,8 @@
           "type": "array"
         },
         "schema_version": {
-          "const": "1.0.0",
-          "default": "1.0.0",
+          "const": "2.0.0",
+          "default": "2.0.0",
           "title": "Schema Version",
           "type": "string"
         },
@@ -484,11 +624,17 @@
           ],
           "title": "Status",
           "type": "string"
+        },
+        "trip_id": {
+          "minLength": 1,
+          "title": "Trip Id",
+          "type": "string"
         }
       },
       "required": [
         "provenance",
-        "plan_id",
+        "trip_id",
+        "plan_revision",
         "status",
         "rule_results"
       ],
@@ -529,6 +675,12 @@
         },
         {
           "$ref": "#/$defs/SafetyResult"
+        },
+        {
+          "$ref": "#/$defs/Reservation"
+        },
+        {
+          "$ref": "#/$defs/ReviewResult"
         }
       ],
       "title": "Payload"
@@ -542,8 +694,8 @@
       "$ref": "#/$defs/Provenance"
     },
     "schema_version": {
-      "const": "1.0.0",
-      "default": "1.0.0",
+      "const": "2.0.0",
+      "default": "2.0.0",
       "title": "Schema Version",
       "type": "string"
     },
@@ -553,7 +705,10 @@
         "CheckInOverdue",
         "AlertSent",
         "PlanProposed",
-        "SafetyChecked"
+        "SafetyChecked",
+        "ReservationConfirmed",
+        "HikeStarted",
+        "PlanReviewed"
       ],
       "title": "Type",
       "type": "string"

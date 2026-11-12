@@ -74,10 +74,10 @@
       "default": null,
       "title": "Explanation"
     },
-    "plan_id": {
-      "minLength": 1,
-      "title": "Plan Id",
-      "type": "string"
+    "plan_revision": {
+      "minimum": 1,
+      "title": "Plan Revision",
+      "type": "integer"
     },
     "provenance": {
       "$ref": "#/$defs/Provenance"
@@ -90,8 +90,8 @@
       "type": "array"
     },
     "schema_version": {
-      "const": "1.0.0",
-      "default": "1.0.0",
+      "const": "2.0.0",
+      "default": "2.0.0",
       "title": "Schema Version",
       "type": "string"
     },
@@ -102,11 +102,17 @@
       ],
       "title": "Status",
       "type": "string"
+    },
+    "trip_id": {
+      "minLength": 1,
+      "title": "Trip Id",
+      "type": "string"
     }
   },
   "required": [
     "provenance",
-    "plan_id",
+    "trip_id",
+    "plan_revision",
     "status",
     "rule_results"
   ],

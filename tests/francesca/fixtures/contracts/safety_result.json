@@ -1,6 +1,5 @@
 {
-  "schema_version": "1.0.0",
-  "plan_id": "t-001",
+  "schema_version": "2.0.0",
   "status": "flag",
   "rule_results": [
     {
@@ -23,5 +22,7 @@
   "provenance": {
     "source": "safety rules",
     "fetched_at": "2026-11-11T16:00:00Z"
-  }
+  },
+  "trip_id": "t-001",
+  "plan_revision": 1
 }

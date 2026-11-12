@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "2.0.0",
   "park_code": "yose",
   "date": "2027-06-12",
   "temp_high_f": 78.0,
@@ -53,13 +53,15 @@
       "kind": "trail",
       "name": "Example trail section",
       "status": "Closed (example data)",
-      "trail_id": "mist-trail",
+      "trail_id": "yose-mist-vernal",
       "starts_on": "2027-06-01",
       "ends_on": null,
       "provenance": {
         "source": "nps alerts",
         "fetched_at": "2026-11-11T16:02:00Z"
-      }
+      },
+      "campground_id": null
     }
-  ]
+  ],
+  "forecast_available": true
 }

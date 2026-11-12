@@ -11,6 +11,8 @@ from .base import ContractModel, NonEmptyStr
 from .check_in import CheckIn
 from .hike_plan import HikePlan
 from .opening import Opening
+from .reservation import Reservation
+from .review_result import ReviewResult
 from .safety_result import SafetyResult
 
 # Which payload format each event type carries. Add a new type here + CHANGELOG + version bump.
@@ -20,15 +22,27 @@ EVENT_PAYLOADS: dict[str, type[ContractModel]] = {
     "AlertSent": Alert,
     "PlanProposed": HikePlan,
     "SafetyChecked": SafetyResult,
+    "ReservationConfirmed": Reservation,
+    "HikeStarted": CheckIn,
+    "PlanReviewed": ReviewResult,
 }
 
 
 class Event(ContractModel):
     event_id: NonEmptyStr
     type: Literal[
-        "OpeningFound", "CheckInOverdue", "AlertSent", "PlanProposed", "SafetyChecked"
+        "OpeningFound",
+        "CheckInOverdue",
+        "AlertSent",
+        "PlanProposed",
+        "SafetyChecked",
+        "ReservationConfirmed",
+        "HikeStarted",
+        "PlanReviewed",
     ]
-    payload: Opening | CheckIn | Alert | HikePlan | SafetyResult
+    payload: (
+        Opening | CheckIn | Alert | HikePlan | SafetyResult | Reservation | ReviewResult
+    )
     # Ties together everything caused by one trigger (for tracing).
     correlation_id: NonEmptyStr
     producer: NonEmptyStr  # which agent/service made it

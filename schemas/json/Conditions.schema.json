@@ -2,8 +2,26 @@
   "$defs": {
     "Closure": {
       "additionalProperties": false,
-      "description": "Something closed: a campground, road or trail (e.g. from NPS alerts).",
+      "description": "Something closed: a campground, road or trail (e.g. from NPS alerts or campground dates).",
       "properties": {
+        "campground_id": {
+          "anyOf": [
+            {
+              "enum": [
+                232447,
+                232449,
+                232508,
+                234674
+              ],
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Campground Id"
+        },
         "ends_on": {
           "anyOf": [
             {
@@ -56,6 +74,7 @@
         "trail_id": {
           "anyOf": [
             {
+              "pattern": "^(yose|acad)-[a-z0-9-]+$",
               "type": "string"
             },
             {
@@ -125,6 +144,10 @@
       "title": "Field Provenance",
       "type": "object"
     },
+    "forecast_available": {
+      "title": "Forecast Available",
+      "type": "boolean"
+    },
     "nws_alerts": {
       "default": [],
       "items": {
@@ -142,17 +165,25 @@
       "type": "string"
     },
     "precip_chance_pct": {
-      "maximum": 100,
-      "minimum": 0,
-      "title": "Precip Chance Pct",
-      "type": "integer"
+      "anyOf": [
+        {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Precip Chance Pct"
     },
     "provenance": {
       "$ref": "#/$defs/Provenance"
     },
     "schema_version": {
-      "const": "1.0.0",
-      "default": "1.0.0",
+      "const": "2.0.0",
+      "default": "2.0.0",
       "title": "Schema Version",
       "type": "string"
     },
@@ -167,27 +198,48 @@
       "type": "string"
     },
     "temp_high_f": {
-      "title": "Temp High F",
-      "type": "number"
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Temp High F"
     },
     "temp_low_f": {
-      "title": "Temp Low F",
-      "type": "number"
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Temp Low F"
     },
     "wind_mph": {
-      "minimum": 0,
-      "title": "Wind Mph",
-      "type": "number"
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Wind Mph"
     }
   },
   "required": [
     "provenance",
     "park_code",
     "date",
-    "temp_high_f",
-    "temp_low_f",
-    "precip_chance_pct",
-    "wind_mph",
+    "forecast_available",
     "sunrise",
     "sunset",
     "daylight_minutes",

@@ -59,14 +59,19 @@
       "$ref": "#/$defs/Provenance"
     },
     "schema_version": {
-      "const": "1.0.0",
-      "default": "1.0.0",
+      "const": "2.0.0",
+      "default": "2.0.0",
       "title": "Schema Version",
       "type": "string"
     },
     "site_name": {
       "minLength": 1,
       "title": "Site Name",
+      "type": "string"
+    },
+    "trip_id": {
+      "minLength": 1,
+      "title": "Trip Id",
       "type": "string"
     },
     "user_confirmed_fields": {
@@ -80,6 +85,7 @@
   },
   "required": [
     "provenance",
+    "trip_id",
     "confirmation_no",
     "campground_id",
     "site_name",
