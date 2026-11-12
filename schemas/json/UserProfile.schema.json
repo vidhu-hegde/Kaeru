@@ -33,7 +33,7 @@
     "experience": {
       "enum": [
         "rarely",
-        "few_times_a_year",
+        "few_per_year",
         "monthly",
         "weekly"
       ],

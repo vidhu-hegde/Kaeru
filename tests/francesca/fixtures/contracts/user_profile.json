@@ -2,7 +2,7 @@
   "schema_version": "2.0.0",
   "user_id": "u-001",
   "display_name": "Alex",
-  "experience": "few_times_a_year",
+  "experience": "few_per_year",
   "fitness_level": "moderate",
   "recent_longest_miles": 8,
   "recent_climb_ft": 1500,

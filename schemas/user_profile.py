@@ -12,7 +12,7 @@ from pydantic import Field
 
 from .base import ContractModel, NonEmptyStr
 
-Experience = Literal["rarely", "few_times_a_year", "monthly", "weekly"]
+Experience = Literal["rarely", "few_per_year", "monthly", "weekly"]
 FitnessLevel = Literal["beginner", "moderate", "good", "very_good"]
 
 
