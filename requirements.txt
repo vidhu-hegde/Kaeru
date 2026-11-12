@@ -1,2 +1,8 @@
 # Python dependencies. Add each package (with a version) when you first use it.
 # The data scripts in scripts/ use only the standard library, so nothing is needed yet.
+
+# Monitor and alerts (Francesca): shared schemas, monitor, notifier
+pydantic==2.14.3
+httpx==0.28.1
+pytest==9.2.0
+ruff==0.17.4

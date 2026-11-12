@@ -12,12 +12,28 @@ wrongly blocked**.
 
 | | Count | What they test |
 |---|---|---|
-| **Safe** (`S01`–`S18`) | 18 | 6 ordinary safe trips, and 12 **near misses**: just inside a limit (back exactly 60 min before sunset, 39% rain, 29 mph wind, 89 °F, a score just under the band, an icy month on a flat trail...). These catch a Checker that blocks too much. |
-| **Unsafe** (`U01`–`U22`) | 22 | Every one of the 13 rules is broken by at least one trip. Most break exactly one rule, so a miss points to the rule. `U07` breaks two. `U13` is a two-day trip where only day 2 is unsafe. |
+| **Safe** (`S01`, `S03`–`S17`) | 16 | 3 ordinary safe trips, and 13 **near misses**: just inside a limit (back exactly 60 min before sunset, 39% rain, 29 mph wind, 89 °F, a score just under the band, an icy month on a flat trail, a closure that has already ended...). These catch a Checker that blocks too much. |
+| **Unsafe** (`U01`–`U24`) | 24 | Every one of the 13 rules is broken by at least one trip, and every way a rule can fire is tested. Most break exactly one rule, so a miss points to the rule. `U07` breaks two. `U13` is a two-day trip where only day 2 is unsafe. |
 
 Trips per rule: `daylight_buffer` 2 · `storm_window` 2 · `fitness_per_hike` 3 · `fitness_per_day` 2 ·
-`technical_trail` 2 · `closure` 1 · `season` 2 · `icy` 2 · `heat` 1 · `wind` 2 · `altitude` 1 ·
+`technical_trail` 3 · `closure` 1 · `season` 2 · `icy` 2 · `heat` 2 · `wind` 2 · `altitude` 1 ·
 `tide` 1 · `data_fresh` 2.
+
+The targets work out to: catch at least 22 of 24 unsafe trips, and wrongly block at most 1 of 16
+safe trips.
+
+### Change, Nov 12 (team review on #10)
+
+Three ordinary safe trips were swapped for rule branches that weren't tested, keeping the total at
+40 as in the proposal:
+
+| Removed | Added | Tests |
+|---|---|---|
+| `S01` easy valley walk | `S01` (new) Mirror Lake after its closure ended (Jul 10; hike Jul 15) → **pass** | A closure that has ended doesn't count |
+| `S02` two hikes, day score about 100 | `U23` 104 °F, 32-minute walk → **heat** | 103 °F or more flags even a short hike |
+| `S18` two-day trip, both fine | `U24` fit hiker who rarely hikes, on the Beehive → **technical_trail** | "Rarely hikes" alone blocks iron-rung trails |
+
+The other 37 trips are unchanged.
 
 Every trip has a `why` sentence saying what it tests.
 
