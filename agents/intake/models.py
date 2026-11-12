@@ -19,6 +19,10 @@ from pydantic import BaseModel, ConfigDict, Field
 FitnessLevel = Literal["beginner", "moderate", "good", "very_good"]
 Experience = Literal["rarely", "few_per_year", "monthly", "weekly"]  # O10: few_per_year
 Role = Literal["self", "emergency"]
+# Same values as the shared Contact.relationship (#4).
+Relationship = Literal[
+    "parent", "partner", "sibling", "other_family", "friend", "other"
+]
 
 
 class Part(BaseModel):
@@ -38,7 +42,7 @@ class UserProfile(Part):
     experience: Experience
     fitness_level: FitnessLevel
     recent_longest_miles: float | None = None
-    recent_climb_ft: float | None = None
+    recent_climb_ft: int | None = None  # whole feet, like the shared UserProfile
     provenance: Provenance
 
 
@@ -49,10 +53,11 @@ class Contact(Part):
     user_id: str
     role: Role
     name: str
-    relationship: str | None = None  # emergency contacts only
+    relationship: Relationship | None = None  # emergency contacts only
     phone: str | None = None  # US, E.164: +12075551234
     email: str | None = None
-    informed: bool | None = None  # emergency contacts only
+    # Has the user told them? Always true or false, like the shared Contact; False for "self".
+    informed: bool = False
     provenance: Provenance
 
 

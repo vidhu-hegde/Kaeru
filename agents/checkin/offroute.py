@@ -157,6 +157,9 @@ class MonitorLike(Protocol):
     def off_route(
         self, hike_ref: str, away_since: datetime, distance_m: float, now: datetime
     ) -> object: ...
+    def back_on_route(
+        self, hike_ref: str, back_at: datetime, now: datetime
+    ) -> object: ...
 
 
 def replay_into(
@@ -171,6 +174,8 @@ def replay_into(
             events.append(event)
             if event.kind == "off_route":
                 monitor.off_route(hike_ref, event.away_since, event.distance_m, p.time)
+            else:
+                monitor.back_on_route(hike_ref, event.time, p.time)
         monitor.tick(p.time)
     return events
 

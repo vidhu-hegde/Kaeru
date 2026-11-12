@@ -1,0 +1,15 @@
+{
+  "schema_version": "2.0.0",
+  "contact_id": "contact-001",
+  "user_id": "u-001",
+  "role": "emergency",
+  "name": "Sam Rivera",
+  "relationship": "friend",
+  "phone": "+12075551234",
+  "email": null,
+  "informed": true,
+  "provenance": {
+    "source": "example fixture",
+    "fetched_at": "2026-11-11T16:00:00Z"
+  }
+}

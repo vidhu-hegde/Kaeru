@@ -1,0 +1,67 @@
+{
+  "schema_version": "2.0.0",
+  "park_code": "yose",
+  "date": "2027-06-12",
+  "temp_high_f": 78.0,
+  "temp_low_f": 48.0,
+  "precip_chance_pct": 10,
+  "wind_mph": 6.0,
+  "nws_alerts": [],
+  "sunrise": "2027-06-12T05:40:00-07:00",
+  "sunset": "2027-06-12T20:25:00-07:00",
+  "daylight_minutes": 885,
+  "provenance": {
+    "source": "nws",
+    "fetched_at": "2026-11-11T16:00:00Z"
+  },
+  "field_provenance": {
+    "temp_high_f": {
+      "source": "nws",
+      "fetched_at": "2026-11-11T16:00:00Z"
+    },
+    "temp_low_f": {
+      "source": "nws",
+      "fetched_at": "2026-11-11T16:00:00Z"
+    },
+    "precip_chance_pct": {
+      "source": "nws",
+      "fetched_at": "2026-11-11T16:00:00Z"
+    },
+    "wind_mph": {
+      "source": "nws",
+      "fetched_at": "2026-11-11T16:00:00Z"
+    },
+    "nws_alerts": {
+      "source": "nws",
+      "fetched_at": "2026-11-11T16:01:00Z"
+    },
+    "sunrise": {
+      "source": "mcp:math_tools (sun position)",
+      "fetched_at": "2026-11-11T16:00:30Z"
+    },
+    "sunset": {
+      "source": "mcp:math_tools (sun position)",
+      "fetched_at": "2026-11-11T16:00:30Z"
+    },
+    "daylight_minutes": {
+      "source": "mcp:math_tools (sun position)",
+      "fetched_at": "2026-11-11T16:00:30Z"
+    }
+  },
+  "closures": [
+    {
+      "kind": "trail",
+      "name": "Example trail section",
+      "status": "Closed (example data)",
+      "trail_id": "yose-mist-vernal",
+      "starts_on": "2027-06-01",
+      "ends_on": null,
+      "provenance": {
+        "source": "nps alerts",
+        "fetched_at": "2026-11-11T16:02:00Z"
+      },
+      "campground_id": null
+    }
+  ],
+  "forecast_available": true
+}

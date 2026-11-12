@@ -55,9 +55,17 @@ class Campground:
             return "unknown"  # two seasons out: nothing is known
         return "open"
 
-    def in_peak(self, day: date) -> bool:
+    def in_peak(self, day: date) -> bool | None:
+        """True or False when the data covers that year; None when it doesn't.
+
+        `stay_limit_peak_start` / `_end` are only worked out for one year at a time (2027
+        now), so a date in another year can't be answered. Callers treat None as possibly
+        peak, the cautious side (Hussain, #29). The weekly data refresh moves the year on.
+        """
         if self.peak_start is None or self.peak_end is None:
             return False
+        if not self.peak_start.year <= day.year <= self.peak_end.year:
+            return None
         return self.peak_start <= day <= self.peak_end
 
 
@@ -70,6 +78,11 @@ def _one_year_later(d: date) -> date:
 
 def _date(text: str) -> date | None:
     return date.fromisoformat(text) if text.strip() else None
+
+
+def refresh() -> None:
+    """Re-read the tables after the weekly data refresh (they're cached for speed)."""
+    campgrounds.cache_clear()
 
 
 @cache

@@ -195,7 +195,9 @@ def _v_leave(value: Any, ctx: Ctx) -> str | None:
     # Stay limits (park-wide). Intake can only check THIS trip (QUESTIONS.md, "Stay limits").
     for cid in chosen_campgrounds(ctx):
         cg = campgrounds()[cid]
-        in_peak = any(cg.in_peak(n) for n in trip_nights)
+        peak = [cg.in_peak(n) for n in trip_nights]
+        # None = the data doesn't cover that year: treat it as peak, the stricter limit.
+        in_peak = any(p is not False for p in peak)
         limit = cg.peak_nights if in_peak else cg.year_nights
         if span > limit:
             raise AnswerError(f"{cg.name} allows at most {limit} nights then.")
@@ -303,7 +305,7 @@ def _people_choices(ctx: Ctx) -> list[Choice]:
 
 RELATIONSHIPS = _c(
     ("parent", "Parent"),
-    ("spouse_or_partner", "Spouse or partner"),
+    ("partner", "Spouse or partner"),
     ("sibling", "Brother or sister"),
     ("other_family", "Other family"),
     ("friend", "Friend"),
@@ -587,10 +589,10 @@ RECENT_MILES = {
     "none": None,
 }
 RECENT_CLIMB = {
-    "flat": 300.0,
-    "small": 800.0,
-    "long": 2000.0,
-    "big": 2000.0,
+    "flat": 300,
+    "small": 800,
+    "long": 2000,
+    "big": 2000,
     "not_sure": None,
 }
 VEHICLE_LENGTH = {

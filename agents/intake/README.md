@@ -69,6 +69,10 @@ contact required, two at most · the trip name has no names, phone numbers or em
   "More than 12 miles" → 12, "a big climb (more than 2,000 ft)" → 2,000. "Mostly flat" →
   300 ft and "some small hills" → 800 ft. These only decide whether Safety's fitness band
   steps up one place.
+- **Data refresh:** the campground tables are read once and cached. After Hussain's weekly
+  data refresh, restart the server or call `agents.intake.data.refresh()`, or new season
+  dates won't be seen. Peak-season dates only cover one year (2027 now), so a date in
+  another year is treated as possibly peak: the stricter stay limit applies.
 - **Saving:** sessions are plain JSON in a `SessionStore`. `InMemoryStore` is used for now;
   the memory task (Tue Nov 17) adds one that survives a restart.
 

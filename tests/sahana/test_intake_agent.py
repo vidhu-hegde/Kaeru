@@ -101,7 +101,8 @@ def test_a_watch_trip_produces_profile_contacts_and_watch():
         "few_per_year",
         "good",
     )
-    assert (p.recent_longest_miles, p.recent_climb_ft) == (12.0, 2000.0)
+    assert (p.recent_longest_miles, p.recent_climb_ft) == (12.0, 2000)
+    assert isinstance(p.recent_climb_ft, int)  # whole feet, like the shared format
 
     roles = {c.role: c for c in r.contacts}
     assert (
@@ -122,6 +123,26 @@ def test_a_booked_trip_skips_the_watch_questions():
     assert r.contacts[0].informed is False
     assert r.profile.recent_longest_miles is None and r.profile.recent_climb_ft is None
     assert "booking email" in r.reply
+
+
+def test_contact_values_match_the_shared_contact_format():
+    """Same values as schemas/contact.py on #4, so the Orchestrator can build the shared
+    Contact without translating anything."""
+    from agents.intake.questions import RELATIONSHIPS
+    from agents.intake.session import IntakeSession, SessionState
+
+    shared = {"parent", "partner", "sibling", "other_family", "friend", "other"}
+    session = IntakeSession(SessionState("t", "u"), NOW)
+    assert {c.value for c in RELATIONSHIPS(session.ctx)} == shared
+
+    trip = [
+        (q, "Spouse or partner" if q == "ec1_relationship" else v)
+        for q, v in WATCH_TRIP
+    ]
+    r = run(make(), trip)
+    roles = {c.role: c for c in r.contacts}
+    assert roles["emergency"].relationship == "partner"
+    assert roles["self"].informed is False  # always true or false, never empty
 
 
 def test_tent_campers_never_see_the_length_question():
@@ -330,6 +351,24 @@ def test_peak_season_reminder_counts_the_whole_park():
     at(agent, "leave")
     r = agent.handle("t-1", "2027-06-13")
     assert "Yosemite Valley and Wawona" in r.reply
+
+
+def test_a_year_without_peak_dates_is_treated_as_peak():
+    """Peak dates are only in the data for 2027 (Hussain, #29). A 2028 summer trip must get
+    the cautious peak-season answer, not be treated as off-peak."""
+    from agents.intake.data import campgrounds
+
+    upper = campgrounds()[232447]
+    assert upper.in_peak(date(2027, 7, 4)) is True
+    assert upper.in_peak(date(2027, 12, 1)) is False
+    assert upper.in_peak(date(2028, 7, 4)) is None  # not in the data
+
+    agent = make()
+    at(agent, "arrive")
+    agent.handle("t-1", "2028-07-04")
+    r = agent.handle("t-1", "2028-07-07")
+    assert current(r) == "min_nights"
+    assert "Yosemite Valley and Wawona" in r.reply  # peak reminder shown
 
 
 def test_the_second_contact_cannot_repeat_the_first():
