@@ -285,3 +285,45 @@ def test_driving_needs_one_start_in_the_same_park(
 ) -> None:
     with pytest.raises(ToolError, match=message):
         call_tool("driving_time", arguments)
+
+
+# ---------- shared formats (#4) ----------
+
+
+def test_tools_use_the_shared_provenance() -> None:
+    import schemas.base
+    from tools import models
+
+    assert models.Provenance is schemas.base.Provenance
+
+
+def test_a_non_tool_source_is_rejected() -> None:
+    from datetime import UTC
+
+    from pydantic import ValidationError
+
+    from schemas.base import Provenance
+    from tools.models import DrivingTime
+
+    with pytest.raises(ValidationError, match="must start with 'mcp:'"):
+        DrivingTime(
+            from_campground_id=232447,
+            trail_id="yose-mist-vernal",
+            minutes=5,
+            miles=1.0,
+            provenance=Provenance(
+                source="data/clean/trails.csv", fetched_at=datetime.now(UTC)
+            ),
+        )
+
+
+def test_hike_times_drops_straight_into_a_shared_hike() -> None:
+    from schemas.hike_plan import Hike
+
+    out = call_tool(
+        "hike_times",
+        {"trail_id": "yose-mist-vernal", "start_time": "2027-06-12T08:00:00-07:00"},
+    )
+    hike = Hike(**{field: out[field] for field in Hike.model_fields})
+    assert hike.trail_id == "yose-mist-vernal"
+    assert hike.provenance.source.startswith("mcp:")
