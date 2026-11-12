@@ -46,15 +46,18 @@ class Closure:
 class Conditions:
     park_code: str
     date: date
-    temp_high_f: float
-    temp_low_f: float
-    precip_chance_pct: int
-    wind_mph: float
+    temp_high_f: float | None
+    temp_low_f: float | None
+    precip_chance_pct: int | None
+    wind_mph: float | None
     sunrise: datetime
     sunset: datetime
     field_provenance: dict[str, Provenance]
     nws_alerts: tuple[str, ...] = ()
     closures: tuple[Closure, ...] = ()
+    # Same as schemas.Conditions: False beyond the ~7-day forecast, and the 4 weather values
+    # above are then None.
+    forecast_available: bool = True
 
 
 @dataclass(frozen=True)

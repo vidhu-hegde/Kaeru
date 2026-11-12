@@ -31,15 +31,32 @@ class SafetyCheck:
     def failed(self) -> list[RuleResult]:
         return [r for r in self.rule_results if not r.passed]
 
-    def contract_fields(
-        self, plan_id: str, explanation: str | None, checked_at: datetime
-    ) -> dict[str, object]:
-        """Fields for the shared SafetyResult format: `SafetyResult(**check.contract_fields(...))`.
+    @property
+    def planner_can_fix(self) -> bool:
+        """False when a flag can't be fixed by changing hikes (e.g. no forecast yet).
 
-        Kept as a plain dict so this module doesn't depend on schemas/ before it is merged.
+        The Orchestrator then tells the user "data may be out of date" instead of sending the
+        plan back to the Planner and using up review rounds (review on #9).
+        """
+        return not any(r.rule_id in rules.NOT_FIXABLE for r in self.failed)
+
+    def contract_fields(
+        self,
+        trip_id: str,
+        plan_revision: int,
+        explanation: str | None,
+        checked_at: datetime,
+    ) -> dict[str, object]:
+        """Fields for the shared SafetyResult format (schema 2.0.0):
+        `SafetyResult(**check.contract_fields(plan.trip_id, plan.revision, text, now))`.
+
+        `plan_revision` says which HikePlan.revision was checked, so the Reviewer can tell a
+        result for an older version of the plan. Kept as a plain dict so this module doesn't
+        depend on schemas/ before it is merged.
         """
         return {
-            "plan_id": plan_id,
+            "trip_id": trip_id,
+            "plan_revision": plan_revision,
             "status": self.status,
             "rule_results": [
                 {"rule_id": r.rule_id, "passed": r.passed, "values": dict(r.values)}

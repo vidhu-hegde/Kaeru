@@ -11,18 +11,20 @@ explanation and the Reviewer can cite them.
 ```python
 from agents.safety import Profile, check_plan, explain, load_trails
 
-trails = load_trails()                      # data/clean/trails.csv
+trails = load_trails()  # data/clean/trails.csv
 check = check_plan(
-    plan.days,                              # HikePlan.days (schemas) or agents.safety.plan.HikeDay
-    {c.date: c for c in conditions},        # one Conditions per hike date
-    Profile("good", "monthly", 8, 800),     # from the user's profile (Intake Q12-Q15)
+    plan.days,  # HikePlan.days (schemas) or agents.safety.plan.HikeDay
+    {c.date: c for c in conditions},  # one Conditions per hike date
+    Profile("good", "monthly", 8, 800),  # from the user's profile (Intake Q12-Q15)
     trails,
-    checked_at,                             # now, with a time zone
+    checked_at,  # now, with a time zone
 )
-check.status        # "pass" or "flag"
-check.flags         # e.g. ["storm_window"]
-explain(check)      # plain words, or None when it passed
-SafetyResult(**check.contract_fields(plan.trip_id, explain(check), checked_at))
+check.status  # "pass" or "flag"
+check.flags  # e.g. ["storm_window"]
+explain(check)  # plain words, or None when it passed
+SafetyResult(
+    **check.contract_fields(plan.trip_id, plan.revision, explain(check), checked_at)
+)
 ```
 
 - Inputs are read **by field name**, so the shared formats from `schemas/` (PR #4) work
@@ -30,8 +32,14 @@ SafetyResult(**check.contract_fields(plan.trip_id, explain(check), checked_at))
   validates as a `SafetyResult`.
 - Until the shared formats are merged, `agents/safety/plan.py` has small stand-ins with the
   same field names.
-- A day with **no Conditions** is flagged (`data_fresh`), never passed. An **unknown
-  `trail_id`** raises an error: the Planner may only use our 30 curated trails.
+- A day with **no Conditions**, or with **no forecast yet** (`forecast_available` False, more
+  than about 7 days ahead), is flagged (`data_fresh`), never passed. The weather rules record
+  `unknown` instead of crashing.
+- `check.planner_can_fix` is False when the only way to fix a flag is newer data (`data_fresh`).
+  The Orchestrator then tells the user "data may be out of date" instead of using review rounds.
+- An **unknown `trail_id`** raises `ValueError`, on purpose: the Planner may only use our 30
+  curated trails. The Orchestrator catches it and escalates (review on #11).
+- `contract_fields(trip_id, plan_revision, ...)` matches `SafetyResult` in schema 2.0.0 (#4).
 
 ## Score it on the 40 test trips
 

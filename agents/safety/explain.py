@@ -73,6 +73,9 @@ TEMPLATES: dict[str, Callable[[dict[str, Value]], str]] = {
     "data_fresh": lambda v: (
         f"We have no weather data for {v['date']} yet."
         if "missing" in v
+        else f"There's no weather forecast for {v['date']} yet (forecasts cover "
+        f"{v['forecast_days']} days). We'll check the plan again closer to the day."
+        if v.get("forecast_available") == 0
         else f"The weather for {v['date']} may be out of date: it is {v['days_ahead']} days "
         f"away (forecasts cover {v['forecast_days']}) or was fetched {v['age_hours']} hours "
         f"ago. We'll check again closer to the day."

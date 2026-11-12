@@ -43,6 +43,10 @@ ALTITUDE_FT = 8000
 DATA_MAX_AGE = timedelta(hours=6)
 FORECAST_DAYS = 7
 
+# Flags the Planner cannot fix by changing hikes (Orchestrator review on #9). The Orchestrator
+# sends these straight to the user ("data may be out of date") instead of using review rounds.
+NOT_FIXABLE = frozenset({"data_fresh"})
+
 # Fitness ladder (NPS Shenandoah difficulty score). Index 4 = no limit, very_good only.
 LADDER = (50.0, 100.0, 150.0, 200.0, math.inf)
 START_STEP = {"beginner": 0, "moderate": 1, "good": 2, "very_good": 4}
@@ -75,9 +79,11 @@ class ProvenanceLike(Protocol):
 
 
 class ConditionsLike(Protocol):
-    temp_high_f: float
-    precip_chance_pct: int
-    wind_mph: float
+    # Beyond the ~7-day NWS forecast, forecast_available is False and these four are None.
+    forecast_available: bool
+    temp_high_f: float | None
+    precip_chance_pct: int | None
+    wind_mph: float | None
     nws_alerts: Sequence[str]
     sunrise: datetime
     sunset: datetime
@@ -159,15 +165,27 @@ def matched_storm_alert(c: ConditionsLike) -> str:
     return ""
 
 
+UNKNOWN = "unknown"  # recorded when there is no forecast yet (SafetyResult values can't be None)
+
+
+def _shown(value: float | None) -> float | int | str:
+    return UNKNOWN if value is None else value
+
+
 def storm_window(trail: Trail, c: ConditionsLike) -> RuleResult:
+    # NWS alerts are checked even without a forecast; the rain part needs a forecast. A day
+    # with no forecast is flagged by data_fresh, so an unknown rain chance never passes a plan.
     alert = matched_storm_alert(c)
-    wet_and_exposed = trail.storm_exposure and c.precip_chance_pct >= STORM_PRECIP_PCT
+    rain = c.precip_chance_pct
+    wet_and_exposed = (
+        trail.storm_exposure and rain is not None and rain >= STORM_PRECIP_PCT
+    )
     return RuleResult(
         "storm_window",
         not alert and not wet_and_exposed,
         {
             "matched_alert": alert,
-            "precip_chance_pct": c.precip_chance_pct,
+            "precip_chance_pct": _shown(rain),
             "precip_limit_pct": STORM_PRECIP_PCT,
             "storm_exposure": int(trail.storm_exposure),
         },
@@ -192,7 +210,8 @@ def fitness_per_hike(trail: Trail, day: date, profile: Profile) -> RuleResult:
 
 def technical_trail(trail: Trail, c: ConditionsLike, profile: Profile) -> RuleResult:
     unfit = profile.fitness_level in ("beginner", "moderate")
-    wet = c.precip_chance_pct >= TECHNICAL_WET_PCT
+    rain = c.precip_chance_pct
+    wet = rain is not None and rain >= TECHNICAL_WET_PCT
     return RuleResult(
         "technical_trail",
         not (trail.technical and (unfit or profile.rarely_hikes or wet)),
@@ -200,7 +219,7 @@ def technical_trail(trail: Trail, c: ConditionsLike, profile: Profile) -> RuleRe
             "technical": int(trail.technical),
             "fitness_level": profile.fitness_level,
             "experience": profile.experience,
-            "precip_chance_pct": c.precip_chance_pct,
+            "precip_chance_pct": _shown(rain),
             "wet_limit_pct": TECHNICAL_WET_PCT,
         },
     )
@@ -261,15 +280,16 @@ def icy(trail: Trail, day: date, profile: Profile) -> RuleResult:
 
 
 def heat(hike: HikeLike, c: ConditionsLike) -> RuleResult:
-    long_and_hot = (
-        c.temp_high_f >= HEAT_LONG_HIKE_F
-        and hike.est_duration_minutes > HEAT_LONG_HIKE_MIN
+    high = c.temp_high_f
+    too_hot = high is not None and (
+        high >= HEAT_ANY_HIKE_F
+        or (high >= HEAT_LONG_HIKE_F and hike.est_duration_minutes > HEAT_LONG_HIKE_MIN)
     )
     return RuleResult(
         "heat",
-        not (long_and_hot or c.temp_high_f >= HEAT_ANY_HIKE_F),
+        not too_hot,
         {
-            "temp_high_f": c.temp_high_f,
+            "temp_high_f": _shown(high),
             "est_duration_minutes": hike.est_duration_minutes,
             "long_hike_limit_f": HEAT_LONG_HIKE_F,
             "any_hike_limit_f": HEAT_ANY_HIKE_F,
@@ -279,11 +299,12 @@ def heat(hike: HikeLike, c: ConditionsLike) -> RuleResult:
 
 def wind(trail: Trail, c: ConditionsLike) -> RuleResult:
     exposed = trail.cliff_exposure or trail.storm_exposure
+    gusty = c.wind_mph is not None and c.wind_mph >= WIND_MPH
     return RuleResult(
         "wind",
-        not (exposed and c.wind_mph >= WIND_MPH),
+        not (exposed and gusty),
         {
-            "wind_mph": c.wind_mph,
+            "wind_mph": _shown(c.wind_mph),
             "wind_limit_mph": WIND_MPH,
             "cliff_exposure": int(trail.cliff_exposure),
             "storm_exposure": int(trail.storm_exposure),
@@ -336,13 +357,16 @@ def fitness_per_day(trails: Sequence[Trail], day: date, profile: Profile) -> Rul
 
 
 def data_fresh(c: ConditionsLike, day: date, checked_at: datetime) -> RuleResult:
+    """Not fixable by the Planner (see NOT_FIXABLE): swapping a hike can't make data fresher."""
     oldest = min(p.fetched_at for p in c.field_provenance.values())
     age = checked_at - oldest
     days_ahead = (day - checked_at.date()).days
+    forecast = getattr(c, "forecast_available", True)
     return RuleResult(
         "data_fresh",
-        age <= DATA_MAX_AGE and days_ahead <= FORECAST_DAYS,
+        forecast and age <= DATA_MAX_AGE and days_ahead <= FORECAST_DAYS,
         {
+            "forecast_available": int(forecast),
             "oldest_fetched_at": oldest.isoformat(),
             "age_hours": round(age.total_seconds() / 3600, 1),
             "max_age_hours": DATA_MAX_AGE.total_seconds() / 3600,

@@ -391,6 +391,74 @@ def test_contract_fields_match_safety_result() -> None:
         CHECKED,
     )
     result = contract.SafetyResult(
-        **check.contract_fields("p1", explain(check), CHECKED)
+        **check.contract_fields("trip-1", 2, explain(check), CHECKED)
     )
     assert result.status == "flag" and len(result.rule_results) == 13
+
+
+# ---- No forecast yet (review on #11) ---------------------------------------------------
+NO_FORECAST = {
+    "forecast_available": False,
+    "temp_high_f": None,
+    "temp_low_f": None,
+    "precip_chance_pct": None,
+    "wind_mph": None,
+}
+
+
+def test_no_forecast_does_not_crash_and_flags_data_fresh() -> None:
+    plan = [HikeDay(DAY, (hike("t-rungs"), hike("t-dome", start=at(13))))]
+    check = check_plan(plan, {DAY: cond(**NO_FORECAST)}, GOOD, TRAILS, CHECKED)
+    assert check.status == "flag" and check.flags == ["data_fresh"]
+    assert "no weather forecast" in (explain(check) or "")
+
+
+def test_no_forecast_values_are_recorded_as_unknown() -> None:
+    c = cond(**NO_FORECAST)
+    assert rules.heat(hike(), c).values["temp_high_f"] == "unknown"
+    assert rules.wind(CLIFF, c).values["wind_mph"] == "unknown"
+    assert rules.storm_window(DOME, c).values["precip_chance_pct"] == "unknown"
+
+
+def test_storm_alerts_still_count_without_a_forecast() -> None:
+    c = cond(**NO_FORECAST, nws_alerts=("Winter Storm Warning",))
+    assert not rules.storm_window(FLAT, c).passed
+
+
+def test_planner_can_fix_tells_the_orchestrator_what_to_do() -> None:
+    stale = check_plan([HikeDay(DAY, (hike(),))], {}, GOOD, TRAILS, CHECKED)
+    assert (
+        not stale.planner_can_fix
+    )  # missing data: tell the user, don't burn review rounds
+    wet = check_plan(
+        [HikeDay(DAY, (hike("t-dome"),))],
+        {DAY: cond(precip_chance_pct=60)},
+        GOOD,
+        TRAILS,
+        CHECKED,
+    )
+    assert wet.planner_can_fix  # the Planner can swap the hike
+
+
+def test_no_forecast_with_the_real_conditions_format() -> None:
+    contract = pytest.importorskip(
+        "schemas.conditions", reason="schemas/ not on this branch yet (PR #4)"
+    )
+    prov = {"source": "test", "fetched_at": CHECKED - timedelta(hours=1)}
+    real = contract.Conditions(
+        park_code="yose",
+        date=DAY,
+        forecast_available=False,
+        sunrise=at(5, 50),
+        sunset=at(20, 20),
+        daylight_minutes=870,
+        field_provenance={
+            name: prov
+            for name in ("nws_alerts", "sunrise", "sunset", "daylight_minutes")
+        },
+        provenance=prov,
+    )
+    check = check_plan(
+        [HikeDay(DAY, (hike("t-rungs"),))], {DAY: real}, GOOD, TRAILS, CHECKED
+    )
+    assert check.flags == ["data_fresh"]
