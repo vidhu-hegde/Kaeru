@@ -2,6 +2,8 @@
 
 **Owner:** Supriya Patil · **Workstream:** Safety and ethics · **Due:** Fri Nov 13
 **Status:** Draft. Numbers marked **team choice** need sign-off before the test trips are frozen.
+**Uses trail columns from Hussain's PR #8** (`storm_exposure`, `cliff_exposure`, `closed_months`,
+`uncertain_months`, `icy_months`, `access_extra_*`). Merge #7 and #8 first.
 
 The Safety Checker runs these rules on every hike in a `HikePlan`. **Code decides pass or flag.**
 The LLM only explains a flag in plain words, using the numbers the rule recorded
@@ -21,13 +23,15 @@ Each rule lists:
 | ID | Rule | Flag when (short) | Source |
 |---|---|---|---|
 | `daylight_buffer` | Back before dark | return later than sunset − 60 min, or start before sunrise | Team choice |
-| `storm_window` | No storms on the trail | storm warning for the park and day, or rain ≥ 40% on an exposed trail | NWS (alert types); team choice (40%) |
+| `storm_window` | No storms on the trail | storm warning for the park and day, or rain ≥ 40% on a storm-exposed trail | NWS (alert types); team choice (40%) |
 | `fitness_per_hike` | Hike fits the hiker | hike difficulty score above the hiker's band | NPS Shenandoah rating |
 | `fitness_per_day` | Day fits the hiker | the day's total difficulty score above the hiker's band | NPS Shenandoah rating |
 | `technical_trail` | Iron-rung trails | technical trail and (fitness below `good`, or rarely hikes, or rain ≥ 30%) | NPS trail notes; team choice |
-| `closure` | Trail is open | an active closure matches the trail on the hike date | NPS alerts |
+| `closure` | Trail is open (announced) | an active NPS closure matches the trail on the hike date | NPS alerts |
+| `season` | Trail is open (usual season) | hike month is in the trail's usual or possible closure months | NPS (via `trails.csv`) |
+| `icy` | Ice and snow | hike month is an icy month and (trail has cliff exposure, or hiker is a beginner or rarely hikes) | NPS (via `trails.csv`); team choice |
 | `heat` | Not too hot | high ≥ 90°F and hike over 2 h, or high ≥ 103°F | NWS heat index categories |
-| `wind` | Not too windy | wind ≥ 30 mph on an exposed trail | Team choice |
+| `wind` | Not too windy | wind ≥ 30 mph on a cliff- or storm-exposed trail | Team choice |
 | `altitude` | High trails for beginners | trail tops out ≥ 8,000 ft and hiker is `beginner` | CDC (altitude illness threshold) |
 | `tide` | Tidal crossings | trail needs low tide and no tide window is known | NPS trail notes |
 | `data_fresh` | Data is current | conditions older than 6 h, or hike date beyond the 7-day forecast | CLAUDE.md escalation rule; NWS forecast range |
@@ -59,10 +63,10 @@ exactly when all rule results passed).
   1. `Conditions.nws_alerts` contains any of: Severe Thunderstorm Warning or Watch, Tornado
      Warning or Watch, Flash Flood Warning or Watch, Winter Storm Warning, Blizzard Warning,
      High Wind Warning, Coastal Flood Warning (Acadia); **or**
-  2. the trail is **exposed** and `precip_chance_pct ≥ 40`.
-- **Reads:** `Conditions.nws_alerts`, `Conditions.precip_chance_pct`; trail exposure (see
-  [Data requests](#data-requests), D1).
-- **Records:** `matched_alert`, `precip_chance_pct`, `precip_limit_pct` (40), `exposed`.
+  2. `trails.csv storm_exposure = True` and `precip_chance_pct ≥ 40`.
+- **Reads:** `Conditions.nws_alerts`, `Conditions.precip_chance_pct`; `trails.csv storm_exposure`
+  (exposed dome, summit or ridge; 7 trails, e.g. Sentinel Dome, the Bubbles, Cadillac ridges).
+- **Records:** `matched_alert`, `precip_chance_pct`, `precip_limit_pct` (40), `storm_exposure`.
 - **Source:** Alert names are NWS products (https://www.weather.gov/safety/lightning and the
   NWS alert list). 40% is a team choice: NWS calls 30–50% "chance" and 60–70% "likely".
 - **Limit:** `Conditions` has one rain chance for the whole day. The rule we really want is
@@ -86,8 +90,13 @@ exactly when all rule results passed).
 
   Band edges are the Shenandoah categories: under 50 easiest, 50–100 moderate,
   100–150 moderately strenuous, 150–200 strenuous, over 200 very strenuous.
-- **Flag when:** `trail.difficulty_score > band`.
-- **Reads:** `Hike.trail_id` → `trails.csv` `difficulty_score`; the user's profile (see D4).
+- **Flag when:** the hike's score is above the band. Normally the score is `trails.csv
+  difficulty_score`. If the hike month is in `access_extra_months`, the extra walk to the
+  trailhead is added first: score = `sqrt(2 × (gain + access_extra_gain_ft) × (miles +
+  access_extra_miles))`. Example: Grizzly Giant in winter has no shuttle, adding 4 mi and
+  500 ft, so its score goes from 35 to about 98.
+- **Reads:** `Hike.trail_id` → `trails.csv` `difficulty_score`, `access_extra_*`; the user's
+  profile (see D4).
 - **Records:** `difficulty_score`, `band_max`, `fitness_level`, `experience`.
 - **Source:** NPS Shenandoah, "How to determine hiking difficulty"
   (https://www.nps.gov/shen/planyourvisit/how-to-determine-hiking-difficulty.htm). Which band
@@ -128,9 +137,35 @@ exactly when all rule results passed).
 - **Reads:** `Conditions.closures`, `Hike.trail_id`, `HikeDay.date`.
 - **Records:** `closure_name`, `closure_status`, `starts_on`, `ends_on`.
 - **Source:** NPS alerts (via the Conditions agent).
-- **Limit:** A **road** closure (for example Glacier Point Road, which leads to Sentinel
-  Dome, Taft Point and Dewey Point) can't be matched to a trail yet (D3). Closures with no
-  `trail_id` are passed to the Reviewer to read, not decided by code.
+- **Limit:** An announced **road** closure (for example an early snow closure of Glacier
+  Point Road) can't be matched to a trail by code (D3). Closures with no `trail_id` are passed
+  to the Reviewer to read. The usual yearly closures are caught by `season` below.
+
+### `season` — the trail is in its usual open season
+
+- **Rule:** Some trails close every year (Glacier Point Road trails in winter, the Mist Trail
+  along Vernal Fall in winter). Don't plan them in those months, even if no alert is posted.
+- **Flag when:** the hike month is in `trails.csv closed_months` **or** `uncertain_months`
+  (months where the road or trail opens or closes depending on snow). Uncertain counts as
+  closed: the safe side.
+- **Reads:** `trails.csv closed_months`, `uncertain_months`; `HikeDay.date`.
+- **Records:** `month`, `closed_months`, `uncertain_months`.
+- **Source:** NPS season pages, collected by Hussain in PR #8 (`season_sources` column).
+- **Demo note:** On Dec 3 this flags Sentinel Dome, Taft Point, Dewey Point and both Mist
+  Trail hikes. A good demo case: the Planner proposes one, Safety flags it, the Planner swaps it.
+
+### `icy` — ice and snow
+
+- **Rule:** NPS warns of ice on many Yosemite trails in winter. Icy rock next to a drop is
+  dangerous for anyone; icy paths are risky for beginners.
+- **Flag when:** the hike month is in `trails.csv icy_months` **and** any of:
+  `cliff_exposure = True`; fitness is `beginner`; experience is "Rarely or never".
+- **Reads:** `trails.csv icy_months`, `cliff_exposure`; profile; `HikeDay.date`.
+- **Records:** `month`, `icy_months`, `cliff_exposure`, `fitness_level`, `experience`.
+- **Source:** NPS ice and snow warnings (via `trails.csv`). Who is allowed on icy trails is a
+  team choice.
+- **Why not flag every icy trail:** most Yosemite Valley trails are icy in December. Flagging
+  them all would leave no hikes for the Dec 3 demo and over-block flat valley walks.
 
 ### `heat` — not too hot
 
@@ -145,9 +180,9 @@ exactly when all rule results passed).
 ### `wind` — not too windy on exposed trails
 
 - **Rule:** Strong wind on cliff edges and open summits is a fall risk.
-- **Flag when:** the trail is **exposed** and `wind_mph ≥ 30`.
-- **Reads:** `Conditions.wind_mph`; trail exposure (D1).
-- **Records:** `wind_mph`, `wind_limit_mph` (30), `exposed`.
+- **Flag when:** `cliff_exposure` or `storm_exposure` is `True` and `wind_mph ≥ 30`.
+- **Reads:** `Conditions.wind_mph`; `trails.csv cliff_exposure`, `storm_exposure`.
+- **Records:** `wind_mph`, `wind_limit_mph` (30), `cliff_exposure`, `storm_exposure`.
 - **Source:** Team choice.
 
 ### `altitude` — high trails for beginners
@@ -193,9 +228,9 @@ comment on the right pull request or an issue for its owner.
 
 | # | Need | For rule | Owner | Until then |
 |---|---|---|---|---|
-| D1 | An `exposed` yes/no column in `trails.csv` (open summit, cliff edge, granite dome). `hazards` is free text, so code can't read it reliably. | `storm_window`, `wind` | Hussain | Hand-made list of exposed `trail_id`s in the safety module |
+| D1 | ~~An exposed yes/no column~~ **Done in PR #8** (`storm_exposure`, `cliff_exposure`) | `storm_window`, `wind`, `icy` | Hussain | — |
 | D2 | Hourly forecast in `Conditions` (thunder or precipitation chance per hour, temperature per hour) | `storm_window`, `heat` | Francesca (format), Hussain (data) | Whole-day values; over-blocks |
-| D3 | Access road per trail (e.g. `access_road: Glacier Point Road`) so a road closure can be matched | `closure` | Hussain | Road closures go to the Reviewer |
+| D3 | Access road per trail (e.g. `access_road: Glacier Point Road`), so an *announced* road closure can be matched. Usual yearly closures are already covered by `closed_months` (PR #8). Low priority. | `closure` | Hussain | Announced road closures go to the Reviewer |
 | D4 | A shared **profile** format with `fitness_level`, `experience`, recent hike stats and contacts (Intake O6) | `fitness_*`, `technical_trail`, `altitude`, Check-in | Francesca, Sahana | Safety takes the profile as a plain dict in tests |
 | D5 | A `needs_low_tide` column and tide times (NOAA Tides and Currents, Bar Harbor station) | `tide` | Hussain | Bar Island always flagged |
 
@@ -206,7 +241,7 @@ comment on the right pull request or an issue for its owner.
    Planner's job after a flag (CLAUDE.md: Safety decides, the Planner fixes).
 2. **Warnings that shouldn't block.** For example, a hike that passes but is close to
    sunset. Proposal: none in v1. Every rule above flags or passes; nothing in between.
-3. **Team-choice numbers:** 60 min daylight, 40% rain on exposed trails, 30% rain on
+3. **Team-choice numbers:** who may hike icy trails, uncertain months counted as closed, 60 min daylight, 40% rain on exposed trails, 30% rain on
    technical trails, 30 mph wind, 2 h in heat, 6 h data age, the band per fitness level and
    the one-step daily allowance.
 4. **Intake O1 (is one emergency contact required?).** Proposal: **yes.** Without a contact
