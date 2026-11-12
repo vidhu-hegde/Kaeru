@@ -28,8 +28,10 @@ from typing import Literal, Protocol
 from . import messages
 
 # Team choice (README): how long after the planned return we wait before alerting contacts.
-# Matches the example in Francesca's CheckIn fixture.
-DEFAULT_GRACE_MINUTES = 60
+# People stop for breaks and photos, and longer hikes drift more, so longer hikes get more.
+SHORT_HIKE_MAX_MINUTES = 180  # 3 hours or less counts as a short hike
+SHORT_HIKE_GRACE_MINUTES = 60
+LONG_HIKE_GRACE_MINUTES = 120
 MAX_CONTACTS = 2  # proposal: up to 2 emergency contacts
 
 Status = Literal["pending", "checked_in", "overdue", "escalated"]
@@ -143,6 +145,14 @@ def hike_ref_for(day: str, trail_id: str) -> str:
     return f"{day}|{trail_id}"
 
 
+def grace_for(start: datetime, expected_return: datetime) -> int:
+    """60 minutes for a hike of 3 hours or less, 120 minutes for a longer one."""
+    planned = (expected_return - start).total_seconds() / 60
+    if planned <= SHORT_HIKE_MAX_MINUTES:
+        return SHORT_HIKE_GRACE_MINUTES
+    return LONG_HIKE_GRACE_MINUTES
+
+
 def _aware(t: datetime, name: str) -> None:
     if t.tzinfo is None:
         raise CheckInError(f"{name} must include a time zone")
@@ -164,8 +174,9 @@ class CheckInMonitor:
         contacts: Sequence[Contact],
         details: HikeDetails,
         now: datetime,
-        grace_minutes: int = DEFAULT_GRACE_MINUTES,
+        grace_minutes: int | None = None,
     ) -> CheckInRecord:
+        """Start the timer. `grace_minutes` defaults to 60 or 120 by hike length (README)."""
         _aware(expected_return_at, "expected_return_at")
         _aware(now, "now")
         if not contacts:
@@ -175,6 +186,8 @@ class CheckInMonitor:
             raise CheckInError(f"at most {MAX_CONTACTS} emergency contacts")
         if expected_return_at <= now:
             raise CheckInError("the planned return time must be in the future")
+        if grace_minutes is None:
+            grace_minutes = grace_for(details.start_time, expected_return_at)
         if grace_minutes < 0:
             raise CheckInError("grace_minutes can't be negative")
         existing = self.store.get(hike_ref)

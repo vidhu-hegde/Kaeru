@@ -8,7 +8,11 @@ server, so it works even when the hiker has no phone signal.
 
 ## What happens, step by step
 
-Example: planned return **3:00 pm**, grace period **60 minutes**.
+**Grace period** (how long we wait after the planned return before alerting contacts):
+**60 minutes** for a hike of 3 hours or less, **120 minutes** for a longer hike. People stop
+for breaks and photos, and longer hikes drift more.
+
+Example: a 3-hour hike, planned return **3:00 pm**, so the grace period is **60 minutes**.
 
 | Time | What happens | Status |
 |---|---|---|
@@ -38,14 +42,20 @@ Example: planned return **3:00 pm**, grace period **60 minutes**.
 ```python
 from agents.checkin import CheckInMonitor, Contact, HikeDetails, hike_ref_for
 
-monitor = CheckInMonitor(notifier)          # notifier.send(message) is Francesca's Notifier
-monitor.start_hike(trip_id=..., hike_ref=hike_ref_for("2027-07-15", "yose-mist-vernal"),
-                   hiker_ref=..., expected_return_at=..., contacts=[Contact(...)],
-                   details=HikeDetails(...), now=now)
-monitor.check_in(hike_ref, now)             # "I'm back" button
-monitor.extend(hike_ref, new_time, now)     # change the return time
-monitor.tick(now)                           # run every minute by the scheduler
-CheckIn(**record.contract_fields(now))      # the shared CheckIn format
+monitor = CheckInMonitor(notifier)  # notifier.send(message) is Francesca's Notifier
+monitor.start_hike(
+    trip_id=...,
+    hike_ref=hike_ref_for("2027-07-15", "yose-mist-vernal"),
+    hiker_ref=...,
+    expected_return_at=...,
+    contacts=[Contact(...)],
+    details=HikeDetails(...),
+    now=now,
+)
+monitor.check_in(hike_ref, now)  # "I'm back" button
+monitor.extend(hike_ref, new_time, now)  # change the return time
+monitor.tick(now)  # run every minute by the scheduler
+CheckIn(**record.contract_fields(now))  # the shared CheckIn format
 ```
 
 Time is always passed in, so tests move a fake clock instead of waiting.
@@ -56,11 +66,15 @@ Time is always passed in, so tests move a fake clock instead of waiting.
 (target: 10 of 10 alerts fire correctly, 0 false alerts). They cover: checking in early, during
 the grace period, one minute before the alert and after it; never checking in; extending early
 and while late; one contact; no grace period; and an Acadia hike while the server runs in UTC.
+Extra tests check the 60/120-minute choice, including a hike of exactly 3 hours.
 Result: **10 of 10 correct, 0 false alerts.**
 
 ## Choices for the team to confirm
 
-- **Grace period: 60 minutes** (same as the example in Francesca's `CheckIn` fixture).
+- **Grace period: 60 minutes for hikes of 3 hours or less, 120 minutes for longer hikes.**
+  There is no official standard for this; it is a team choice that balances false alarms
+  (people stop for photos and breaks) against getting help sooner. Note: the daylight rule
+  plans hikes back 60 minutes before sunset, so on a long hike the alert can come after dark.
 - **Reminder to the hiker** at the planned return time. It cuts false alarms (the hiker is back
   but forgot to tap), which matters for the "0 false alerts" target.
 - **All-clear to contacts** if the hiker checks in after they were alerted, so they don't

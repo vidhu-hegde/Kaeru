@@ -18,6 +18,7 @@ from agents.checkin import (
     Contact,
     HikeDetails,
     Message,
+    grace_for,
     hike_ref_for,
 )
 from agents.checkin.messages import clock
@@ -333,3 +334,44 @@ def test_contract_fields_match_check_in() -> None:
     assert record is not None
     result = contract.CheckIn(**record.contract_fields(t(16)))
     assert result.status == "escalated"
+
+
+# ---- Grace period by hike length -------------------------------------------------------
+@pytest.mark.parametrize(
+    ("back", "grace"),
+    [
+        (t(13), 60),  # 1 hour hike
+        (t(15), 60),  # exactly 3 hours: still a short hike
+        (t(15, 1), 120),  # just over 3 hours
+        (t(18), 120),  # 6 hours
+    ],
+)
+def test_grace_depends_on_hike_length(back: datetime, grace: int) -> None:
+    assert grace_for(t(12), back) == grace
+    m = CheckInMonitor(FakeNotifier())
+    m.start_hike(
+        trip_id="trip-1",
+        hike_ref=HIKE,
+        hiker_ref="hiker-alex",
+        expected_return_at=back,
+        contacts=(MOM,),
+        details=DETAILS,  # started 12:00 pm
+        now=t(12),
+    )
+    assert m.store.get(HIKE).grace_minutes == grace  # type: ignore[union-attr]
+
+
+def test_long_hike_alerts_two_hours_after_planned_return() -> None:
+    n = FakeNotifier()
+    m = CheckInMonitor(n)
+    m.start_hike(
+        trip_id="trip-1",
+        hike_ref=HIKE,
+        hiker_ref="hiker-alex",
+        expected_return_at=t(17),  # 5-hour hike
+        contacts=(MOM, SAM),
+        details=DETAILS,
+        now=t(12),
+    )
+    run_clock(m, t(20))
+    check(n, Expect(1, 2, 0, alert_time=t(19)))
