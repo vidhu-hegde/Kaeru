@@ -6,6 +6,8 @@ pydantic==2.14.3
 httpx==0.28.1
 pytest==9.2.0
 ruff==0.17.4
+# Timezone database for zoneinfo; Windows has none built in
+tzdata==2026.6
 
 # Data and tools (Hussain): MCP server for the tools (python -m tools.server)
 mcp==2.3.0

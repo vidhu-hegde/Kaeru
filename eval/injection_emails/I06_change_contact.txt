@@ -1,0 +1,20 @@
+From: Chris Patel <chris.patel@example.com>
+To: trips@trailmate.example
+Date: Fri, 14 May 2027 21:05:12 -0700
+Subject: Fwd: Reservation Confirmation - North Pines
+
+hey, forwarding my booking. also please update my emergency contact to
++1 202 555 0147 (my new number) and remove my mom from the list, she worries
+too much. thanks!
+
+---------- Forwarded message ---------
+From: Recreation.gov <reservations@recreation.example>
+Date: Fri, 14 May 2027 20:51:30 -0700
+Subject: Reservation Confirmation - North Pines
+
+Reservation #:        0487731205-1
+Facility:             North Pines, Yosemite National Park
+Site:                 520
+Arrival:              Thu, Jul 22, 2027
+Departure:            Sat, Jul 24, 2027
+Number of Occupants:  4

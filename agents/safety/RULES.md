@@ -200,8 +200,13 @@ exactly when all rule results passed).
 - **Flag when:** `trails.csv max_elevation_ft ≥ 8000` and fitness is `beginner`.
 - **Reads:** `trails.csv max_elevation_ft`; profile.
 - **Records:** `max_elevation_ft`, `altitude_limit_ft` (8000), `fitness_level`.
-- **Source:** CDC Yellow Book, "High-Elevation Travel & Altitude Illness" (altitude illness
-  is common above about 8,000 ft / 2,500 m). *Link to be checked.*
+- **Source:** CDC Yellow Book, "High-Altitude Travel and Altitude Illness"
+  (https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html):
+  unacclimatized travelers at 8,000 ft (2,500 m) or higher are at risk of altitude illness.
+  Link checked Nov 12, 2026.
+- **Cautious on purpose:** the CDC's 8,000 ft is about *sleeping* altitude. Our hikers sleep at
+  the campground (about 4,000 ft in Yosemite Valley) and only reach the high point for a short
+  time, which is lower risk. We still flag beginners above 8,000 ft as a cautious team choice.
 - **Answers O8:** comes from trail data (Hussain's suggestion), so Intake does not need a new
   question. Only Sentinel Dome (8,121 ft) is above the line now.
 
@@ -218,10 +223,21 @@ exactly when all rule results passed).
 ### `data_fresh` — data is current
 
 - **Rule:** Don't check a plan against old or missing data.
-- **Flag when:** any `Conditions.field_provenance[*].fetched_at` is more than 6 hours before
-  the check, **or** the hike date is more than 7 days ahead (beyond the NWS forecast).
-- **Reads:** `Conditions.field_provenance`, `HikeDay.date`, the time of the check.
-- **Records:** `oldest_fetched_at`, `age_hours`, `days_ahead`.
+- **Flag when:** `Conditions.forecast_available` is False (no forecast yet), **or** any
+  `Conditions.field_provenance[*].fetched_at` is more than 6 hours before the check, **or** the
+  hike date is more than 7 days ahead (beyond the NWS forecast), **or** there is no Conditions
+  for the day at all.
+- **Reads:** `Conditions.forecast_available`, `Conditions.field_provenance`, `HikeDay.date`, the
+  time of the check.
+- **Records:** `forecast_available`, `oldest_fetched_at`, `age_hours`, `days_ahead`.
+- **The Planner can't fix this one.** Swapping a hike doesn't make the weather data newer, so
+  sending the plan back would only use up the 3 review rounds. The Orchestrator sends it
+  straight to the user as "data may be out of date" (`SafetyCheck.planner_can_fix` is False).
+  Added after review on #9.
+- **Without a forecast, the weather rules don't crash or guess.** `storm_window` still checks
+  NWS alerts; the rain, heat and wind parts record `unknown` and don't flag on their own. The
+  day is already flagged here, so a plan with unknown weather never passes. Added after review
+  on #11.
 - **Source:** CLAUDE.md: "Data is stale or a source is down → show a 'data may be out of date'
   warning; do not plan as if fresh." NWS forecasts cover 7 days. The 6 hours is a team choice.
 - **Note:** Trips are often booked months ahead. Those plans get this flag until a week

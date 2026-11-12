@@ -48,9 +48,9 @@ Reviewer helps:
 from agents.reviewer import load_trail_facts, review
 
 result = review(plan, reservation, safety_result, load_trail_facts(), round=1)
-result.verdict              # "pass" or "send_back"
-result.issues               # each has check_id, a plain-words message, the day and trail
-result.unresolved_summary() # for the user, after round 3
+result.verdict  # "pass" or "send_back"
+result.issues  # each has check_id, a plain-words message, the day and trail
+result.unresolved_summary()  # for the user, after round 3
 ```
 
 Inputs are the shared formats (`HikePlan`, `Reservation`, `SafetyResult` from #4), read by field

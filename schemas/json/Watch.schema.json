@@ -1,0 +1,233 @@
+{
+  "$defs": {
+    "Provenance": {
+      "additionalProperties": false,
+      "description": "Where a piece of data came from and when it was fetched.",
+      "properties": {
+        "fetched_at": {
+          "format": "date-time",
+          "title": "Fetched At",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "fetched_at"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "QuietHours": {
+      "additionalProperties": false,
+      "description": "Hours when campsite alerts must not wake the user. Can wrap midnight (22:00 -> 07:00).",
+      "properties": {
+        "end": {
+          "format": "time",
+          "title": "End",
+          "type": "string"
+        },
+        "start": {
+          "format": "time",
+          "title": "Start",
+          "type": "string"
+        },
+        "timezone": {
+          "minLength": 1,
+          "title": "Timezone",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "timezone"
+      ],
+      "title": "QuietHours",
+      "type": "object"
+    },
+    "WatchFilters": {
+      "additionalProperties": false,
+      "description": "Optional narrowing. Empty/None means 'any'.",
+      "properties": {
+        "accessible": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Accessible"
+        },
+        "equipment": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Equipment",
+          "type": "array"
+        },
+        "loops": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Loops",
+          "type": "array"
+        },
+        "min_people": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min People"
+        },
+        "site_types": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Site Types",
+          "type": "array"
+        },
+        "vehicle_length_ft": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vehicle Length Ft"
+        }
+      },
+      "title": "WatchFilters",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "active": {
+      "default": true,
+      "title": "Active",
+      "type": "boolean"
+    },
+    "campground_ids": {
+      "items": {
+        "enum": [
+          232447,
+          232449,
+          232508,
+          234674
+        ],
+        "type": "integer"
+      },
+      "minItems": 1,
+      "title": "Campground Ids",
+      "type": "array"
+    },
+    "contact_ref": {
+      "minLength": 1,
+      "title": "Contact Ref",
+      "type": "string"
+    },
+    "end_date": {
+      "format": "date",
+      "title": "End Date",
+      "type": "string"
+    },
+    "filters": {
+      "$ref": "#/$defs/WatchFilters",
+      "default": {
+        "accessible": null,
+        "equipment": [],
+        "loops": [],
+        "min_people": null,
+        "site_types": [],
+        "vehicle_length_ft": null
+      }
+    },
+    "min_nights": {
+      "minimum": 1,
+      "title": "Min Nights",
+      "type": "integer"
+    },
+    "nickname": {
+      "minLength": 1,
+      "title": "Nickname",
+      "type": "string"
+    },
+    "provenance": {
+      "$ref": "#/$defs/Provenance"
+    },
+    "quiet_hours": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/QuietHours"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "schema_version": {
+      "const": "2.0.0",
+      "default": "2.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "start_date": {
+      "format": "date",
+      "title": "Start Date",
+      "type": "string"
+    },
+    "trip_id": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Trip Id"
+    },
+    "watch_id": {
+      "minLength": 1,
+      "title": "Watch Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "provenance",
+    "watch_id",
+    "nickname",
+    "campground_ids",
+    "start_date",
+    "end_date",
+    "min_nights",
+    "contact_ref"
+  ],
+  "title": "Watch",
+  "type": "object"
+}
