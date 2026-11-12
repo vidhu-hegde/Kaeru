@@ -1,0 +1,53 @@
+"""The words of check-in messages, from fixed templates.
+
+The plan says the AI writes the late-hiker alert. That needs the shared LLM runner (llm/),
+which doesn't exist yet, so these templates are used for now and stay as the fallback. Every
+time and name in them comes from the hike record, never from an LLM.
+
+The alert never says "call rescue for them"; it tells the contact what we know and leaves the
+decision to them (CLAUDE.md: the app never contacts rescue services).
+"""
+
+from __future__ import annotations
+
+from datetime import datetime
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .monitor import HikeDetails
+
+
+def clock(t: datetime) -> str:
+    """'3:05 pm' in the hike's own time zone."""
+    hour = t.hour % 12 or 12
+    return f"{hour}:{t.minute:02d} {'am' if t.hour < 12 else 'pm'}"
+
+
+def day(t: datetime) -> str:
+    return f"{t:%a} {t:%b} {t.day}"
+
+
+def reminder(details: HikeDetails, alert_at: datetime) -> str:
+    return (
+        f"TrailMate: you planned to be back from {details.trail_name} by now. "
+        f"Tap \"I'm back\" in the app. If we don't hear from you by {clock(alert_at)}, "
+        f"we'll text your emergency contacts."
+    )
+
+
+def late_hiker(details: HikeDetails, contact_name: str, expected: datetime) -> str:
+    return (
+        f"TrailMate safety alert for {contact_name}: {details.hiker_name} has not checked in "
+        f"after a hike. They planned to be back by {clock(expected)} on {day(expected)}. "
+        f"Hike: {details.trail_name}, {details.park_name}. Started {clock(details.start_time)} "
+        f"from {details.trailhead}. Please try to call or text them. If you can't reach them "
+        f"and are worried, call 911 and share these details. TrailMate has not contacted "
+        f"anyone else."
+    )
+
+
+def all_clear(details: HikeDetails, contact_name: str, checked_in_at: datetime) -> str:
+    return (
+        f"TrailMate update for {contact_name}: good news, {details.hiker_name} checked in "
+        f"at {clock(checked_in_at)} and is back from {details.trail_name}. No action needed."
+    )
