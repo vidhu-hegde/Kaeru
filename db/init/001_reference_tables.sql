@@ -23,6 +23,9 @@ CREATE TABLE IF NOT EXISTS campgrounds (
     stay_limit_peak_nights  INTEGER,
     stay_limit_peak_period  TEXT,
     stay_limit_peak_scope   TEXT,
+    stay_limit_peak_scope_code TEXT,                 -- added in hussain/data-followups
+    stay_limit_peak_start   DATE,
+    stay_limit_peak_end     DATE,
     stay_limit_year_nights  INTEGER,
     reservation_rules       TEXT,
     sites_total_nps         INTEGER,
