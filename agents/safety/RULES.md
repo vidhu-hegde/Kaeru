@@ -88,6 +88,10 @@ exactly when all rule results passed).
   | 2. Experience (Q12) | "Rarely or never" moves down one step (beginners stay at 50) |
   | 3. Recent hike (Q14–Q15) | If the recent hike's score is above the band, move up one step. Never more than one step. |
 
+  **Steps:** 50 → 100 → 150 → 200 → no limit. "Move up or down one step" means one place on
+  this ladder. `very_good` starts at no limit; nobody else can reach it, so a `good` hiker
+  with a strong recent hike goes to 200, not to no limit.
+
   Band edges are the Shenandoah categories: under 50 easiest, 50–100 moderate,
   100–150 moderately strenuous, 150–200 strenuous, over 200 very strenuous.
 - **Flag when:** the hike's score is above the band. Normally the score is `trails.csv
@@ -110,7 +114,11 @@ exactly when all rule results passed).
 - **Rule:** Two or three easy hikes can add up to a hard day.
 - **Flag when:** `sqrt(2 × total_gain_ft × total_miles)` for all of that day's hikes is above
   the hiker's band from `fitness_per_hike`, with the band stepped up **once** (a day can be
-  one step harder than a single hike). `very_good` has no limit.
+  one step harder than a single hike, on the same ladder: 50 → 100 → 150 → 200, and 200
+  stays 200). `very_good` has no limit. So the day limit is 100 for a beginner, 150 for
+  moderate and 200 for good.
+- **Why 200 is the top:** found by test trip U10. Without it, one step up from `good` would be
+  no limit, and a good hiker could be given any amount of hiking in a day.
 - **Reads:** all `Hike` entries in one `HikeDay`.
 - **Records:** `day_miles`, `day_gain_ft`, `day_score`, `day_band_max`.
 - **Source:** Same formula as above. The one-step allowance is a team choice.
