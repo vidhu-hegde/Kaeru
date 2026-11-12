@@ -181,9 +181,8 @@ Guard use (see [Fitness mapping](#fitness-mapping)).
 
 **Q12. How often do you go hiking?**
 - Choices: Rarely or never · A few times a year · Once or twice a month · Every week or more
-- Saves to: `UserProfile.experience` (`rarely` · `few_times_a_year` · `monthly` · `weekly`;
-  see O10 about the second value)
-- Used by: the fitness mapping ("Rarely or never" lowers the limits one step) and the Safety
+- Saves to: `UserProfile.experience` (`rarely` · `few_per_year` · `monthly` · `weekly`)
+- Used by: the fitness band ("Rarely or never" moves it down one step) and the Safety
   Guard's difficulty-vs-fitness check.
 
 **Q13. How would you describe your fitness right now?**
@@ -300,37 +299,34 @@ already saved, and the trip keeps its `trip_id`.
 
 ## Fitness mapping
 
-> **⚠ Placeholder numbers, not confirmed.** These were picked to get started, with no source
-> behind them. The Planner and Safety Guard rely on them, so **Supriya must sign off or
-> replace them with sourced values** before they are used in planning or safety checks (O2).
+**Decided (O2): Intake uses Supriya's fitness rule** (`fitness_per_hike` and `fitness_per_day`
+in `agents/safety/RULES.md`). It replaces the earlier placeholder miles-and-climb table. The
+Planner picks hikes with the **same band** Safety checks, so it never proposes a hike Safety
+will flag. Intake only collects the answers; it doesn't work out the band.
 
-Code works out two limits per user: `max_daily_miles` and `max_daily_climb_ft`.
+In short (the rules file is the reference, not this summary):
 
-**Step 1: start from fitness level (Q13).**
+- **Difficulty score** of a hike: the NPS Shenandoah rating, `sqrt(2 × climb_ft × miles)`
+  (`difficulty_score` in `trails.csv`, plus the winter access walk where it applies).
+- **The hiker's band** on the ladder 50 → 100 → 150 → 200 → no limit:
+  1. Fitness level (Q13): `beginner` 50 · `moderate` 100 · `good` 150 · `very_good` no limit
+  2. Experience (Q12): "Rarely or never" moves down one step (beginners stay at 50)
+  3. Recent hike (Q14–Q15): if its score is above the band, move up one step, never more.
+     Skipped if either answer is "I'm not sure" or "I haven't hiked".
+- **A whole day** can be one step harder than a single hike (top 200; `very_good` has no limit).
 
-| Q13 answer | Miles | Climb (ft) |
-|---|---|---|
-| Short, easy walks (`beginner`) | 3 | 500 |
-| A few miles (`moderate`) | 6 | 1,200 |
-| Longer walks, some hills (`good`) | 10 | 2,500 |
-| Long, hard hikes (`very_good`) | 14 | 4,000 |
+**Show it on the review screen (Q21)** in plain words, using the band's NPS category:
 
-**Step 2: adjust for experience (Q12).** "Rarely or never" moves the starting row down one
-row in the Step 1 table (beginners stay at the beginner row). Other answers keep the row.
+| Band | Shown as |
+|---|---|
+| 50 | "We'll plan easy hikes." |
+| 100 | "We'll plan hikes up to moderate." |
+| 150 | "We'll plan hikes up to moderately hard." |
+| 200 | "We'll plan hikes up to hard." |
+| No limit | "We'll plan hikes of any difficulty." |
 
-**Step 3: adjust with recent hike stats (Q14–Q15).** Recent hikes are real evidence, so they
-can move the limit either way:
-
-- Miles: use the **average** of the row's miles and the top of the Q14 range.
-- Climb: Q15 maps to Mostly flat 300 · Small hills 800 · Long climb 2,000 · Big climb 3,000.
-  Use the **average** with the row's climb.
-- "I haven't hiked in the last 6 months" or "I'm not sure": keep the row's value.
-- Example: "A few miles" (6 mi, 1,200 ft) + longest recent hike 8–12 miles with a long climb
-  → (6 + 12) / 2 = **9 miles**, (1,200 + 2,000) / 2 = **1,600 ft**.
-
-**Step 4: show it.** The review screen says, in plain words, "We'll plan hikes up to about 9
-miles with up to 1,600 ft of climbing." The user can't type a higher number. They change
-their answers instead, which keeps the limits coming from code.
+The user can't type a different level. They change their answers instead, which keeps the
+band coming from code.
 
 ## Site type mapping
 
@@ -407,7 +403,16 @@ never hard-code them. As of Nov 10:
 
 ## What changed
 
-### After Vidhatri's and Francesca's reviews (this version)
+### After Supriya's safety rules and Francesca's answer (this version)
+
+| Change | Why |
+|---|---|
+| Fitness mapping now points to Supriya's `fitness_per_hike` / `fitness_per_day` band; placeholder miles-and-climb table removed | O2, decided in `agents/safety/RULES.md`. One band for the Planner and Safety means they never disagree. |
+| Review screen shows the band in plain words ("We'll plan hikes up to moderate.") | Same plain-language rule as the questions. |
+| Closed O8: altitude is a safety rule on trail data | Supriya's `altitude` rule |
+| `experience` value is `few_per_year`; closed O10 | Francesca |
+
+### After Vidhatri's and Francesca's reviews
 
 | Change | Asked by |
 |---|---|
@@ -420,7 +425,7 @@ never hard-code them. As of Nov 10:
 | Twilio trial limit added to Known limits (demo: verified teammates only) | Vidhatri |
 | Privacy: contacts get only this hike's plan, deleted after the trip | Vidhatri |
 | Intake checks the two-contact limit | Francesca |
-| New O10: `few_times_a_year` vs `few_per_year` | Found while checking #4 against #23 |
+| New O10: `few_times_a_year` vs `few_per_year` (since closed) | Found while checking #4 against #23 |
 
 ### After Hussain's review
 
@@ -485,16 +490,15 @@ The result: 21 questions at most (up from 18).
 - **Hussain (campsite numbers, stay limits):** every campsite has a `site_name`, but the
   Watch format has no field for it, and we dropped the option for v1 (O3). Stay limits are in
   `campgrounds.csv` (table above).
-- **Supriya (fitness info for Safety):** still open (O2, O8).
+- **Supriya (fitness info for Safety):** answered in `agents/safety/RULES.md` (O2, O8).
 
 ## Open questions
 
 - **O1 (closed, decided by Vidhatri):** One emergency contact is required. The late-hiker
   alert does nothing without one. See Q16.
-- **O2 (Supriya, Planner):** Is this profile (experience, fitness level, recent hike stats)
-  enough for the Safety Guard's difficulty-vs-fitness check? Please confirm or replace the
-  placeholder numbers and steps in the [Fitness mapping](#fitness-mapping), ideally with a
-  source.
+- **O2 (closed, decided by Supriya):** Fitness uses the NPS difficulty score and the band in
+  `agents/safety/RULES.md` (`fitness_per_hike`, `fitness_per_day`). The Planner uses the same
+  band. See [Fitness mapping](#fitness-mapping).
 - **O3 (closed, dropped for v1):** No specific-campsite option. Hussain agreed in his review:
   every site has a `site_name`, so it could be added later, but it lowers the user's chance
   of getting an alert. Listed under [Known limits](#known-limits).
@@ -511,17 +515,10 @@ The result: 21 questions at most (up from 18).
   two-contact limit.
 - **O7 (closed, out of scope):** "Will you hike alone or with others?" v1 is one hiker per
   trip, so it's not asked. Revisit with group trips in v3.
-- **O8 (Supriya):** Altitude. Yosemite Valley is about 4,000 ft and many trails climb much
-  higher, so a beginner may struggle more than the miles suggest. Is that a Safety rule on
-  the trail data, or does Intake need to ask something (e.g. "Have you hiked at high
-  altitude before?")? Hussain's view: it can come from data, since his trails table
-  (`data/clean/trails.csv`, next PR) has `trailhead_elevation_ft` and `max_elevation_ft` for
-  all 30 trails. Intake won't ask unless Supriya decides it should.
+- **O8 (closed, decided by Supriya):** Altitude is a safety rule on trail data (`altitude`:
+  trail tops out at 8,000 ft or more and the hiker is a beginner). Intake doesn't ask.
 - **O9 (closed, decided by Francesca on #4):** `Watch.filters.equipment` and
   `Watch.filters.vehicle_length_ft`, in the same 2.0.0 version as O6. See the
   [Site type mapping](#site-type-mapping).
-- **O10 (Francesca, Vidhatri):** The second `experience` value is spelled two ways:
-  `few_times_a_year` in Francesca's `UserProfile` (#4) and `few_per_year` in the
-  Orchestrator's `Profile` (`orchestrator/models.py`, #23). They need to match, or a saved
-  profile won't pass between them. This doc uses Francesca's spelling, since the shared
-  format is the agreement.
+- **O10 (closed, decided by Francesca):** The value is `few_per_year`. The Orchestrator and
+  Safety already use it, and #4 is being updated to match.
