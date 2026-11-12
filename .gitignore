@@ -13,3 +13,7 @@ venv/
 .DS_Store
 .idea/
 .vscode/
+
+# Test and lint caches
+.pytest_cache/
+.ruff_cache/

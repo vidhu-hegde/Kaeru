@@ -1,2 +1,8 @@
 # Python dependencies. Add each package (with a version) when you first use it.
 # The data scripts in scripts/ use only the standard library, so nothing is needed yet.
+
+# Web app and database (Rodrigo)
+fastapi==0.162.2
+uvicorn[standard]==0.54.0
+psycopg[binary]==3.3.8
+httpx==0.28.1  # needed by FastAPI TestClient; same version as Monitor and alerts
