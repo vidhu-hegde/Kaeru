@@ -1,0 +1,1699 @@
+{
+  "_about": [
+    "Our 30 curated day hikes (15 per park), picked 2026-11-11 from the official NPS hike lists.",
+    "route: the points a hiker passes, in order, as [latitude, longitude]. The first point is the trailhead.",
+    "  Points come from OpenStreetMap features (named in point_sources) or from NPS 'Things To Do' start points.",
+    "route_type: out_and_back = walk to the last point and return the same way; loop = route already ends at the start.",
+    "nps_*: the numbers NPS publishes, used only to check our own measurements. null = NPS does not give one.",
+    "hazards and seasonal: copied from the NPS page in nps_url (checked 2026-11-11).",
+    "technical: true = iron rungs/ladders on exposed cliffs; always rated hard whatever the distance and climb.",
+    "nps_gain_ft is null when NPS gives no number (e.g. \"Mostly flat\" for the Valley Loop).",
+    "closed_months: months the trail (or its access road) is usually closed, per NPS. uncertain_months: opening/closing month that varies with snow; check live conditions.",
+    "icy_months: months NPS warns of ice or snow on the trail. nps_seasons: NPS recommended seasons (Acadia 'Things To Do' API).",
+    "cliff_exposure: NPS describes cliff edges, steep drops or exposed ledges on the route. storm_exposure: exposed summit, dome or ridge NPS warns about (lightning).",
+    "access_extra: extra walking needed in some months to reach the trailhead (added to distance/climb by the Planner for those months).",
+    "hazards: [] means NPS lists none (shown as 'none listed by NPS')."
+  ],
+  "trails": [
+    {
+      "trail_id": "yose-bridalveil-fall",
+      "name": "Bridalveil Fall Trail",
+      "park_code": "yose",
+      "route_type": "out_and_back",
+      "route": [
+        [
+          37.71673,
+          -119.65094
+        ],
+        [
+          37.7176,
+          -119.64828
+        ]
+      ],
+      "point_sources": [
+        "OSM node 2948697435 Bridalveil Falls Trailhead",
+        "OSM node 3580851998 Bridalveil Fall Viewpoint"
+      ],
+      "nps_distance_mi": 0.5,
+      "nps_gain_ft": 80,
+      "nps_difficulty": "Easy",
+      "nps_url": "https://www.nps.gov/yose/planyourvisit/valleyhikes.htm",
+      "hazards": [
+        "Icy and very slick in winter.",
+        "Rocks above the viewing platform are slippery even when dry: stay on the paved trail."
+      ],
+      "seasonal": null,
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [
+        12,
+        1,
+        2,
+        3
+      ],
+      "nps_seasons": null,
+      "cliff_exposure": false,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": []
+    },
+    {
+      "trail_id": "yose-lower-yosemite-fall",
+      "name": "Lower Yosemite Fall Loop",
+      "park_code": "yose",
+      "route_type": "loop",
+      "route": [
+        [
+          37.7462,
+          -119.59431
+        ],
+        [
+          37.74993,
+          -119.59597
+        ],
+        [
+          37.7498,
+          -119.59325
+        ],
+        [
+          37.7475,
+          -119.59281
+        ],
+        [
+          37.7462,
+          -119.59431
+        ]
+      ],
+      "point_sources": [
+        "OSM ways 302308022, 440834747, 987189462 Lower Yosemite Fall Trail",
+        "OSM node 2951461661 Lower Yosemite Falls Vista Point"
+      ],
+      "nps_distance_mi": 1.0,
+      "nps_gain_ft": 50,
+      "nps_difficulty": "Easy",
+      "nps_url": "https://www.nps.gov/yose/planyourvisit/valleyhikes.htm",
+      "hazards": [
+        "Icy in places in winter, especially the short climb to the footbridge on the western side.",
+        "Rocks above the footbridge are slippery even when dry."
+      ],
+      "seasonal": null,
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [
+        12,
+        1,
+        2,
+        3
+      ],
+      "nps_seasons": null,
+      "cliff_exposure": false,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": []
+    },
+    {
+      "trail_id": "yose-cooks-meadow",
+      "name": "Cook's Meadow Loop",
+      "park_code": "yose",
+      "route_type": "loop",
+      "route": [
+        [
+          37.7442,
+          -119.58973
+        ],
+        [
+          37.74435,
+          -119.58951
+        ],
+        [
+          37.74717,
+          -119.59015
+        ],
+        [
+          37.74546,
+          -119.59372
+        ],
+        [
+          37.74397,
+          -119.59235
+        ],
+        [
+          37.7442,
+          -119.58973
+        ]
+      ],
+      "point_sources": [
+        "OSM node 13235966602 Sentinel Bridge Parking",
+        "OSM ways Cook's Meadow Trail (loop around the meadow)"
+      ],
+      "nps_distance_mi": 1.0,
+      "nps_gain_ft": 0,
+      "nps_difficulty": "Easy",
+      "nps_url": "https://www.nps.gov/yose/planyourvisit/valleyhikes.htm",
+      "hazards": [
+        "Boardwalks are slippery when wet, and more so with snow or frost."
+      ],
+      "seasonal": null,
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [
+        12,
+        1,
+        2,
+        3
+      ],
+      "nps_seasons": null,
+      "cliff_exposure": false,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": []
+    },
+    {
+      "trail_id": "yose-mirror-lake",
+      "name": "Mirror Lake (to lake and back)",
+      "park_code": "yose",
+      "route_type": "out_and_back",
+      "route": [
+        [
+          37.73978,
+          -119.55985
+        ],
+        [
+          37.74837,
+          -119.54986
+        ]
+      ],
+      "point_sources": [
+        "OSM node 7978231792 Mirror Lake Trailhead",
+        "OSM way 62002226 Mirror Lake"
+      ],
+      "nps_distance_mi": 2.0,
+      "nps_gain_ft": 100,
+      "nps_difficulty": "Easy to Moderate",
+      "nps_url": "https://www.nps.gov/yose/planyourvisit/valleyhikes.htm",
+      "hazards": [
+        "Icy and snowy in winter, especially on the south side of Tenaya Creek."
+      ],
+      "seasonal": null,
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [
+        12,
+        1,
+        2,
+        3
+      ],
+      "nps_seasons": null,
+      "cliff_exposure": false,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": []
+    },
+    {
+      "trail_id": "yose-grizzly-giant",
+      "name": "Grizzly Giant Loop (Mariposa Grove)",
+      "park_code": "yose",
+      "route_type": "loop",
+      "route": [
+        [
+          37.50264,
+          -119.6099
+        ],
+        [
+          37.50403,
+          -119.60424
+        ],
+        [
+          37.50295,
+          -119.60158
+        ],
+        [
+          37.50423,
+          -119.60031
+        ],
+        [
+          37.50584,
+          -119.60482
+        ],
+        [
+          37.50669,
+          -119.60824
+        ],
+        [
+          37.50464,
+          -119.60909
+        ],
+        [
+          37.50264,
+          -119.6099
+        ]
+      ],
+      "point_sources": [
+        "OSM node 6780114099 Mariposa Grove Trailhead",
+        "OSM ways Grizzly Giant Loop Trail (full loop)"
+      ],
+      "nps_distance_mi": 2.0,
+      "nps_gain_ft": 300,
+      "nps_difficulty": null,
+      "nps_url": "https://www.nps.gov/yose/planyourvisit/wawonahikes.htm",
+      "hazards": [
+        "Trails may be snowy or icy in winter."
+      ],
+      "seasonal": "Free shuttle from the parking area runs late April to November; otherwise walk from the Welcome Plaza.",
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [
+        12,
+        1,
+        2,
+        3
+      ],
+      "nps_seasons": null,
+      "cliff_exposure": false,
+      "storm_exposure": false,
+      "access_extra": {
+        "months": [
+          12,
+          1,
+          2,
+          3,
+          4
+        ],
+        "miles": 4.0,
+        "gain_ft": 500,
+        "reason": "No shuttle from Dec 1 to at least Apr 15: walk 2 miles each way from the Welcome Plaza (about 500 ft of climb)."
+      },
+      "season_sources": [
+        "https://www.nps.gov/yose/planyourvisit/mg.htm"
+      ]
+    },
+    {
+      "trail_id": "yose-vernal-footbridge",
+      "name": "Vernal Fall Footbridge",
+      "park_code": "yose",
+      "route_type": "out_and_back",
+      "route": [
+        [
+          37.73282,
+          -119.55778
+        ],
+        [
+          37.7261,
+          -119.55162
+        ]
+      ],
+      "point_sources": [
+        "OSM node 1742208425 Happy Isles Trailhead",
+        "OSM way 40247988 John Muir Trail bridge"
+      ],
+      "nps_distance_mi": 1.6,
+      "nps_gain_ft": 400,
+      "nps_difficulty": "Moderate",
+      "nps_url": "https://www.nps.gov/yose/planyourvisit/vernalnevadatrail.htm",
+      "hazards": [
+        "Trail sections open in winter may be very icy or snowy.",
+        "Use extreme caution near flowing water or wet rock."
+      ],
+      "seasonal": null,
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [
+        12,
+        1,
+        2,
+        3
+      ],
+      "nps_seasons": null,
+      "cliff_exposure": false,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/yose/planyourvisit/vernalnevadatrail.htm"
+      ]
+    },
+    {
+      "trail_id": "yose-columbia-rock",
+      "name": "Columbia Rock (Yosemite Falls Trail)",
+      "park_code": "yose",
+      "route_type": "out_and_back",
+      "route": [
+        [
+          37.74272,
+          -119.60319
+        ],
+        [
+          37.74655,
+          -119.60278
+        ]
+      ],
+      "point_sources": [
+        "OSM node 1742213296 Yosemite Falls Trailhead",
+        "OSM node 4791664323 Columbia Rock"
+      ],
+      "nps_distance_mi": 2.0,
+      "nps_gain_ft": 1000,
+      "nps_difficulty": "Moderate to Strenuous",
+      "nps_url": "https://www.nps.gov/yose/planyourvisit/valleyhikes.htm",
+      "hazards": [
+        "Steep drops next to the trail: stay on the maintained path.",
+        "Loose decomposed granite can be slippery, especially when hot and dry."
+      ],
+      "seasonal": null,
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": null,
+      "cliff_exposure": true,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/yose/planyourvisit/yosemitefallstrail.htm"
+      ]
+    },
+    {
+      "trail_id": "yose-valley-loop-half",
+      "name": "Valley Loop Trail (half loop)",
+      "park_code": "yose",
+      "route_type": "loop",
+      "route": [
+        [
+          37.74272,
+          -119.60319
+        ],
+        [
+          37.72544,
+          -119.62128
+        ],
+        [
+          37.72524,
+          -119.63965
+        ],
+        [
+          37.72185,
+          -119.61967
+        ],
+        [
+          37.73695,
+          -119.60026
+        ],
+        [
+          37.74272,
+          -119.60319
+        ]
+      ],
+      "point_sources": [
+        "OSM node 1742213296 Yosemite Falls Trailhead",
+        "OSM ways Valley Loop Trail, north side to El Capitan crossing",
+        "OSM way Valley Loop Trail, south side",
+        "OSM way 30097597 Swinging Bridge"
+      ],
+      "nps_distance_mi": 6.5,
+      "nps_gain_ft": null,
+      "nps_difficulty": "Moderate",
+      "nps_url": "https://www.nps.gov/yose/planyourvisit/valleyhikes.htm",
+      "hazards": [
+        "Often snowy and icy in winter, especially on the south side; snow can hide the trail."
+      ],
+      "seasonal": null,
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [
+        12,
+        1,
+        2,
+        3
+      ],
+      "nps_seasons": null,
+      "cliff_exposure": false,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": []
+    },
+    {
+      "trail_id": "yose-sentinel-dome",
+      "name": "Sentinel Dome",
+      "park_code": "yose",
+      "route_type": "out_and_back",
+      "route": [
+        [
+          37.71246,
+          -119.58658
+        ],
+        [
+          37.72298,
+          -119.58433
+        ]
+      ],
+      "point_sources": [
+        "OSM node 12307395440 Sentinel Dome Trailhead",
+        "OSM node 358795662 Sentinel Dome"
+      ],
+      "nps_distance_mi": 2.0,
+      "nps_gain_ft": 400,
+      "nps_difficulty": null,
+      "nps_url": "https://www.nps.gov/yose/planyourvisit/glacierhikes.htm",
+      "hazards": [
+        "Granite dome: stay off domes during thunderstorms."
+      ],
+      "seasonal": "Glacier Point Road is usually open May to November.",
+      "technical": false,
+      "closed_months": [
+        12,
+        1,
+        2,
+        3,
+        4
+      ],
+      "uncertain_months": [
+        5,
+        11
+      ],
+      "icy_months": [],
+      "nps_seasons": null,
+      "cliff_exposure": false,
+      "storm_exposure": true,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/yose/planyourvisit/glacierhikes.htm",
+        "https://www.nps.gov/yose/planyourvisit/winter.htm"
+      ]
+    },
+    {
+      "trail_id": "yose-taft-point",
+      "name": "Taft Point",
+      "park_code": "yose",
+      "route_type": "out_and_back",
+      "route": [
+        [
+          37.71246,
+          -119.58658
+        ],
+        [
+          37.71311,
+          -119.60461
+        ]
+      ],
+      "point_sources": [
+        "OSM node 12307395440 Sentinel Dome Trailhead",
+        "OSM node 358807521 Taft Point"
+      ],
+      "nps_distance_mi": 2.2,
+      "nps_gain_ft": 200,
+      "nps_difficulty": null,
+      "nps_url": "https://www.nps.gov/yose/planyourvisit/glacierhikes.htm",
+      "hazards": [
+        "Ends at the rim of Yosemite Valley (cliff edge)."
+      ],
+      "seasonal": "Glacier Point Road is usually open May to November.",
+      "technical": false,
+      "closed_months": [
+        12,
+        1,
+        2,
+        3,
+        4
+      ],
+      "uncertain_months": [
+        5,
+        11
+      ],
+      "icy_months": [],
+      "nps_seasons": null,
+      "cliff_exposure": true,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/yose/planyourvisit/glacierhikes.htm",
+        "https://www.nps.gov/yose/planyourvisit/winter.htm"
+      ]
+    },
+    {
+      "trail_id": "yose-dewey-point",
+      "name": "Dewey Point (via McGurk Meadow)",
+      "park_code": "yose",
+      "route_type": "out_and_back",
+      "route": [
+        [
+          37.67045,
+          -119.6281
+        ],
+        [
+          37.70455,
+          -119.65015
+        ]
+      ],
+      "point_sources": [
+        "OSM node 13121446434 McGurk Meadow Trailhead",
+        "OSM node 358797548 Dewey Point"
+      ],
+      "nps_distance_mi": 7.6,
+      "nps_gain_ft": 750,
+      "nps_difficulty": null,
+      "nps_url": "https://www.nps.gov/yose/planyourvisit/glacierhikes.htm",
+      "hazards": [
+        "Ends at the rim of Yosemite Valley (cliff edge)."
+      ],
+      "seasonal": "Glacier Point Road is usually open May to November.",
+      "technical": false,
+      "closed_months": [
+        12,
+        1,
+        2,
+        3,
+        4
+      ],
+      "uncertain_months": [
+        5,
+        11
+      ],
+      "icy_months": [],
+      "nps_seasons": null,
+      "cliff_exposure": true,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/yose/planyourvisit/glacierhikes.htm",
+        "https://www.nps.gov/yose/planyourvisit/winter.htm"
+      ]
+    },
+    {
+      "trail_id": "yose-mist-vernal",
+      "name": "Mist Trail to top of Vernal Fall",
+      "park_code": "yose",
+      "route_type": "out_and_back",
+      "route": [
+        [
+          37.73282,
+          -119.55778
+        ],
+        [
+          37.72622,
+          -119.5517
+        ],
+        [
+          37.72684,
+          -119.54514
+        ],
+        [
+          37.72695,
+          -119.54291
+        ]
+      ],
+      "point_sources": [
+        "OSM node 1742208425 Happy Isles Trailhead",
+        "OSM way 40247988 Vernal Fall footbridge",
+        "OSM way Mist Trail steps",
+        "top of Mist Trail steps (top of Vernal Fall)"
+      ],
+      "nps_distance_mi": 2.4,
+      "nps_gain_ft": 1000,
+      "nps_difficulty": "Strenuous",
+      "nps_url": "https://www.nps.gov/yose/planyourvisit/vernalnevadatrail.htm",
+      "hazards": [
+        "Steep granite stairway (600+ steps) with slippery footing and heavy spray in spring and early summer.",
+        "Swimming above the falls is illegal and dangerous.",
+        "Top of Vernal Fall: views straight down a 317 ft waterfall. Do not cross the railings."
+      ],
+      "seasonal": "The Mist Trail along Vernal Fall closes in winter (falling ice and rock). A different winter route to the top stays open.",
+      "technical": false,
+      "closed_months": [
+        12,
+        1,
+        2,
+        3
+      ],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": null,
+      "cliff_exposure": true,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/yose/planyourvisit/vernalnevadatrail.htm",
+        "https://www.nps.gov/yose/planyourvisit/winter.htm"
+      ]
+    },
+    {
+      "trail_id": "yose-mist-nevada",
+      "name": "Mist Trail to top of Nevada Fall",
+      "park_code": "yose",
+      "route_type": "out_and_back",
+      "route": [
+        [
+          37.73282,
+          -119.55778
+        ],
+        [
+          37.72755,
+          -119.54375
+        ],
+        [
+          37.7249,
+          -119.53336
+        ]
+      ],
+      "point_sources": [
+        "OSM node 1742208425 Happy Isles Trailhead",
+        "OSM node 243671668 Vernal Fall",
+        "OSM node 243671720 Nevada Fall"
+      ],
+      "nps_distance_mi": 5.4,
+      "nps_gain_ft": 2000,
+      "nps_difficulty": "Strenuous",
+      "nps_url": "https://www.nps.gov/yose/planyourvisit/vernalnevadatrail.htm",
+      "hazards": [
+        "Steep granite stairway with slippery footing and heavy spray in spring and early summer.",
+        "Swimming above the falls is illegal and dangerous.",
+        "Top of Vernal Fall: views straight down a 317 ft waterfall. Do not cross the railings."
+      ],
+      "seasonal": "The Mist Trail along Vernal Fall closes in winter (falling ice and rock). A different winter route to the top stays open.",
+      "technical": false,
+      "closed_months": [
+        12,
+        1,
+        2,
+        3
+      ],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": null,
+      "cliff_exposure": true,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/yose/planyourvisit/vernalnevadatrail.htm",
+        "https://www.nps.gov/yose/planyourvisit/winter.htm"
+      ]
+    },
+    {
+      "trail_id": "yose-upper-yosemite-fall",
+      "name": "Upper Yosemite Fall",
+      "park_code": "yose",
+      "route_type": "out_and_back",
+      "route": [
+        [
+          37.74272,
+          -119.60319
+        ],
+        [
+          37.74655,
+          -119.60278
+        ],
+        [
+          37.75702,
+          -119.59689
+        ]
+      ],
+      "point_sources": [
+        "OSM node 1742213296 Yosemite Falls Trailhead",
+        "OSM node 4791664323 Columbia Rock",
+        "OSM node 4776041623 Yosemite Falls Overlook"
+      ],
+      "nps_distance_mi": 7.2,
+      "nps_gain_ft": 2700,
+      "nps_difficulty": "Strenuous",
+      "nps_url": "https://www.nps.gov/yose/planyourvisit/valleyhikes.htm",
+      "hazards": [
+        "Steep drops next to the trail: stay on the maintained path. Extreme caution near the creek above the waterfall.",
+        "Upper half is steep and rocky; exposed with no shade until late afternoon.",
+        "In winter the upper portion can be very icy or buried in snow."
+      ],
+      "seasonal": null,
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [
+        12,
+        1,
+        2,
+        3
+      ],
+      "nps_seasons": null,
+      "cliff_exposure": true,
+      "storm_exposure": true,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/yose/planyourvisit/yosemitefallstrail.htm"
+      ]
+    },
+    {
+      "trail_id": "yose-snow-creek",
+      "name": "Snow Creek Trail",
+      "park_code": "yose",
+      "route_type": "out_and_back",
+      "route": [
+        [
+          37.73978,
+          -119.55985
+        ],
+        [
+          37.75917,
+          -119.5389
+        ],
+        [
+          37.77374,
+          -119.53924
+        ]
+      ],
+      "point_sources": [
+        "OSM node 7978231792 Mirror Lake Trailhead",
+        "OSM way 855557282 Snow Creek Trail (bottom)",
+        "OSM way 404259335 Snow Creek Trail bridge (top of switchbacks)"
+      ],
+      "nps_distance_mi": 9.4,
+      "nps_gain_ft": 2700,
+      "nps_difficulty": "Strenuous",
+      "nps_url": "https://www.nps.gov/yose/planyourvisit/valleyhikes.htm",
+      "hazards": [
+        "Steep switchbacks (2,700 ft climb).",
+        "Lower portion can be snow-covered and very icy in winter."
+      ],
+      "seasonal": null,
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [
+        12,
+        1,
+        2,
+        3
+      ],
+      "nps_seasons": null,
+      "cliff_exposure": false,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": []
+    },
+    {
+      "trail_id": "acad-ship-harbor",
+      "name": "Ship Harbor Trail",
+      "park_code": "acad",
+      "route_type": "loop",
+      "route": [
+        [
+          44.23176,
+          -68.32563
+        ],
+        [
+          44.23109,
+          -68.32297
+        ],
+        [
+          44.22897,
+          -68.321
+        ],
+        [
+          44.22711,
+          -68.31946
+        ],
+        [
+          44.22573,
+          -68.31842
+        ],
+        [
+          44.226,
+          -68.31969
+        ],
+        [
+          44.22723,
+          -68.32106
+        ],
+        [
+          44.22879,
+          -68.32118
+        ],
+        [
+          44.22947,
+          -68.32339
+        ],
+        [
+          44.23114,
+          -68.32367
+        ],
+        [
+          44.23176,
+          -68.32563
+        ]
+      ],
+      "point_sources": [
+        "OSM ways Ship Harbor (figure-8 loop, starting at the parking-area end)"
+      ],
+      "nps_distance_mi": 1.3,
+      "nps_gain_ft": null,
+      "nps_difficulty": null,
+      "nps_url": "https://www.nps.gov/thingstodo/hike-ship-harbor-trail.htm",
+      "hazards": [],
+      "seasonal": null,
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "cliff_exposure": false,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-ship-harbor-trail.htm (season)"
+      ]
+    },
+    {
+      "trail_id": "acad-wonderland",
+      "name": "Wonderland Trail",
+      "park_code": "acad",
+      "route_type": "out_and_back",
+      "route": [
+        [
+          44.23381,
+          -68.32016
+        ],
+        [
+          44.23141,
+          -68.31456
+        ],
+        [
+          44.22873,
+          -68.31219
+        ]
+      ],
+      "point_sources": [
+        "OSM way Wonderland Trail (start)",
+        "OSM way Wonderland Trail (shore end)"
+      ],
+      "nps_distance_mi": 1.4,
+      "nps_gain_ft": null,
+      "nps_difficulty": null,
+      "nps_url": "https://www.nps.gov/thingstodo/hike-wonderland-trail.htm",
+      "hazards": [
+        "Rocky coastline: never turn your back on the water."
+      ],
+      "seasonal": null,
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Winter",
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "cliff_exposure": false,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-wonderland-trail.htm (season)"
+      ]
+    },
+    {
+      "trail_id": "acad-jordan-pond-path",
+      "name": "Jordan Pond Path",
+      "park_code": "acad",
+      "route_type": "loop",
+      "route": [
+        [
+          44.32071,
+          -68.25349
+        ],
+        [
+          44.3236,
+          -68.25014
+        ],
+        [
+          44.33564,
+          -68.25354
+        ],
+        [
+          44.3402,
+          -68.25906
+        ],
+        [
+          44.32866,
+          -68.25791
+        ],
+        [
+          44.32071,
+          -68.25349
+        ]
+      ],
+      "point_sources": [
+        "NPS Things To Do start point",
+        "OSM ways 162934347, 1242571273, 993303164, 162934351 Jordan Pond Path"
+      ],
+      "nps_distance_mi": 3.3,
+      "nps_gain_ft": null,
+      "nps_difficulty": null,
+      "nps_url": "https://www.nps.gov/thingstodo/hike-jordan-pond-path.htm",
+      "hazards": [
+        "Western half has rocks and boardwalks with uneven footing.",
+        "Boulder field on the west side may need some scrambling."
+      ],
+      "seasonal": null,
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Winter",
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "cliff_exposure": false,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-jordan-pond-path.htm (season)"
+      ]
+    },
+    {
+      "trail_id": "acad-ocean-path",
+      "name": "Ocean Path (Sand Beach to Otter Point)",
+      "park_code": "acad",
+      "route_type": "out_and_back",
+      "route": [
+        [
+          44.32915,
+          -68.18219
+        ],
+        [
+          44.30754,
+          -68.19361
+        ]
+      ],
+      "point_sources": [
+        "OSM way 128573658 Sand Beach",
+        "OSM node 5064985123 Otter Point"
+      ],
+      "nps_distance_mi": 4.4,
+      "nps_gain_ft": null,
+      "nps_difficulty": null,
+      "nps_url": "https://www.nps.gov/thingstodo/hike-ocean-path-trail.htm",
+      "hazards": [
+        "Steep drops into the ocean: keep children away from the edge.",
+        "Gravel and rocky, uneven surfaces past Thunder Hole."
+      ],
+      "seasonal": null,
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Winter",
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "cliff_exposure": true,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-ocean-path-trail.htm (season)"
+      ]
+    },
+    {
+      "trail_id": "acad-great-head",
+      "name": "Great Head Trail",
+      "park_code": "acad",
+      "route_type": "loop",
+      "route": [
+        [
+          44.32966,
+          -68.18051
+        ],
+        [
+          44.32911,
+          -68.17973
+        ],
+        [
+          44.32853,
+          -68.17888
+        ],
+        [
+          44.32704,
+          -68.17675
+        ],
+        [
+          44.32888,
+          -68.17665
+        ],
+        [
+          44.33038,
+          -68.17757
+        ],
+        [
+          44.33263,
+          -68.17765
+        ],
+        [
+          44.33389,
+          -68.17863
+        ],
+        [
+          44.33193,
+          -68.18011
+        ],
+        [
+          44.32966,
+          -68.18051
+        ]
+      ],
+      "point_sources": [
+        "OSM ways Great Head Trail (full loop around the headland, from the Sand Beach end)"
+      ],
+      "nps_distance_mi": 1.9,
+      "nps_gain_ft": 145,
+      "nps_difficulty": null,
+      "nps_url": "https://www.nps.gov/thingstodo/hike-great-head-trail.htm",
+      "hazards": [
+        "Steep drops into the ocean: keep children away from the edge.",
+        "Rocky, uneven footing with short steep sections."
+      ],
+      "seasonal": null,
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Winter",
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "cliff_exposure": true,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-great-head-trail.htm (season)"
+      ]
+    },
+    {
+      "trail_id": "acad-bar-island",
+      "name": "Bar Island Trail",
+      "park_code": "acad",
+      "route_type": "out_and_back",
+      "route": [
+        [
+          44.39203,
+          -68.21009
+        ],
+        [
+          44.39672,
+          -68.21171
+        ],
+        [
+          44.39753,
+          -68.20572
+        ]
+      ],
+      "point_sources": [
+        "OSM node 101822952 Bar Island Trail Access",
+        "OSM way Bar Island Trail (gravel bar)",
+        "OSM way Bar Island Trail (end at overlook)"
+      ],
+      "nps_distance_mi": 1.9,
+      "nps_gain_ft": null,
+      "nps_difficulty": null,
+      "nps_url": "https://www.nps.gov/thingstodo/hike-bar-island-trail.htm",
+      "hazards": [
+        "TIDE: the gravel bar is only exposed 1.5 hours either side of low tide. Miss it and the next safe crossing is about 9 hours later."
+      ],
+      "seasonal": null,
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Winter",
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "cliff_exposure": false,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-bar-island-trail.htm (season)"
+      ]
+    },
+    {
+      "trail_id": "acad-flying-mountain",
+      "name": "Flying Mountain Loop",
+      "park_code": "acad",
+      "route_type": "loop",
+      "route": [
+        [
+          44.29907,
+          -68.31567
+        ],
+        [
+          44.30203,
+          -68.31449
+        ],
+        [
+          44.30814,
+          -68.31613
+        ],
+        [
+          44.29907,
+          -68.31567
+        ]
+      ],
+      "point_sources": [
+        "NPS Things To Do start point",
+        "OSM node 358219725 Flying Mountain",
+        "OSM node 369069812 Valley Cove"
+      ],
+      "nps_distance_mi": 1.5,
+      "nps_gain_ft": null,
+      "nps_difficulty": null,
+      "nps_url": "https://www.nps.gov/thingstodo/hike-flying-mountain-loop.htm",
+      "hazards": [
+        "Exposed ledges and rocky granite steps."
+      ],
+      "seasonal": null,
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "cliff_exposure": true,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-flying-mountain-loop.htm (season)"
+      ]
+    },
+    {
+      "trail_id": "acad-beech-mountain",
+      "name": "Beech Mountain Loop",
+      "park_code": "acad",
+      "route_type": "loop",
+      "route": [
+        [
+          44.31533,
+          -68.34376
+        ],
+        [
+          44.31005,
+          -68.34728
+        ],
+        [
+          44.31083,
+          -68.34532
+        ],
+        [
+          44.31583,
+          -68.34407
+        ],
+        [
+          44.31533,
+          -68.34376
+        ]
+      ],
+      "point_sources": [
+        "OSM way 170692989 Beech Mountain Loop Trail (start)",
+        "OSM ways 170692987, 170692988, 170692986 Beech Mountain Loop Trail",
+        "OSM node 358231332 Beech Mountain Lookout"
+      ],
+      "nps_distance_mi": 1.2,
+      "nps_gain_ft": null,
+      "nps_difficulty": null,
+      "nps_url": "https://www.nps.gov/thingstodo/hike-beech-mountain-trail.htm",
+      "hazards": [
+        "Granite stairs and slopes; carry a headlamp if hiking at sunset."
+      ],
+      "seasonal": null,
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Winter",
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "cliff_exposure": false,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-beech-mountain-trail.htm (season)"
+      ]
+    },
+    {
+      "trail_id": "acad-st-sauveur-acadia",
+      "name": "St. Sauveur and Acadia Mountain Loop",
+      "park_code": "acad",
+      "route_type": "loop",
+      "route": [
+        [
+          44.32288,
+          -68.33229
+        ],
+        [
+          44.32105,
+          -68.3305
+        ],
+        [
+          44.31085,
+          -68.32384
+        ],
+        [
+          44.30473,
+          -68.31958
+        ],
+        [
+          44.31052,
+          -68.32155
+        ],
+        [
+          44.31734,
+          -68.31762
+        ],
+        [
+          44.32387,
+          -68.31962
+        ],
+        [
+          44.32324,
+          -68.33072
+        ],
+        [
+          44.32288,
+          -68.33229
+        ]
+      ],
+      "point_sources": [
+        "NPS Things To Do start point",
+        "OSM ways Saint Sauveur Mountain Trail",
+        "OSM way Valley Peak Trail",
+        "OSM ways Acadia Mountain Trail"
+      ],
+      "nps_distance_mi": 3.7,
+      "nps_gain_ft": null,
+      "nps_difficulty": null,
+      "nps_url": "https://www.nps.gov/thingstodo/hike-st-sauveur-acadia-mountain-loop.htm",
+      "hazards": [
+        "Rugged exposed granite slopes near cliff edges: choose dry weather."
+      ],
+      "seasonal": null,
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Winter",
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "cliff_exposure": true,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-st-sauveur-acadia-mountain-loop.htm (season)"
+      ]
+    },
+    {
+      "trail_id": "acad-bubbles",
+      "name": "The Bubbles (North and South Bubble)",
+      "park_code": "acad",
+      "route_type": "loop",
+      "route": [
+        [
+          44.34111,
+          -68.25024
+        ],
+        [
+          44.34195,
+          -68.25494
+        ],
+        [
+          44.34384,
+          -68.25675
+        ],
+        [
+          44.34195,
+          -68.25494
+        ],
+        [
+          44.33932,
+          -68.25362
+        ],
+        [
+          44.34195,
+          -68.25494
+        ],
+        [
+          44.34111,
+          -68.25024
+        ]
+      ],
+      "point_sources": [
+        "OSM way 150154757 Bubbles Divide (trailhead)",
+        "OSM way 150154094 Bubbles Trail junction",
+        "OSM way 150154095 North Bubble",
+        "OSM way 150154077 South Bubble"
+      ],
+      "nps_distance_mi": 1.5,
+      "nps_gain_ft": null,
+      "nps_difficulty": null,
+      "nps_url": "https://www.nps.gov/thingstodo/hike-bubbles.htm",
+      "hazards": [
+        "Steep open granite ledges that are slick when wet."
+      ],
+      "seasonal": null,
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "cliff_exposure": true,
+      "storm_exposure": true,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-bubbles.htm (season)"
+      ]
+    },
+    {
+      "trail_id": "acad-gorham-mountain",
+      "name": "Gorham Mountain Loop",
+      "park_code": "acad",
+      "route_type": "loop",
+      "route": [
+        [
+          44.31659,
+          -68.19167
+        ],
+        [
+          44.32691,
+          -68.19322
+        ],
+        [
+          44.32915,
+          -68.18219
+        ],
+        [
+          44.31659,
+          -68.19167
+        ]
+      ],
+      "point_sources": [
+        "OSM node 3511529676 Gorham Mountain Trailhead",
+        "OSM node 876602837 Gorham Mountain",
+        "OSM way 128573658 Sand Beach"
+      ],
+      "nps_distance_mi": 3.5,
+      "nps_gain_ft": null,
+      "nps_difficulty": null,
+      "nps_url": "https://www.nps.gov/thingstodo/hike-gorham-mountain-loop.htm",
+      "hazards": [
+        "Rocky, uneven footing. The optional Cadillac Cliffs section has iron rungs."
+      ],
+      "seasonal": null,
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "cliff_exposure": false,
+      "storm_exposure": false,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-gorham-mountain-loop.htm (season)"
+      ]
+    },
+    {
+      "trail_id": "acad-cadillac-north-ridge",
+      "name": "Cadillac North Ridge Trail",
+      "park_code": "acad",
+      "route_type": "out_and_back",
+      "route": [
+        [
+          44.37968,
+          -68.23216
+        ],
+        [
+          44.37855,
+          -68.22955
+        ],
+        [
+          44.36452,
+          -68.23135
+        ],
+        [
+          44.35304,
+          -68.2253
+        ]
+      ],
+      "point_sources": [
+        "NPS Things To Do start point (Kebo Brook bus stop)",
+        "OSM way Cadillac North Ridge Trail (start, middle, summit end)"
+      ],
+      "nps_distance_mi": 4.4,
+      "nps_gain_ft": null,
+      "nps_difficulty": null,
+      "nps_url": "https://www.nps.gov/thingstodo/hike-cadillac-north-ridge-trail.htm",
+      "hazards": [
+        "Mostly exposed; carry a headlamp for sunrise or sunset hikes."
+      ],
+      "seasonal": null,
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Winter",
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "cliff_exposure": false,
+      "storm_exposure": true,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-cadillac-north-ridge-trail.htm (season)"
+      ]
+    },
+    {
+      "trail_id": "acad-cadillac-south-ridge",
+      "name": "Cadillac South Ridge Trail",
+      "park_code": "acad",
+      "route_type": "out_and_back",
+      "route": [
+        [
+          44.31248,
+          -68.21431
+        ],
+        [
+          44.35286,
+          -68.2239
+        ]
+      ],
+      "point_sources": [
+        "OSM way 425001548 Cadillac South Ridge Trail Access (near Blackwoods)",
+        "OSM node 358212834 Cadillac Mountain"
+      ],
+      "nps_distance_mi": 7.1,
+      "nps_gain_ft": null,
+      "nps_difficulty": null,
+      "nps_url": "https://www.nps.gov/thingstodo/hike-cadillac-south-ridge-trail.htm",
+      "hazards": [
+        "Exposed granite ridgeline with one iron rung."
+      ],
+      "seasonal": null,
+      "technical": false,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Winter",
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "cliff_exposure": false,
+      "storm_exposure": true,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-cadillac-south-ridge-trail.htm (season)"
+      ]
+    },
+    {
+      "trail_id": "acad-beehive",
+      "name": "Beehive Loop",
+      "park_code": "acad",
+      "route_type": "loop",
+      "route": [
+        [
+          44.33154,
+          -68.1852
+        ],
+        [
+          44.33168,
+          -68.18758
+        ],
+        [
+          44.33388,
+          -68.18805
+        ],
+        [
+          44.33566,
+          -68.19248
+        ],
+        [
+          44.33432,
+          -68.19181
+        ],
+        [
+          44.33371,
+          -68.19103
+        ],
+        [
+          44.33202,
+          -68.19098
+        ],
+        [
+          44.33171,
+          -68.18907
+        ],
+        [
+          44.33168,
+          -68.18758
+        ],
+        [
+          44.33154,
+          -68.1852
+        ]
+      ],
+      "point_sources": [
+        "OSM way Bowl Trail (start at Park Loop Road)",
+        "OSM way Beehive Trail",
+        "OSM ways Bowl Trail (return)"
+      ],
+      "nps_distance_mi": 1.4,
+      "nps_gain_ft": 450,
+      "nps_difficulty": null,
+      "nps_url": "https://www.nps.gov/thingstodo/hike-beehive-loop.htm",
+      "hazards": [
+        "Iron rung and ladder trail: steep granite staircases, iron rungs and exposed cliff faces."
+      ],
+      "seasonal": null,
+      "technical": true,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "cliff_exposure": true,
+      "storm_exposure": true,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-beehive-loop.htm (season)"
+      ]
+    },
+    {
+      "trail_id": "acad-precipice",
+      "name": "Precipice Loop",
+      "park_code": "acad",
+      "route_type": "loop",
+      "route": [
+        [
+          44.34951,
+          -68.18792
+        ],
+        [
+          44.34984,
+          -68.1901
+        ],
+        [
+          44.3497,
+          -68.19102
+        ],
+        [
+          44.35084,
+          -68.19404
+        ],
+        [
+          44.35451,
+          -68.19314
+        ],
+        [
+          44.35781,
+          -68.19178
+        ],
+        [
+          44.35657,
+          -68.19099
+        ],
+        [
+          44.35486,
+          -68.18957
+        ],
+        [
+          44.3514,
+          -68.18978
+        ],
+        [
+          44.34951,
+          -68.18792
+        ]
+      ],
+      "point_sources": [
+        "OSM ways The Precipice Trail (up)",
+        "OSM node 5990467600 Champlain Mountain",
+        "OSM ways Champlain North Ridge Trail (down)",
+        "OSM ways Orange & Black Path (return)"
+      ],
+      "nps_distance_mi": 3.2,
+      "nps_gain_ft": 1000,
+      "nps_difficulty": null,
+      "nps_url": "https://www.nps.gov/thingstodo/hike-precipice-loop.htm",
+      "hazards": [
+        "Iron rungs, open cliff faces and sheer drops: not for wet weather, small children or fear of heights. Do not descend the Precipice."
+      ],
+      "seasonal": "Closed seasonally to protect nesting peregrine falcons. Check current NPS conditions before hiking.",
+      "technical": true,
+      "closed_months": [],
+      "uncertain_months": [],
+      "icy_months": [],
+      "nps_seasons": [
+        "Spring",
+        "Fall"
+      ],
+      "cliff_exposure": true,
+      "storm_exposure": true,
+      "access_extra": null,
+      "season_sources": [
+        "https://www.nps.gov/thingstodo/hike-precipice-loop.htm (season)"
+      ]
+    }
+  ]
+}
