@@ -35,7 +35,9 @@ LONG_HIKE_GRACE_MINUTES = 120
 MAX_CONTACTS = 2  # proposal: up to 2 emergency contacts
 
 Status = Literal["pending", "checked_in", "overdue", "escalated"]
-MessageKind = Literal["checkin_reminder", "late_hiker", "all_clear"]
+MessageKind = Literal[
+    "checkin_reminder", "late_hiker", "all_clear", "off_route_warning"
+]
 
 
 @dataclass(frozen=True)
@@ -71,6 +73,12 @@ class CheckInRecord:
     details: HikeDetails
     checked_in_at: datetime | None = None
     reminded: bool = False
+    # When the off-route check last saw the hiker away from the trail. A time only, never
+    # coordinates; it is added to the late-hiker alert so contacts know.
+    last_off_route_at: datetime | None = None
+    off_route_since: datetime | None = (
+        None  # start of the wrong turn we last warned about
+    )
 
     @property
     def alert_at(self) -> datetime:
@@ -281,11 +289,41 @@ class CheckInMonitor:
                 "late_hiker",
                 contact.contact_ref,
                 messages.late_hiker(
-                    record.details, contact.name, record.expected_return_at
+                    record.details,
+                    contact.name,
+                    record.expected_return_at,
+                    record.last_off_route_at,
                 ),
                 now,
             )
         return replace(record, status="escalated")
+
+    # ---- off-route check (demo: replayed GPS) -----------------------------------------
+    def off_route(
+        self, hike_ref: str, away_since: datetime, distance_m: float, now: datetime
+    ) -> CheckInRecord:
+        """The off-route check saw the hiker leave the trail: warn the hiker, once per episode.
+
+        Contacts are not alerted for this alone: GPS can be wrong and people take side paths.
+        They are alerted by the timer if the hiker is also late, and that alert then says
+        when the hiker was last seen off the trail.
+        """
+        _aware(now, "now")
+        record = self._get(hike_ref)
+        if record.status == "checked_in" or record.off_route_since == away_since:
+            return record  # back already, or already warned about this wrong turn
+        local = away_since.astimezone(record.expected_return_at.tzinfo)
+        self._send(
+            record,
+            "off_route_warning",
+            record.hiker_ref,
+            messages.off_route(record.details, distance_m, local),
+            now,
+            episode=away_since.isoformat(),
+        )
+        updated = replace(record, last_off_route_at=now, off_route_since=away_since)
+        self.store.put(updated)
+        return updated
 
     # ---- privacy ---------------------------------------------------------------------
     def forget_trip(self, trip_id: str) -> int:
@@ -306,10 +344,13 @@ class CheckInMonitor:
         recipient_ref: str,
         body: str,
         now: datetime,
+        episode: str | None = None,
     ) -> None:
         # One key per kind, hike, person and planned return: the same alert is never sent
         # twice, but a new return time (extend) can get its own reminder.
-        key = f"{kind}|{record.hike_ref}|{recipient_ref}|{record.expected_return_at.isoformat()}"
+        # Off-route warnings are keyed by when the hiker left the trail: one per episode.
+        when = episode or record.expected_return_at.isoformat()
+        key = f"{kind}|{record.hike_ref}|{recipient_ref}|{when}"
         self.notifier.send(
             Message(kind, recipient_ref, body, record.hike_ref, key, now)
         )
