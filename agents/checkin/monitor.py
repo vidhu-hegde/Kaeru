@@ -73,16 +73,25 @@ class CheckInRecord:
     details: HikeDetails
     checked_in_at: datetime | None = None
     reminded: bool = False
-    # When the off-route check last saw the hiker away from the trail. A time only, never
-    # coordinates; it is added to the late-hiker alert so contacts know.
-    last_off_route_at: datetime | None = None
-    off_route_since: datetime | None = (
-        None  # start of the wrong turn we last warned about
-    )
+    # Sunset on the hike day. Contacts are alerted by sunset at the latest (review on #12).
+    sunset: datetime | None = None
+    # The last wrong turn the off-route check saw: when the hiker left the trail, and when
+    # they came back (None = not back yet). Times only, never coordinates; they go into the
+    # late-hiker alert so contacts know.
+    off_route_since: datetime | None = None
+    off_route_until: datetime | None = None
 
     @property
     def alert_at(self) -> datetime:
-        return self.expected_return_at + timedelta(minutes=self.grace_minutes)
+        """When contacts are alerted: planned return + grace, but no later than sunset.
+
+        Searching after dark is much harder, so on a long hike that would otherwise alert after
+        sunset, contacts hear at sunset instead. Never before the planned return time.
+        """
+        after_grace = self.expected_return_at + timedelta(minutes=self.grace_minutes)
+        if self.sunset is None or self.sunset >= after_grace:
+            return after_grace
+        return max(self.sunset, self.expected_return_at)
 
     def contract_fields(self, now: datetime) -> dict[str, object]:
         """Fields for the shared CheckIn format: `CheckIn(**record.contract_fields(now))`."""
@@ -183,10 +192,17 @@ class CheckInMonitor:
         details: HikeDetails,
         now: datetime,
         grace_minutes: int | None = None,
+        sunset: datetime | None = None,
     ) -> CheckInRecord:
-        """Start the timer. `grace_minutes` defaults to 60 or 120 by hike length (README)."""
+        """Start the timer.
+
+        `grace_minutes` defaults to 60 or 120 by hike length. `sunset` (from Conditions) makes
+        sure contacts are alerted by sunset at the latest (README).
+        """
         _aware(expected_return_at, "expected_return_at")
         _aware(now, "now")
+        if sunset is not None:
+            _aware(sunset, "sunset")
         if not contacts:
             # Intake O1: without a contact there is no one to alert, so no "Start hike".
             raise CheckInError("add an emergency contact before starting a hike")
@@ -210,6 +226,7 @@ class CheckInMonitor:
             status="pending",
             contacts=tuple(contacts),
             details=details,
+            sunset=sunset,
         )
         self.store.put(record)
         return record
@@ -292,7 +309,8 @@ class CheckInMonitor:
                     record.details,
                     contact.name,
                     record.expected_return_at,
-                    record.last_off_route_at,
+                    record.off_route_since,
+                    record.off_route_until,
                 ),
                 now,
             )
@@ -306,7 +324,7 @@ class CheckInMonitor:
 
         Contacts are not alerted for this alone: GPS can be wrong and people take side paths.
         They are alerted by the timer if the hiker is also late, and that alert then says
-        when the hiker was last seen off the trail.
+        when the hiker was off the trail.
         """
         _aware(now, "now")
         record = self._get(hike_ref)
@@ -321,7 +339,21 @@ class CheckInMonitor:
             now,
             episode=away_since.isoformat(),
         )
-        updated = replace(record, last_off_route_at=now, off_route_since=away_since)
+        updated = replace(record, off_route_since=away_since, off_route_until=None)
+        self.store.put(updated)
+        return updated
+
+    def back_on_route(
+        self, hike_ref: str, back_at: datetime, now: datetime
+    ) -> CheckInRecord:
+        """The off-route check saw the hiker rejoin the trail. No message; it is recorded so a
+        later late-hiker alert says "off the trail from X to Y" instead of "since X".
+        """
+        _aware(now, "now")
+        record = self._get(hike_ref)
+        if record.status == "checked_in" or record.off_route_since is None:
+            return record
+        updated = replace(record, off_route_until=back_at)
         self.store.put(updated)
         return updated
 

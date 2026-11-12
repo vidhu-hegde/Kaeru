@@ -199,18 +199,38 @@ def test_no_warning_after_checking_in() -> None:
     assert n.of("off_route_warning") == []
 
 
-def test_late_alert_says_when_the_hiker_was_last_off_the_trail() -> None:
+def test_late_alert_says_since_when_if_the_hiker_never_came_back() -> None:
     m, n = started(back=t(10))  # short hike: grace 60 min, alert at 10:10
     replay_into(m, "h1", ROUTE, points(5, 200, 200, 250, 300, 300, 300))
     m.tick(t(70))
     (alert,) = n.of("late_hiker")
-    assert "last saw them off the trail at 9:06 am" in alert.body
+    # 9:01 is when they left the trail, not 9:06 when the warning fired (review on #14).
+    assert "seen them off the trail since 9:01 am" in alert.body
+
+
+def test_late_alert_says_from_when_to_when_if_the_hiker_came_back() -> None:
+    m, n = started(back=t(10))
+    replay_into(m, "h1", ROUTE, points(5, 200, 200, 250, 300, 300, 300, 50))
+    m.tick(t(70))
+    (alert,) = n.of("late_hiker")
+    assert "off the trail from 9:01 am to 9:07 am" in alert.body
+
+
+def test_a_new_wrong_turn_starts_a_new_off_route_episode() -> None:
+    m, _ = started()
+    m.off_route("h1", t(1), 300, t(6))
+    m.back_on_route("h1", t(7), t(7))
+    m.off_route("h1", t(20), 250, t(25))
+    record = m.store.get("h1")
+    assert record is not None
+    assert record.off_route_since == t(20) and record.off_route_until is None
 
 
 def test_no_coordinates_are_kept_on_the_check_in() -> None:
     m, _ = started()
     replay_into(m, "h1", ROUTE, points(5, 200, 200, 250, 300, 300, 300, 50))
     record = m.store.get("h1")
-    assert record is not None and record.last_off_route_at == t(6)
+    assert record is not None
+    assert record.off_route_since == t(1) and record.off_route_until == t(7)
     text = repr(record)
     assert str(round(LAT0, 2)) not in text and str(round(LON0, 2)) not in text

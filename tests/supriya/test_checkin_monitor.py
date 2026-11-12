@@ -375,3 +375,52 @@ def test_long_hike_alerts_two_hours_after_planned_return() -> None:
     )
     run_clock(m, t(20))
     check(n, Expect(1, 2, 0, alert_time=t(19)))
+
+
+# ---- Alert by sunset at the latest (review on #12) -------------------------------------
+FIVE_PM = t(17)
+
+
+def start_long(
+    sunset: datetime, back: datetime = FIVE_PM
+) -> tuple[CheckInMonitor, FakeNotifier]:
+    n = FakeNotifier()
+    m = CheckInMonitor(n)
+    m.start_hike(
+        trip_id="trip-1",
+        hike_ref=HIKE,
+        hiker_ref="hiker-alex",
+        expected_return_at=back,  # 5-hour hike from 12:00: grace 120 min, so 7:00 pm
+        contacts=(MOM,),
+        details=DETAILS,
+        now=t(12),
+        sunset=sunset,
+    )
+    return m, n
+
+
+def test_alert_comes_at_sunset_when_that_is_before_the_grace_period_ends() -> None:
+    m, n = start_long(sunset=t(18, 15))
+    run_clock(m, t(20))
+    check(n, Expect(1, 1, 0, alert_time=t(18, 15)))
+    assert (
+        "6:15 pm" in n.of("checkin_reminder")[0].body
+    )  # the reminder gives the real time
+
+
+def test_sunset_after_the_grace_period_changes_nothing() -> None:
+    m, n = start_long(sunset=t(20, 20))
+    run_clock(m, t(21))
+    check(n, Expect(1, 1, 0, alert_time=t(19)))
+
+
+def test_never_alert_before_the_planned_return_even_after_sunset() -> None:
+    # A plan back after sunset shouldn't pass Safety, but if it happens, alert at the return.
+    m, n = start_long(sunset=t(16), back=t(17))
+    run_clock(m, t(20))
+    check(n, Expect(1, 1, 0, alert_time=t(17)))
+
+
+def test_sunset_must_have_a_time_zone() -> None:
+    with pytest.raises(CheckInError, match="time zone"):
+        start_long(sunset=datetime(2027, 7, 15, 20))
