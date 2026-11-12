@@ -15,6 +15,7 @@ Writes to data/clean/:
 import csv
 import json
 import math
+from datetime import date, timedelta
 
 from common import CAMPGROUNDS, ROOT
 
@@ -80,6 +81,36 @@ def write_csv(path, rows: list[dict]):
         writer.writeheader()
         for row in rows:
             writer.writerow({k: "" if v is None else v for k, v in row.items()})
+
+
+# ---------- peak-season dates ----------
+
+PEAK_YEAR = 2027  # the year our trips are planned for; peak dates are computed for it
+
+
+def nth_weekday(year: int, month: int, weekday: int, n: int) -> date:
+    """The n-th given weekday (Mon=0) of a month; n=-1 means the last one."""
+    if n > 0:
+        first = date(year, month, 1)
+        return first + timedelta(days=(weekday - first.weekday()) % 7 + 7 * (n - 1))
+    last = (
+        date(year, month + 1, 1) - timedelta(days=1)
+        if month < 12
+        else date(year, 12, 31)
+    )
+    return last - timedelta(days=(last.weekday() - weekday) % 7)
+
+
+def rule_date(rule: str, year: int) -> date:
+    """Turn a peak_rule value ('05-01', 'friday_before_memorial_day', 'columbus_day') into a date."""
+    if rule == "friday_before_memorial_day":
+        return nth_weekday(year, 5, 0, -1) - timedelta(
+            days=3
+        )  # Memorial Day = last Mon in May
+    if rule == "columbus_day":
+        return nth_weekday(year, 10, 0, 2)  # 2nd Monday in October
+    month, day = (int(x) for x in rule.split("-"))
+    return date(year, month, day)
 
 
 # ---------- build ----------
@@ -150,6 +181,13 @@ def main() -> None:
             "stay_limit_peak_nights": stay["peak_nights"],
             "stay_limit_peak_period": stay["peak_period"],
             "stay_limit_peak_scope": stay["peak_scope"],
+            "stay_limit_peak_scope_code": stay["peak_scope_code"],
+            "stay_limit_peak_start": rule_date(
+                stay["peak_rule"]["start"], PEAK_YEAR
+            ).isoformat(),
+            "stay_limit_peak_end": rule_date(
+                stay["peak_rule"]["end"], PEAK_YEAR
+            ).isoformat(),
             "stay_limit_year_nights": stay["year_nights"],
             "reservation_rules": (nps.get("reservationInfo") or "").strip(),
             "sites_total_nps": to_int((nps.get("campsites") or {}).get("totalSites")),
@@ -179,6 +217,9 @@ def main() -> None:
             "stay_limit_peak_nights": manual_src,
             "stay_limit_peak_period": manual_src,
             "stay_limit_peak_scope": manual_src,
+            "stay_limit_peak_scope_code": manual_src,
+            "stay_limit_peak_start": manual_src,
+            "stay_limit_peak_end": manual_src,
             "stay_limit_year_nights": manual_src,
         }
         for field in row:
@@ -352,6 +393,10 @@ def quality_report(checks: list[dict], campsites: list[dict]) -> str:
         "  regular sites $30). The full list is in `fee_details`.",
         "- **Stay limits** are not in either API. They were copied by hand from the official pages listed in",
         "  `data/manual/stay_limits.json` and must be re-checked if the parks change their rules.",
+        f"- **Peak-season dates** (`stay_limit_peak_start` / `_end`) are computed for {PEAK_YEAR} from the",
+        "  rule in `stay_limits.json` (Acadia: Friday before Memorial Day to Columbus Day).",
+        "  `stay_limit_peak_scope_code` says which stays count: `park` (all Acadia campgrounds) or",
+        "  `valley_and_wawona` (all Yosemite Valley and Wawona campgrounds). The year limit counts the whole park.",
         "- **Seasonal closures** come from the NPS listing and change every year; refresh before relying on them.",
     ]
     return "\n".join(lines) + "\n"

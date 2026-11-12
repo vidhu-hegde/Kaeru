@@ -18,6 +18,9 @@ campgrounds,232447,closed_to,NPS API,https://developer.nps.gov/api/v1/campground
 campgrounds,232447,stay_limit_peak_nights,Yosemite NPS camping regulations page,https://www.nps.gov/yose/planyourvisit/campregs.htm,checked by hand 2026-11-10
 campgrounds,232447,stay_limit_peak_period,Yosemite NPS camping regulations page,https://www.nps.gov/yose/planyourvisit/campregs.htm,checked by hand 2026-11-10
 campgrounds,232447,stay_limit_peak_scope,Yosemite NPS camping regulations page,https://www.nps.gov/yose/planyourvisit/campregs.htm,checked by hand 2026-11-10
+campgrounds,232447,stay_limit_peak_scope_code,Yosemite NPS camping regulations page,https://www.nps.gov/yose/planyourvisit/campregs.htm,checked by hand 2026-11-10
+campgrounds,232447,stay_limit_peak_start,Yosemite NPS camping regulations page,https://www.nps.gov/yose/planyourvisit/campregs.htm,checked by hand 2026-11-10
+campgrounds,232447,stay_limit_peak_end,Yosemite NPS camping regulations page,https://www.nps.gov/yose/planyourvisit/campregs.htm,checked by hand 2026-11-10
 campgrounds,232447,stay_limit_year_nights,Yosemite NPS camping regulations page,https://www.nps.gov/yose/planyourvisit/campregs.htm,checked by hand 2026-11-10
 campgrounds,232447,reservation_rules,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
 campgrounds,232447,sites_total_nps,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
@@ -47,6 +50,9 @@ campgrounds,232449,closed_to,NPS API,https://developer.nps.gov/api/v1/campground
 campgrounds,232449,stay_limit_peak_nights,Yosemite NPS camping regulations page,https://www.nps.gov/yose/planyourvisit/campregs.htm,checked by hand 2026-11-10
 campgrounds,232449,stay_limit_peak_period,Yosemite NPS camping regulations page,https://www.nps.gov/yose/planyourvisit/campregs.htm,checked by hand 2026-11-10
 campgrounds,232449,stay_limit_peak_scope,Yosemite NPS camping regulations page,https://www.nps.gov/yose/planyourvisit/campregs.htm,checked by hand 2026-11-10
+campgrounds,232449,stay_limit_peak_scope_code,Yosemite NPS camping regulations page,https://www.nps.gov/yose/planyourvisit/campregs.htm,checked by hand 2026-11-10
+campgrounds,232449,stay_limit_peak_start,Yosemite NPS camping regulations page,https://www.nps.gov/yose/planyourvisit/campregs.htm,checked by hand 2026-11-10
+campgrounds,232449,stay_limit_peak_end,Yosemite NPS camping regulations page,https://www.nps.gov/yose/planyourvisit/campregs.htm,checked by hand 2026-11-10
 campgrounds,232449,stay_limit_year_nights,Yosemite NPS camping regulations page,https://www.nps.gov/yose/planyourvisit/campregs.htm,checked by hand 2026-11-10
 campgrounds,232449,reservation_rules,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
 campgrounds,232449,sites_total_nps,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
@@ -76,6 +82,9 @@ campgrounds,232508,closed_to,NPS API,https://developer.nps.gov/api/v1/campground
 campgrounds,232508,stay_limit_peak_nights,Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages),https://www.recreation.gov/camping/campgrounds/232508,checked by hand 2026-11-10
 campgrounds,232508,stay_limit_peak_period,Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages),https://www.recreation.gov/camping/campgrounds/232508,checked by hand 2026-11-10
 campgrounds,232508,stay_limit_peak_scope,Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages),https://www.recreation.gov/camping/campgrounds/232508,checked by hand 2026-11-10
+campgrounds,232508,stay_limit_peak_scope_code,Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages),https://www.recreation.gov/camping/campgrounds/232508,checked by hand 2026-11-10
+campgrounds,232508,stay_limit_peak_start,Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages),https://www.recreation.gov/camping/campgrounds/232508,checked by hand 2026-11-10
+campgrounds,232508,stay_limit_peak_end,Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages),https://www.recreation.gov/camping/campgrounds/232508,checked by hand 2026-11-10
 campgrounds,232508,stay_limit_year_nights,Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages),https://www.recreation.gov/camping/campgrounds/232508,checked by hand 2026-11-10
 campgrounds,232508,reservation_rules,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
 campgrounds,232508,sites_total_nps,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
@@ -105,6 +114,9 @@ campgrounds,234674,closed_to,NPS API,https://developer.nps.gov/api/v1/campground
 campgrounds,234674,stay_limit_peak_nights,Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages),https://www.recreation.gov/camping/campgrounds/232508,checked by hand 2026-11-10
 campgrounds,234674,stay_limit_peak_period,Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages),https://www.recreation.gov/camping/campgrounds/232508,checked by hand 2026-11-10
 campgrounds,234674,stay_limit_peak_scope,Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages),https://www.recreation.gov/camping/campgrounds/232508,checked by hand 2026-11-10
+campgrounds,234674,stay_limit_peak_scope_code,Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages),https://www.recreation.gov/camping/campgrounds/232508,checked by hand 2026-11-10
+campgrounds,234674,stay_limit_peak_start,Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages),https://www.recreation.gov/camping/campgrounds/232508,checked by hand 2026-11-10
+campgrounds,234674,stay_limit_peak_end,Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages),https://www.recreation.gov/camping/campgrounds/232508,checked by hand 2026-11-10
 campgrounds,234674,stay_limit_year_nights,Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages),https://www.recreation.gov/camping/campgrounds/232508,checked by hand 2026-11-10
 campgrounds,234674,reservation_rules,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
 campgrounds,234674,sites_total_nps,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
