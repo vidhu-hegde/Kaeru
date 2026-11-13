@@ -1,5 +1,5 @@
 {
-  "schema_version": "2.0.0",
+  "schema_version": "2.1.0",
   "park_code": "yose",
   "date": "2027-06-12",
   "temp_high_f": 78.0,
@@ -46,6 +46,10 @@
     "daylight_minutes": {
       "source": "mcp:math_tools (sun position)",
       "fetched_at": "2026-11-11T16:00:30Z"
+    },
+    "hourly": {
+      "source": "nws",
+      "fetched_at": "2026-11-11T16:00:00Z"
     }
   },
   "closures": [
@@ -63,5 +67,28 @@
       "campground_id": null
     }
   ],
-  "forecast_available": true
+  "forecast_available": true,
+  "hourly": [
+    {
+      "time": "2027-06-12T08:00:00-07:00",
+      "temp_f": 58.0,
+      "precip_chance_pct": 5,
+      "thunder_chance_pct": 0,
+      "wind_mph": 4.0
+    },
+    {
+      "time": "2027-06-12T09:00:00-07:00",
+      "temp_f": 64.0,
+      "precip_chance_pct": 10,
+      "thunder_chance_pct": 0,
+      "wind_mph": 5.0
+    },
+    {
+      "time": "2027-06-12T10:00:00-07:00",
+      "temp_f": 70.0,
+      "precip_chance_pct": 10,
+      "thunder_chance_pct": 5,
+      "wind_mph": 6.0
+    }
+  ]
 }

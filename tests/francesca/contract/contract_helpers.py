@@ -19,6 +19,7 @@ EXAMPLES = {
     "review_result": "ReviewResult",
     "user_profile": "UserProfile",
     "contact": "Contact",
+    "confirmation_result": "ConfirmationResult",
     "event": "Event",
 }
 
