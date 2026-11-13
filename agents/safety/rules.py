@@ -47,6 +47,10 @@ FORECAST_DAYS = 7
 # sends these straight to the user ("data may be out of date") instead of using review rounds.
 NOT_FIXABLE = frozenset({"data_fresh"})
 
+# A passing rule can carry a warning for the user in its values (no schema change needed).
+# Icy trail without a cliff edge: the hike is allowed, with a note about footing and gear.
+ICY_WARNING = "icy_footing"
+
 # Fitness ladder (NPS Shenandoah difficulty score). Index 4 = no limit, very_good only.
 LADDER = (50.0, 100.0, 150.0, 200.0, math.inf)
 START_STEP = {"beginner": 0, "moderate": 1, "good": 2, "very_good": 4}
@@ -261,22 +265,24 @@ def season(trail: Trail, day: date) -> RuleResult:
 
 
 def icy(trail: Trail, day: date, profile: Profile) -> RuleResult:
-    at_risk = (
-        trail.cliff_exposure
-        or profile.fitness_level == "beginner"
-        or profile.rarely_hikes
-    )
-    return RuleResult(
-        "icy",
-        not (day.month in trail.icy_months and at_risk),
-        {
-            "month": day.month,
-            "icy_months": _months_text(trail.icy_months),
-            "cliff_exposure": int(trail.cliff_exposure),
-            "fitness_level": profile.fitness_level,
-            "experience": profile.experience,
-        },
-    )
+    """Ice next to a cliff edge flags for everyone. Ice elsewhere passes with a warning.
+
+    Beginners are not blocked from icy valley walks (Supriya, Nov 12): they get a warning
+    about footing and gear instead. Hard icy trails are still kept from beginners by the
+    fitness rules, not by this one.
+    """
+    icy_now = day.month in trail.icy_months
+    values: dict[str, Value] = {
+        "month": day.month,
+        "icy_months": _months_text(trail.icy_months),
+        "cliff_exposure": int(trail.cliff_exposure),
+        "fitness_level": profile.fitness_level,
+        "experience": profile.experience,
+    }
+    blocked = icy_now and trail.cliff_exposure
+    if icy_now and not blocked:
+        values["warning"] = ICY_WARNING
+    return RuleResult("icy", not blocked, values)
 
 
 def heat(hike: HikeLike, c: ConditionsLike) -> RuleResult:

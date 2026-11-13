@@ -13,10 +13,10 @@ from datetime import date, datetime, timedelta, timezone
 import pytest
 
 from agents.safety import rules
-from agents.safety.checker import check_plan
-from agents.safety.explain import explain, explain_result
+from agents.safety.checker import SafetyCheck, check_plan
+from agents.safety.explain import explain, explain_result, warnings_text
 from agents.safety.plan import Closure, Conditions, Hike, HikeDay, Provenance
-from agents.safety.rules import Profile
+from agents.safety.rules import Profile, RuleResult
 from agents.safety.trails import Trail, difficulty_score
 
 TZ = timezone(timedelta(hours=-7))
@@ -229,16 +229,24 @@ def test_season_closed_and_uncertain_months_flag() -> None:
 @pytest.mark.parametrize(
     ("trail", "profile", "passed"),
     [
+        # Ice without a cliff edge passes for everyone, with a warning (Nov 12 change).
         (FLAT, GOOD, True),
-        (FLAT, BEGINNER, False),
-        (FLAT, Profile("good", "rarely"), False),
+        (FLAT, BEGINNER, True),
+        (FLAT, Profile("good", "rarely"), True),
+        # Ice next to a cliff edge flags for everyone.
         (CLIFF, VERY_GOOD, False),
+        (CLIFF, BEGINNER, False),
     ],
 )
 def test_icy(trail: Trail, profile: Profile, passed: bool) -> None:
     icy_trail = replace(trail, icy_months=frozenset({12}))
-    assert rules.icy(icy_trail, date(2026, 12, 3), profile).passed is passed
-    assert rules.icy(icy_trail, DAY, profile).passed  # July: not icy
+    result = rules.icy(icy_trail, date(2026, 12, 3), profile)
+    assert result.passed is passed
+    # A pass in an icy month always carries the footing warning; a flag never does.
+    assert ("warning" in result.values) is passed
+    july = rules.icy(icy_trail, DAY, profile)  # July: not icy
+    assert july.passed
+    assert "warning" not in july.values
 
 
 # ---- heat, wind, altitude, tide --------------------------------------------------------
@@ -310,6 +318,27 @@ def test_safe_plan_passes_with_no_explanation() -> None:
     assert check.status == "pass" and check.flags == [] and explain(check) is None
     # every rule ran once for the day or the hike
     assert len(check.rule_results) == 13
+
+
+def test_icy_warning_is_shown_but_does_not_flag() -> None:
+    icy_flat = replace(FLAT, icy_months=frozenset({12}))
+    dec = date(2026, 12, 3)
+    result = RuleResult(
+        "icy",
+        True,
+        {"date": dec.isoformat(), "trail_id": "t-flat"}
+        | rules.icy(icy_flat, dec, BEGINNER).values,
+    )
+    check = SafetyCheck("pass", (result,))
+    assert check.flags == [] and explain(check) is None
+    assert check.warnings == [result]
+    text = warnings_text(check) or ""
+    assert "traction spikes" in text and "new to hiking" in text
+    # a good hiker gets the gear advice without the beginner sentence
+    good = RuleResult("icy", True, rules.icy(icy_flat, dec, GOOD).values)
+    text = warnings_text(SafetyCheck("pass", (good,))) or ""
+    assert "traction spikes" in text and "new to hiking" not in text
+    assert warnings_text(SafetyCheck("pass", ())) is None
 
 
 def test_missing_conditions_flags_never_passes() -> None:

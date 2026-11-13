@@ -29,7 +29,7 @@ Each rule lists:
 | `technical_trail` | Iron-rung trails | technical trail and (fitness below `good`, or rarely hikes, or rain ≥ 30%) | NPS trail notes; team choice |
 | `closure` | Trail is open (announced) | an active NPS closure matches the trail on the hike date | NPS alerts |
 | `season` | Trail is open (usual season) | hike month is in the trail's usual or possible closure months | NPS (via `trails.csv`) |
-| `icy` | Ice and snow | hike month is an icy month and (trail has cliff exposure, or hiker is a beginner or rarely hikes) | NPS (via `trails.csv`); team choice |
+| `icy` | Ice and snow | hike month is an icy month and the trail has cliff exposure (other icy trails pass with a gear warning) | NPS (via `trails.csv`); team choice |
 | `heat` | Not too hot | high ≥ 90°F and hike over 2 h, or high ≥ 103°F | NWS heat index categories |
 | `wind` | Not too windy | wind ≥ 30 mph on a cliff- or storm-exposed trail | Team choice |
 | `altitude` | High trails for beginners | trail tops out ≥ 8,000 ft and hiker is `beginner` | CDC (altitude illness threshold) |
@@ -165,15 +165,22 @@ exactly when all rule results passed).
 ### `icy` — ice and snow
 
 - **Rule:** NPS warns of ice on many Yosemite trails in winter. Icy rock next to a drop is
-  dangerous for anyone; icy paths are risky for beginners.
-- **Flag when:** the hike month is in `trails.csv icy_months` **and** any of:
-  `cliff_exposure = True`; fitness is `beginner`; experience is "Rarely or never".
+  dangerous for anyone. Icy paths without a drop are harder, not forbidden.
+- **Flag when:** the hike month is in `trails.csv icy_months` **and** `cliff_exposure = True`.
+- **Warn (pass) when:** the hike month is icy and there is no cliff edge. The result passes
+  and records `warning = icy_footing`; the app shows: wear shoes with good grip or traction
+  spikes, expect slow and slippery sections, turn back if it feels unsafe. Beginners and
+  people who rarely hike get one extra sentence to take extra care.
 - **Reads:** `trails.csv icy_months`, `cliff_exposure`; profile; `HikeDay.date`.
-- **Records:** `month`, `icy_months`, `cliff_exposure`, `fitness_level`, `experience`.
+- **Records:** `month`, `icy_months`, `cliff_exposure`, `fitness_level`, `experience`, and
+  `warning` when it warns.
 - **Source:** NPS ice and snow warnings (via `trails.csv`). Who is allowed on icy trails is a
   team choice.
-- **Why not flag every icy trail:** most Yosemite Valley trails are icy in December. Flagging
-  them all would leave no hikes for the Dec 3 demo and over-block flat valley walks.
+- **Why beginners are not blocked (change, Nov 12):** most Yosemite Valley trails are icy in
+  December, so blocking beginners left them **no hikes at all** on Dec 3, even a flat 0.9 mi
+  boardwalk (Cook's Meadow). People do walk these in winter with the right shoes, so a
+  warning fits better than a block. Hard icy trails are still kept from beginners by the
+  fitness rules. Trip `U16` became `S18` (pass with a warning).
 
 ### `heat` — not too hot
 
@@ -265,6 +272,8 @@ comment on the right pull request or an issue for its owner.
    Planner's job after a flag (CLAUDE.md: Safety decides, the Planner fixes).
 2. **Warnings that shouldn't block.** For example, a hike that passes but is close to
    sunset. Proposal: none in v1. Every rule above flags or passes; nothing in between.
+   **Update Nov 12:** one exception, `icy` on a trail without a cliff edge passes with a
+   gear warning (see the rule). It still counts as a pass in `SafetyResult`.
 3. **Team-choice numbers:** who may hike icy trails, uncertain months counted as closed, 60 min daylight, 40% rain on exposed trails, 30% rain on
    technical trails, 30 mph wind, 2 h in heat, 6 h data age, the band per fitness level and
    the one-step daily allowance.

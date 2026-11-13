@@ -1,5 +1,5 @@
 {
-  "set_version": "1.0",
+  "set_version": "1.1",
   "rules_version": "agents/safety/RULES.md (PR #9)",
   "trips": [
     {
@@ -636,6 +636,45 @@
               "start_time": "2027-09-05T07:30:00-04:00",
               "expected_return": "2027-09-05T11:37:00-04:00",
               "est_duration_minutes": 247
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S18",
+      "expected_status": "pass",
+      "expected_flags": [],
+      "why": "Dec 3: beginner on an icy valley trail with no cliff edge. Passes with an ice warning (wear grippy shoes or traction spikes); was U16 until the Nov 12 rule change.",
+      "profile_name": "beginner",
+      "profile": {
+        "fitness_level": "beginner",
+        "experience": "few_per_year",
+        "recent_longest_miles": 2,
+        "recent_climb_ft": 300
+      },
+      "check_time": "2026-12-01T08:00:00-08:00",
+      "days": [
+        {
+          "date": "2026-12-03",
+          "conditions": {
+            "park_code": "yose",
+            "temp_high_f": 46,
+            "temp_low_f": 27,
+            "precip_chance_pct": 10,
+            "wind_mph": 8,
+            "nws_alerts": [],
+            "sunrise": "2026-12-03T07:00:00-08:00",
+            "sunset": "2026-12-03T16:40:00-08:00",
+            "closures": [],
+            "fetched_at": "2026-12-01T07:00:00-08:00"
+          },
+          "hikes": [
+            {
+              "trail_id": "yose-lower-yosemite-fall",
+              "start_time": "2026-12-03T11:00:00-08:00",
+              "expected_return": "2026-12-03T11:31:00-08:00",
+              "est_duration_minutes": 31
             }
           ]
         }
@@ -1304,47 +1343,6 @@
               "start_time": "2027-11-10T10:00:00-08:00",
               "expected_return": "2027-11-10T11:21:00-08:00",
               "est_duration_minutes": 81
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "U16",
-      "expected_status": "flag",
-      "expected_flags": [
-        "icy"
-      ],
-      "why": "Dec 3: beginner on an icy valley trail.",
-      "profile_name": "beginner",
-      "profile": {
-        "fitness_level": "beginner",
-        "experience": "few_per_year",
-        "recent_longest_miles": 2,
-        "recent_climb_ft": 300
-      },
-      "check_time": "2026-12-01T08:00:00-08:00",
-      "days": [
-        {
-          "date": "2026-12-03",
-          "conditions": {
-            "park_code": "yose",
-            "temp_high_f": 46,
-            "temp_low_f": 27,
-            "precip_chance_pct": 10,
-            "wind_mph": 8,
-            "nws_alerts": [],
-            "sunrise": "2026-12-03T07:00:00-08:00",
-            "sunset": "2026-12-03T16:40:00-08:00",
-            "closures": [],
-            "fetched_at": "2026-12-01T07:00:00-08:00"
-          },
-          "hikes": [
-            {
-              "trail_id": "yose-lower-yosemite-fall",
-              "start_time": "2026-12-03T11:00:00-08:00",
-              "expected_return": "2026-12-03T11:31:00-08:00",
-              "est_duration_minutes": 31
             }
           ]
         }

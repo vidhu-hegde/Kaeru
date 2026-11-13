@@ -52,8 +52,7 @@ TEMPLATES: dict[str, Callable[[dict[str, Value]], str]] = {
         f"{_trail(v)} is usually closed, or may be closed, in month {v['month']}."
     ),
     "icy": lambda v: (
-        f"{_trail(v)} is often icy in month {v['month']}, which is unsafe "
-        + ("next to cliff edges." if v["cliff_exposure"] else "for your experience.")
+        f"{_trail(v)} is often icy in month {v['month']}, which is unsafe next to cliff edges."
     ),
     "heat": lambda v: (
         f"The high is {v['temp_high_f']} F and {_trail(v)} takes about "
@@ -85,6 +84,28 @@ TEMPLATES: dict[str, Callable[[dict[str, Value]], str]] = {
 
 def explain_result(result: RuleResult) -> str:
     return TEMPLATES[result.rule_id](result.values)
+
+
+WARNINGS: dict[str, Callable[[dict[str, Value]], str]] = {
+    "icy_footing": lambda v: (
+        f"{_trail(v)} may be icy in month {v['month']}. Wear shoes with good grip or "
+        "traction spikes, expect slow and slippery sections, and turn back if it feels unsafe."
+        + (
+            " Take extra care: icy paths are harder when you're new to hiking."
+            if v.get("fitness_level") == "beginner" or v.get("experience") == "rarely"
+            else ""
+        )
+    ),
+}
+
+
+def warnings_text(check: SafetyCheck) -> str | None:
+    """One sentence per warning on a passing rule (e.g. icy footing), or None if there are none.
+
+    Shown to the user with the plan. Fixed templates, so every number came from code.
+    """
+    notes = [WARNINGS[str(r.values["warning"])](r.values) for r in check.warnings]
+    return " ".join(notes) or None
 
 
 def explain(check: SafetyCheck) -> str | None:
