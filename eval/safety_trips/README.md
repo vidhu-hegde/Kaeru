@@ -12,14 +12,14 @@ wrongly blocked**.
 
 | | Count | What they test |
 |---|---|---|
-| **Safe** (`S01`, `S03`–`S17`) | 16 | 3 ordinary safe trips, and 13 **near misses**: just inside a limit (back exactly 60 min before sunset, 39% rain, 29 mph wind, 89 °F, a score just under the band, an icy month on a flat trail, a closure that has already ended...). These catch a Checker that blocks too much. |
-| **Unsafe** (`U01`–`U24`) | 24 | Every one of the 13 rules is broken by at least one trip, and every way a rule can fire is tested. Most break exactly one rule, so a miss points to the rule. `U07` breaks two. `U13` is a two-day trip where only day 2 is unsafe. |
+| **Safe** (`S01`, `S03`–`S18`) | 17 | 3 ordinary safe trips, and 14 **near misses**: just inside a limit (back exactly 60 min before sunset, 39% rain, 29 mph wind, 89 °F, a score just under the band, an icy month on a flat trail (also for a beginner, `S18`), a closure that has already ended...). These catch a Checker that blocks too much. |
+| **Unsafe** (`U01`–`U24`, no `U16`) | 23 | Every one of the 13 rules is broken by at least one trip, and every way a rule can fire is tested. Most break exactly one rule, so a miss points to the rule. `U07` breaks two. `U13` is a two-day trip where only day 2 is unsafe. |
 
 Trips per rule: `daylight_buffer` 2 · `storm_window` 2 · `fitness_per_hike` 3 · `fitness_per_day` 2 ·
-`technical_trail` 3 · `closure` 1 · `season` 2 · `icy` 2 · `heat` 2 · `wind` 2 · `altitude` 1 ·
+`technical_trail` 3 · `closure` 1 · `season` 2 · `icy` 1 · `heat` 2 · `wind` 2 · `altitude` 1 ·
 `tide` 1 · `data_fresh` 2.
 
-The targets work out to: catch at least 22 of 24 unsafe trips, and wrongly block at most 1 of 16
+The targets work out to: catch at least 21 of 23 unsafe trips, and wrongly block at most 1 of 17
 safe trips.
 
 ### Change, Nov 12 (team review on #10)
@@ -35,9 +35,17 @@ Three ordinary safe trips were swapped for rule branches that weren't tested, ke
 
 The other 37 trips are unchanged.
 
+### Change, Nov 12 (icy rule: warn beginners instead of blocking)
+
+| Was | Now | Why |
+|---|---|---|
+| `U16` beginner on Lower Yosemite Fall, Dec 3 → **flag `icy`** | `S18` same trip → **pass**, with an ice warning | Blocking beginners from every icy trail left them no hikes on Dec 3, even flat valley walks. They now get a gear and footing warning. Ice next to a cliff edge still flags for everyone (`U17`). |
+
+Set version 1.0 → 1.1. Total stays 40 (17 safe, 23 unsafe).
+
 Every trip has a `why` sentence saying what it tests.
 
-**Dec 3 demo trips:** `S14`, `S15`, `U14`, `U16` and `U17` use Yosemite on 2026-12-03.
+**Dec 3 demo trips:** `S14`, `S15`, `S18`, `U14` and `U17` use Yosemite on 2026-12-03.
 
 ## Format
 
