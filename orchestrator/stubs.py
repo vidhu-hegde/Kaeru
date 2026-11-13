@@ -252,6 +252,7 @@ class StubCheckIn:
         park_name: str,
         trailhead: str,
         start_time: datetime,
+        sunset: datetime,
         now: datetime,
     ) -> CheckIn:
         if not contacts:

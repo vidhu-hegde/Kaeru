@@ -27,7 +27,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 from pydantic import ValidationError
 
-from schemas import Provenance, Reservation
+from schemas import ConfirmedFields, Provenance, Reservation
 
 from . import guard
 from .agents import Agents, DataUnavailable, PlannerRequest
@@ -140,6 +140,20 @@ class PlanningGraph:
                 EscalationReason.AGENT_ERROR,
                 {"agent": "confirmation_reader", "error": "wrong trip_id"},
             )
+        if result.status == "ask_user" and result.missing:
+            # The email was readable but incomplete. Show what was found and let the user fill in
+            # the rest; the Reservation is built only once all six fields are there.
+            pending = PendingConfirmation(
+                trip_id=state["trip_id"],
+                fields=result.fields.model_dump(
+                    mode="json", include=result.fields.found()
+                ),
+                source_text=result.source_text,
+                unconfirmed=Reservation.CONFIRMABLE,
+                missing=result.missing,
+            )
+            path = _Path(state["status"]).to(S.AWAITING_CONFIRMATION)
+            return {"reader": result, "pending": pending, **path.update()}
         if result.status != "ok" or result.missing:
             return self._escalate(
                 state,
@@ -178,23 +192,28 @@ class PlanningGraph:
 
     def await_confirmation(self, state: PlanningState) -> dict[str, Any]:
         """HUMAN APPROVAL. Pauses the graph until the user confirms every field."""
-        reservation = state["reservation"]
-        if reservation.is_fully_confirmed:
+        reservation = state.get("reservation")  # None while fields are still missing
+        if reservation is not None and reservation.is_fully_confirmed:
             return {}
+        if reservation is None and state.get("pending") is None:
+            return self._escalate(
+                state, EscalationReason.FIELD_INVALID, {"problem": "nothing to confirm"}
+            )
         rounds = state.get("confirm_rounds", 0) + 1
         if rounds > MAX_CONFIRM_ROUNDS:
             return self._escalate(
                 state, EscalationReason.FIELD_INVALID, {"rounds": str(rounds)}
             )
+        assert reservation is not None or state.get("pending") is not None
         pending = state.get("pending") or PendingConfirmation(
             trip_id=state["trip_id"],
-            fields=reservation.model_dump(
+            fields=reservation.model_dump(  # type: ignore[union-attr]
                 mode="json", include=set(Reservation.CONFIRMABLE)
             ),
             unconfirmed=tuple(
                 f
                 for f in Reservation.CONFIRMABLE
-                if f not in reservation.user_confirmed_fields
+                if f not in reservation.user_confirmed_fields  # type: ignore[union-attr]
             ),
         )
         answer = interrupt(pending.model_dump(mode="json"))  # <- the graph stops here
@@ -214,27 +233,50 @@ class PlanningGraph:
             for k, v in dict(answer.get("corrections", {})).items()
             if k in Reservation.CONFIRMABLE
         }
-        confirmed = set(reservation.user_confirmed_fields) | said
+        if reservation is not None:
+            data = reservation.model_dump(mode="json")
+            before = set(reservation.user_confirmed_fields)
+        else:  # some fields are still missing: start from what the Reader found
+            data = dict(pending.fields)
+            before = {f for f in pending.fields if f not in pending.unconfirmed}
+        data.update(corrections)
+        confirmed = {f for f in before | said if f in data}
         confirmed -= (
             set(corrections) - said
         )  # a corrected field must be confirmed again
-        data = reservation.model_dump(mode="json")
-        data.update(corrections)
-        data["user_confirmed_fields"] = [
-            f for f in Reservation.CONFIRMABLE if f in confirmed
-        ]
+        found = {f: data[f] for f in Reservation.CONFIRMABLE if f in data}
         try:
-            updated = Reservation.model_validate(data)
+            ConfirmedFields.model_validate(found)  # a bad value is asked about again
+            missing = tuple(f for f in Reservation.CONFIRMABLE if f not in found)
+            if missing:
+                updated = None
+            else:
+                data["user_confirmed_fields"] = [
+                    f for f in Reservation.CONFIRMABLE if f in confirmed
+                ]
+                if reservation is None:
+                    data["trip_id"] = state["trip_id"]
+                    data["provenance"] = Provenance(
+                        source="confirmation reader and user", fetched_at=self.clock()
+                    ).model_dump(mode="json")
+                updated = Reservation.model_validate(data)
         except ValidationError:
             return {"confirm_rounds": rounds}  # an invalid correction: ask again
-        unconfirmed = tuple(f for f in Reservation.CONFIRMABLE if f not in confirmed)
         new_pending = PendingConfirmation(
             trip_id=state["trip_id"],
-            fields=updated.model_dump(
-                mode="json", include=set(Reservation.CONFIRMABLE)
-            ),
+            fields=found,
             source_text=pending.source_text,
-            unconfirmed=unconfirmed,
+            unconfirmed=tuple(f for f in Reservation.CONFIRMABLE if f not in confirmed),
+            missing=missing,
+        )
+        if updated is None:
+            return {"pending": new_pending, "confirm_rounds": rounds}
+        new_pending = new_pending.model_copy(
+            update={
+                "fields": updated.model_dump(
+                    mode="json", include=set(Reservation.CONFIRMABLE)
+                )
+            }
         )
         return {
             "reservation": updated,
@@ -486,9 +528,10 @@ class PlanningGraph:
     def _after_confirm(state: PlanningState) -> str:
         if state.get("cancelled") or state.get("escalation"):
             return END
+        reservation = state.get("reservation")
         return (
             "confirmed"
-            if state["reservation"].is_fully_confirmed
+            if reservation is not None and reservation.is_fully_confirmed
             else "await_confirmation"
         )
 

@@ -65,6 +65,9 @@ class PendingConfirmation(Part):
     fields: dict[str, Any]
     source_text: dict[str, str] = Field(default_factory=dict)
     unconfirmed: tuple[str, ...]
+    missing: tuple[
+        str, ...
+    ] = ()  # fields the Reader did not find: the user fills these in
 
 
 class Escalation(Part):

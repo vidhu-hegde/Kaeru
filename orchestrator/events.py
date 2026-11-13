@@ -106,6 +106,19 @@ assert set(EVENT_TRIGGERS) == set(EVENT_PAYLOADS), (
 )
 
 
+def opening_found_event(opening: Opening, trip_id: str, now: datetime) -> Event:
+    """The event for one opening. `first_seen_at` is in the id: the same opening seen again on
+    the next poll is a duplicate, but a site that was taken and later reopens is a new opening."""
+    return make_event(
+        "OpeningFound",
+        opening,
+        correlation_id=trip_id,
+        producer="availability_monitor",
+        now=now,
+        seq=f"{opening.opening_id}|{opening.first_seen_at.isoformat()}",
+    )
+
+
 def make_event(
     event_type: str,
     payload: Opening

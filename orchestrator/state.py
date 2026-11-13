@@ -77,7 +77,9 @@ class TripRecord:
     escalation: Escalation | None = None
     pending: PendingConfirmation | None = None
     check_ins: dict[str, CheckIn] = field(default_factory=dict)  # by hike_ref
-    seen_openings: set[str] = field(default_factory=set)  # opening_ids already alerted
+    conditions: tuple[
+        Conditions, ...
+    ] = ()  # the days of the current plan (sun times for check-in)
     runs: int = 0  # planning runs so far (a re-plan starts a new graph thread)
     history: list[tuple[datetime, TripStatus]] = field(default_factory=list)
     created_at: datetime | None = None

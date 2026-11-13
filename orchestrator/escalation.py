@@ -54,8 +54,10 @@ _TEXT: dict[EscalationReason, tuple[str, tuple[TripStatus, ...]]] = {
     ),
     EscalationReason.STALE_DATA: _entry(
         (
-            "Some of our weather or park information may be out of date, so we paused "
-            "planning instead of guessing. Please try again a little later."
+            "We could not get up-to-date weather or park information, so we paused "
+            "planning instead of guessing. If your trip is still months away, there may be "
+            "no forecast for your dates yet; we will check your plan again about a week "
+            "before you go. Otherwise, please try again a little later."
         ),
         S.PLANNING,
         S.CANCELLED,

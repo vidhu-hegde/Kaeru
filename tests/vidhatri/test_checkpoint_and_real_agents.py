@@ -21,6 +21,7 @@ from orchestrator import (
 from orchestrator.adapters import CheckInAdapter, ReviewerAdapter
 from orchestrator.checkpoint import in_memory_saver, make_serde
 from orchestrator.graph import PlanningGraph
+from orchestrator.service import WrongStatus
 from orchestrator.stubs import StubPlanner
 
 S = TripStatus
@@ -225,6 +226,24 @@ def test_start_hike_through_the_real_monitor():
     assert [c.name for c in record.contacts] == ["Mom"]
     assert record.details.hiker_name == "Alex"
     assert trip.check_ins[REF].status == "pending"
+
+
+def test_the_days_sunset_reaches_the_real_monitor():
+    """Contacts must hear by sunset at the latest, so the monitor needs that day's sunset."""
+    orch, _, monitor, _ = real_checkin_orch()
+    trip = to_plan_ready(orch)
+    day = next(d for d in trip.plan.days if f"{d.date.isoformat()}|" in REF)
+    expected = next(c for c in trip.conditions if c.date == day.date).sunset
+    orch.start_hike("t-1", REF)
+    assert monitor.store.get(REF).sunset == expected
+
+
+def test_a_hike_cannot_start_without_sun_times_for_its_day():
+    orch, _, _, _ = real_checkin_orch()
+    trip = to_plan_ready(orch)
+    trip.conditions = ()
+    with pytest.raises(WrongStatus, match="sun times"):
+        orch.start_hike("t-1", REF)
 
 
 def test_a_late_hiker_is_alerted_even_though_nothing_waits_for_the_user():

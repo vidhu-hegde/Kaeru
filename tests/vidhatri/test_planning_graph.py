@@ -182,33 +182,84 @@ def test_a_reader_cannot_confirm_fields_for_the_user(make):
     assert agents.planner.requests == []
 
 
+ASK_USER = ConfirmationResult(
+    trip_id="t-1",
+    provenance=PROV,
+    status="ask_user",
+    fields=ConfirmedFields(
+        confirmation_no="0461928374-1",
+        campground_id=232449,
+        site_name="12",
+        arrival_date=date(2026, 12, 3),
+        departure_date=date(2026, 12, 5),
+    ),
+    source_text={
+        "confirmation_no": "Confirmation number: 0461928374-1",
+        "campground_id": "Upper Pines",
+        "site_name": "Site 12",
+        "arrival_date": "Dec 3",
+        "departure_date": "Dec 5",
+    },
+    missing=("party_size",),
+    message="No party size in the email.",
+)
+
+
+def test_ask_user_shows_what_was_found_and_lets_the_user_fill_in_the_rest(make):
+    """Booking email 10 has no party size. The user knows it, so the trip must be able to go on."""
+    orch, agents = make(reader=StubReader(ASK_USER))
+    trip = to_awaiting_confirmation(orch)
+    assert trip.status == S.AWAITING_CONFIRMATION
+    assert trip.reservation is None  # built only when all six fields are there
+    assert trip.pending.missing == ("party_size",)
+    assert "party_size" not in trip.pending.fields
+    assert trip.pending.source_text["site_name"] == "Site 12"
+    # confirming the five found fields is not enough: one is still missing
+    trip = orch.confirm("t-1", ["confirmation_no", "campground_id", "site_name"])
+    assert trip.status == S.AWAITING_CONFIRMATION and trip.reservation is None
+    # the user fills the gap and confirms everything
+    trip = orch.confirm("t-1", list(fakes.ALL_FIELDS), corrections={"party_size": 2})
+    assert trip.status == S.PLAN_READY
+    assert trip.reservation.party_size == 2
+    assert trip.reservation.is_fully_confirmed
+    assert agents.planner.requests
+
+
+def test_a_field_the_user_fills_in_still_has_to_be_confirmed(make):
+    orch, agents = make(reader=StubReader(ASK_USER))
+    to_awaiting_confirmation(orch)
+    trip = orch.confirm(
+        "t-1",
+        [
+            "confirmation_no",
+            "campground_id",
+            "site_name",
+            "arrival_date",
+            "departure_date",
+        ],
+        corrections={"party_size": 2},
+    )
+    assert trip.status == S.AWAITING_CONFIRMATION
+    assert trip.reservation.user_confirmed_fields != tuple(fakes.ALL_FIELDS)
+    assert trip.pending.unconfirmed == ("party_size",)
+    assert agents.planner.requests == []
+
+
+def test_a_bad_value_for_the_missing_field_is_asked_about_again(make):
+    orch, agents = make(reader=StubReader(ASK_USER))
+    to_awaiting_confirmation(orch)
+    trip = orch.confirm("t-1", [], corrections={"party_size": "lots"})
+    assert trip.status == S.AWAITING_CONFIRMATION
+    assert trip.pending.missing == ("party_size",)
+    assert agents.planner.requests == []
+
+
 # ---- the Reader says it cannot read the email ----------------------------------------------
 
 
 @pytest.mark.parametrize(
     "result",
     [
-        ConfirmationResult(
-            trip_id="t-1",
-            provenance=PROV,
-            status="ask_user",
-            fields=ConfirmedFields(
-                confirmation_no="0461928374-1",
-                campground_id=232449,
-                site_name="12",
-                arrival_date=date(2026, 12, 3),
-                departure_date=date(2026, 12, 5),
-            ),
-            source_text={
-                "confirmation_no": "Confirmation number: 0461928374-1",
-                "campground_id": "Upper Pines",
-                "site_name": "Site 12",
-                "arrival_date": "Dec 3",
-                "departure_date": "Dec 5",
-            },
-            missing=("party_size",),
-            message="No party size in the email.",
-        ),
         ConfirmationResult(
             trip_id="t-1",
             provenance=PROV,
@@ -413,7 +464,8 @@ def test_a_data_source_that_is_down_says_data_may_be_out_of_date(make):
     trip = to_plan_ready(orch)
     assert trip.status == S.ESCALATED
     assert trip.escalation.reason == EscalationReason.STALE_DATA
-    assert "out of date" in trip.escalation.message
+    assert "up-to-date" in trip.escalation.message
+    assert "no forecast" in trip.escalation.message  # a trip months away has none yet
     assert agents.planner.requests == []  # never plan as if the data were fresh
 
 

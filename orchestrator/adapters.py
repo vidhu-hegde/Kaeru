@@ -68,6 +68,7 @@ class CheckInAdapter:
         park_name: str,
         trailhead: str,
         start_time: datetime,
+        sunset: datetime,
         now: datetime,
     ) -> CheckIn:
         record = self.monitor.start_hike(
@@ -80,6 +81,7 @@ class CheckInAdapter:
                 hiker_name, trail_name, park_name, trailhead, start_time
             ),
             now=now,
+            sunset=sunset,
         )
         return self._to_check_in(record, now)
 

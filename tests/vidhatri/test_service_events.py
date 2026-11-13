@@ -20,7 +20,7 @@ from orchestrator import (
     fakes,
     make_stub_agents,
 )
-from orchestrator.events import make_event
+from orchestrator.events import make_event, opening_found_event
 from orchestrator.status import can_transition
 from orchestrator.stubs import StubMonitor, StubNotifier, StubReviewer
 from schemas import CheckIn
@@ -97,17 +97,31 @@ def test_the_same_event_delivered_twice_is_applied_once(make):
     assert len(agents.notifier.sent) == 1
 
 
-def test_the_same_opening_under_a_new_event_id_never_alerts_twice(make):
+def test_the_same_opening_seen_on_the_next_poll_never_alerts_twice(make):
     orch, agents = watching(make)
-    orch.handle_event(opening_event("e1"))
-    again = orch.handle_event(opening_event("e2"))
-    assert again.applied is False
-    assert "already alerted" in again.reason
+    seen = opening_found_event(fakes.make_opening(), "t-1", fakes.NOW)
+    orch.handle_event(seen)
+    again = orch.handle_event(
+        opening_found_event(
+            fakes.make_opening(), "t-1", fakes.NOW + timedelta(minutes=5)
+        )
+    )
+    assert again.applied is False  # same opening, same first_seen_at: the same event id
     assert len(agents.notifier.sent) == 1
-    assert orch.events.types("t-1") == [
-        "OpeningFound",
-        "AlertSent",
-    ]  # the rejected one was not logged
+    assert orch.events.types("t-1") == ["OpeningFound", "AlertSent"]
+
+
+def test_a_site_that_is_taken_and_reopens_is_alerted_again(make):
+    orch, agents = watching(make)
+    orch.handle_event(opening_found_event(fakes.make_opening(), "t-1", fakes.NOW))
+    reopened = fakes.make_opening().model_copy(
+        update={"first_seen_at": fakes.NOW + timedelta(days=1)}
+    )
+    second = orch.handle_event(
+        opening_found_event(reopened, "t-1", reopened.first_seen_at)
+    )
+    assert second.applied
+    assert len(agents.notifier.sent) == 2
 
 
 def test_a_second_different_opening_is_alerted_while_still_awaiting_booking(make):
@@ -128,8 +142,8 @@ def test_a_failed_alert_escalates_and_keeps_watching_is_offered(make):
     assert trip.escalation.reason == EscalationReason.NOTIFY_FAILED
     assert S.WATCHING in trip.escalation.resume_to
     assert "t-1:OpeningFound:e1" not in orch.events
-    # the opening is NOT marked alerted, so a later poll can alert again
-    assert trip.seen_openings == set()
+    # nothing says the opening was alerted, so the same opening can be alerted on a later poll
+    assert orch.events.types("t-1") == []
 
 
 def test_an_event_for_an_unknown_watch_is_ignored(make):

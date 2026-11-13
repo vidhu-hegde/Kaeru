@@ -29,7 +29,13 @@ from schemas import Event, HikePlan, Opening
 from . import guard
 from .agents import Agents, AvailabilityBlocked
 from .escalation import EscalationReason, build_escalation
-from .events import EVENT_TRIGGERS, EventLog, make_event, plan_revision_of
+from .events import (
+    EVENT_TRIGGERS,
+    EventLog,
+    make_event,
+    opening_found_event,
+    plan_revision_of,
+)
 from .graph import PlanningGraph
 from .models import IntakeResult
 from .state import PlanningState, TripRecord
@@ -204,22 +210,13 @@ class Orchestrator:
                 trip = self.trip_for_watch(opening.watch_id)
                 if trip is None:
                     continue
-                event = make_event(
-                    "OpeningFound",
-                    opening,
-                    correlation_id=trip.trip_id,
-                    producer="availability_monitor",
-                    now=now,
-                    seq=opening.opening_id,
-                )
+                event = opening_found_event(opening, trip.trip_id, now)
                 results.append(self.handle_event(event))
             return results
 
     def _on_opening_found(self, trip: TripRecord, event: Event) -> str:
         opening = event.payload
         assert isinstance(opening, Opening)
-        if opening.opening_id in trip.seen_openings:
-            return "already alerted for this opening"  # never alert twice
         if trip.watch is None:
             return "trip has no watch"
         self._set(trip, S.OPENING_FOUND)
@@ -230,7 +227,6 @@ class Orchestrator:
         except Exception:  # noqa: BLE001 - a failed alert must never crash the trip
             self._escalate(trip, EscalationReason.NOTIFY_FAILED)
             return "the alert could not be sent"
-        trip.seen_openings.add(opening.opening_id)
         trip.opening = opening
         self.events.append(
             make_event(
@@ -400,7 +396,12 @@ class Orchestrator:
         )
         if found is None:
             raise WrongStatus(f"{hike_ref!r} is not a hike in the current plan")
-        _, hike = found
+        day, hike = found
+        sun = next((c for c in trip.conditions if c.date == day.date), None)
+        if (
+            sun is None
+        ):  # sunset sets the latest time contacts are alerted (Check-in rule)
+            raise WrongStatus("there are no sun times for that day; plan again first")
         now = self.clock()
         check_in = self.agents.checkin.start_hike(
             trip_id=trip.trip_id,
@@ -413,6 +414,7 @@ class Orchestrator:
             park_name=PARK_NAME[_park_of(trip)],
             trailhead=f"{hike.name} trailhead",
             start_time=hike.start_time,
+            sunset=sun.sunset,
             now=now,
         )
         trip.check_ins[hike_ref] = check_in
@@ -542,7 +544,7 @@ class Orchestrator:
         """Copy the graph's result onto the trip and record its events."""
         for event in values.get("events", []):
             self.events.append(event)
-        for key in ("reservation", "plan", "safety", "review"):
+        for key in ("reservation", "plan", "safety", "review", "conditions"):
             if key in values:
                 setattr(trip, key, values[key])
         trip.pending = values.get("pending") if values.get("__interrupt__") else None
