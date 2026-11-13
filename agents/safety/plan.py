@@ -43,6 +43,17 @@ class Closure:
 
 
 @dataclass(frozen=True)
+class HourlyWeather:
+    """Same fields as schemas.conditions.HourlyWeather."""
+
+    time: datetime
+    temp_f: float
+    precip_chance_pct: int
+    thunder_chance_pct: int
+    wind_mph: float
+
+
+@dataclass(frozen=True)
 class Conditions:
     park_code: str
     date: date
@@ -58,6 +69,8 @@ class Conditions:
     # Same as schemas.Conditions: False beyond the ~7-day forecast, and the 4 weather values
     # above are then None.
     forecast_available: bool = True
+    # Same as schemas.Conditions.hourly (schema 2.1.0): one entry per hour, may be empty.
+    hourly: tuple[HourlyWeather, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -119,6 +132,16 @@ def trip_from_json(t: dict[str, Any]) -> TripCase:
                     ends_on=_opt_date(cl.get("ends_on")),
                 )
                 for cl in c["closures"]
+            ),
+            hourly=tuple(
+                HourlyWeather(
+                    time=datetime.fromisoformat(h["time"]),
+                    temp_f=h["temp_f"],
+                    precip_chance_pct=h["precip_chance_pct"],
+                    thunder_chance_pct=h["thunder_chance_pct"],
+                    wind_mph=h["wind_mph"],
+                )
+                for h in c.get("hourly", ())
             ),
         )
         days.append(

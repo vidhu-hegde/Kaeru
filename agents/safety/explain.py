@@ -31,6 +31,15 @@ def _names(names: Mapping[str, str] | None) -> Mapping[str, str]:
     return _trail_names() if names is None else names
 
 
+def _num(value: object, default: float = 0) -> float:
+    return float(value) if isinstance(value, int | float) else default
+
+
+def _during(v: dict[str, Value]) -> str:
+    """' while you're out' when the rule used the hike's hours, else nothing."""
+    return " while you're out" if v.get("weather_source") == "hourly" else ""
+
+
 def _trail(v: dict[str, Value]) -> str:
     return f"{v.get('trail_id', 'this hike')} on {v.get('date', 'this day')}"
 
@@ -46,8 +55,12 @@ TEMPLATES: dict[str, Callable[[dict[str, Value]], str]] = {
     "storm_window": lambda v: (
         f"There is a {v['matched_alert']} for the park on {v.get('date', 'this day')}."
         if v["matched_alert"]
+        else f"Thunderstorms are possible during {_trail(v)}: up to "
+        f"{v['thunder_chance_pct']}% chance while you're out (we stop at "
+        f"{v['thunder_limit_pct']}%). An earlier start may avoid them."
+        if _num(v.get("thunder_chance_pct")) >= _num(v.get("thunder_limit_pct"), 999)
         else f"{_trail(v)} is on an exposed summit or ridge and the chance of rain is "
-        f"{v['precip_chance_pct']}% (we stop at {v['precip_limit_pct']}%)."
+        f"{v['precip_chance_pct']}%{_during(v)} (we stop at {v['precip_limit_pct']}%)."
     ),
     "fitness_per_hike": lambda v: (
         f"{_trail(v)} has a difficulty score of {v['difficulty_score']}, above your limit "
@@ -72,11 +85,14 @@ TEMPLATES: dict[str, Callable[[dict[str, Value]], str]] = {
         f"{_trail(v)} is often icy in {v['month']}, which is unsafe next to cliff edges."
     ),
     "heat": lambda v: (
-        f"The high is {v['temp_high_f']} F and {_trail(v)} takes about "
+        f"It gets up to {v['temp_high_f']} F during {_trail(v)}, which takes about "
+        f"{v['est_duration_minutes']} minutes. An earlier start may be cooler."
+        if v.get("weather_source") == "hourly"
+        else f"The high is {v['temp_high_f']} F and {_trail(v)} takes about "
         f"{v['est_duration_minutes']} minutes."
     ),
     "wind": lambda v: (
-        f"Wind of {v['wind_mph']} mph on an exposed part of {_trail(v)} "
+        f"Wind of {v['wind_mph']} mph{_during(v)} on an exposed part of {_trail(v)} "
         f"(we stop at {v['wind_limit_mph']} mph)."
     ),
     "altitude": lambda v: (

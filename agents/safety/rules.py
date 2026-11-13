@@ -22,6 +22,7 @@ from .trails import Trail, difficulty_score
 # ---- Thresholds (RULES.md) -------------------------------------------------------------
 DAYLIGHT_BUFFER_MIN = 60
 STORM_PRECIP_PCT = 40
+THUNDER_PCT = 30  # any hour of the hike, any trail (needs hourly data, D2)
 STORM_ALERTS = (
     "Severe Thunderstorm Warning",
     "Severe Thunderstorm Watch",
@@ -80,6 +81,16 @@ class ClosureLike(Protocol):
 
 class ProvenanceLike(Protocol):
     fetched_at: datetime
+
+
+class HourlyLike(Protocol):
+    """One hour of forecast (schemas.conditions.HourlyWeather)."""
+
+    time: datetime  # start of the hour
+    temp_f: float
+    precip_chance_pct: int
+    thunder_chance_pct: int
+    wind_mph: float
 
 
 class ConditionsLike(Protocol):
@@ -176,23 +187,69 @@ def _shown(value: float | None) -> float | int | str:
     return UNKNOWN if value is None else value
 
 
-def storm_window(trail: Trail, c: ConditionsLike) -> RuleResult:
-    # NWS alerts are checked even without a forecast; the rain part needs a forecast. A day
-    # with no forecast is flagged by data_fresh, so an unknown rain chance never passes a plan.
+HOUR = timedelta(hours=1)
+
+
+def hike_hours(hike: HikeLike | None, c: ConditionsLike) -> list[HourlyLike]:
+    """The forecast hours the hike is out in, from start to planned return.
+
+    Empty when there is no hourly data, or when it doesn't cover every hour of the hike: the
+    rules then use the whole-day values, as before (never guess the missing hours as safe).
+    """
+    hourly = list(getattr(c, "hourly", ()) or ())
+    if hike is None or not hourly:
+        return []
+    start, back = hike.start_time, hike.expected_return
+    hours = [h for h in hourly if h.time < back and h.time + HOUR > start]
+    covered = bool(hours)
+    if covered:
+        first, last = hours[0].time, hours[-1].time
+        covered = (
+            first <= start
+            and last + HOUR >= back
+            and len(hours) == round((last - first) / HOUR) + 1
+        )
+    return hours if covered else []
+
+
+def _source(hours: list[HourlyLike]) -> dict[str, Value]:
+    """Which weather a rule used, so the explanation and the Reviewer can say so."""
+    if hours:
+        return {"weather_source": "hourly", "hours_checked": len(hours)}
+    return {"weather_source": "day"}
+
+
+def storm_window(
+    trail: Trail, c: ConditionsLike, hike: HikeLike | None = None
+) -> RuleResult:
+    """Storm alert for the day, thunder during the hike, or rain on an exposed trail.
+
+    With hourly data (D2) only the hours of the hike count, so a morning hike on a day with
+    afternoon storms passes. NWS alerts are checked even without a forecast; a day with no
+    forecast is flagged by data_fresh, so an unknown rain chance never passes a plan.
+    """
     alert = matched_storm_alert(c)
-    rain = c.precip_chance_pct
+    hours = hike_hours(hike, c)
+    if hours:
+        rain: int | None = max(h.precip_chance_pct for h in hours)
+        thunder: int | None = max(h.thunder_chance_pct for h in hours)
+    else:
+        rain, thunder = c.precip_chance_pct, None
     wet_and_exposed = (
         trail.storm_exposure and rain is not None and rain >= STORM_PRECIP_PCT
     )
+    thundery = thunder is not None and thunder >= THUNDER_PCT
+    values: dict[str, Value] = {
+        "matched_alert": alert,
+        "precip_chance_pct": _shown(rain),
+        "precip_limit_pct": STORM_PRECIP_PCT,
+        "storm_exposure": int(trail.storm_exposure),
+        **_source(hours),
+    }
+    if hours:
+        values |= {"thunder_chance_pct": thunder or 0, "thunder_limit_pct": THUNDER_PCT}
     return RuleResult(
-        "storm_window",
-        not alert and not wet_and_exposed,
-        {
-            "matched_alert": alert,
-            "precip_chance_pct": _shown(rain),
-            "precip_limit_pct": STORM_PRECIP_PCT,
-            "storm_exposure": int(trail.storm_exposure),
-        },
+        "storm_window", not alert and not wet_and_exposed and not thundery, values
     )
 
 
@@ -286,7 +343,9 @@ def icy(trail: Trail, day: date, profile: Profile) -> RuleResult:
 
 
 def heat(hike: HikeLike, c: ConditionsLike) -> RuleResult:
-    high = c.temp_high_f
+    """Uses the hottest hour of the hike when there is hourly data, else the day's high."""
+    hours = hike_hours(hike, c)
+    high = max(h.temp_f for h in hours) if hours else c.temp_high_f
     too_hot = high is not None and (
         high >= HEAT_ANY_HIKE_F
         or (high >= HEAT_LONG_HIKE_F and hike.est_duration_minutes > HEAT_LONG_HIKE_MIN)
@@ -299,21 +358,26 @@ def heat(hike: HikeLike, c: ConditionsLike) -> RuleResult:
             "est_duration_minutes": hike.est_duration_minutes,
             "long_hike_limit_f": HEAT_LONG_HIKE_F,
             "any_hike_limit_f": HEAT_ANY_HIKE_F,
+            **_source(hours),
         },
     )
 
 
-def wind(trail: Trail, c: ConditionsLike) -> RuleResult:
+def wind(trail: Trail, c: ConditionsLike, hike: HikeLike | None = None) -> RuleResult:
+    """Uses the windiest hour of the hike when there is hourly data, else the day's wind."""
     exposed = trail.cliff_exposure or trail.storm_exposure
-    gusty = c.wind_mph is not None and c.wind_mph >= WIND_MPH
+    hours = hike_hours(hike, c)
+    mph = max(h.wind_mph for h in hours) if hours else c.wind_mph
+    gusty = mph is not None and mph >= WIND_MPH
     return RuleResult(
         "wind",
         not (exposed and gusty),
         {
-            "wind_mph": _shown(c.wind_mph),
+            "wind_mph": _shown(mph),
             "wind_limit_mph": WIND_MPH,
             "cliff_exposure": int(trail.cliff_exposure),
             "storm_exposure": int(trail.storm_exposure),
+            **_source(hours),
         },
     )
 
