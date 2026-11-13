@@ -11,18 +11,19 @@ the plan itself**: fixing is the Planner's job.
 | Check | Sends back when | Why it matters |
 |---|---|---|
 | `booking_not_confirmed` | The user hasn't confirmed every booking detail | Project rule: no planning before the user confirms |
-| `safety_missing` / `safety_wrong_plan` / `safety_flagged` | No safety check, a check for a different plan, or the check flagged it | Nothing unsafe reaches the user |
+| `safety_missing` / `safety_wrong_plan` / `safety_old_revision` / `safety_flagged` | No safety check, a check for a different trip or an older version of the plan, or the check flagged it | Nothing unsafe reaches the user |
+| `data_out_of_date` | The only safety flag is `data_fresh` (no forecast yet, or old data) | The Planner can't fix this, so it goes to the user (see below) |
 | `missing_day` | A full day at the park has no hikes | The plan should cover the whole stay |
 | `day_outside_stay` / `duplicate_day` | A day is outside the booking dates, or listed twice | Plan doesn't match the booking |
 | `empty_plan` | No hikes at all | |
 | `unknown_trail` | A trail that isn't one of our 30 | We only plan trails we've checked |
 | `wrong_park` | A trail in the other park from the campsite | Yosemite campsite, Acadia trail |
-| `numbers_dont_match` | Distance or climb more than 2% off our trail data | Catches numbers an AI made up |
+| `numbers_dont_match` | Distance or climb more than 2% off our trail data, including any extra winter walk to the trailhead (Grizzly Giant: +4 mi, +500 ft) | Catches numbers an AI made up |
 | `numbers_not_from_tool` | Hike numbers say they didn't come from a math tool (`mcp:...`) | Project rule: numbers come from tools, never an LLM |
 | `wrong_date` | A hike listed on one day but starting on another | |
 | `times_dont_add_up` | Start to return doesn't match the hike time (more than 5 min off) | A plan that contradicts itself |
 | `hikes_overlap` | A hike starts before the previous one ends | Impossible plan |
-| `repeated_trail` | The same trail twice in one trip | Boring, and probably a mistake |
+| `repeated_trail` | The same trail twice in one trip | Boring, and probably a mistake. In December only about 10 Yosemite trails are open, so a long winter trip may run out; that's accepted |
 | `same_path_twice` | Two trails on one day that share most of the same path (Hussain's `overlaps_with`) | e.g. Mist Trail and Vernal Fall Footbridge |
 
 The arrival and departure days may have hikes but don't need them; only the full days in
@@ -35,12 +36,18 @@ match our data.
 ## The "up to 3 times" loop
 
 The proposal says the Reviewer can send a plan back **up to 3 times**, then the user is told
-what's still wrong. The Orchestrator (Vidhatri) owns the loop and counts the rounds. The
-Reviewer helps:
+what's still wrong. The Orchestrator (Vidhatri) owns the loop and counts the rounds. Rounds 1 to
+3 may send back; the 4th review is final.
 
-- `review(..., round=n)` records which round this is; `result.rounds_left` counts down.
-- After the last round, `result.unresolved_summary()` gives the plain-words list to show
-  the user.
+| `result.shared_verdict` | When |
+|---|---|
+| `approved` | No problems |
+| `send_back` | Rounds 1 to 3, and the Planner can fix every problem |
+| `escalate` | The 4th review still has problems, **or** a problem the Planner can't fix: no forecast yet / old data (`data_out_of_date`), or the booking isn't confirmed (`booking_not_confirmed`). These go straight to the user instead of using up rounds. |
+
+`result.contract_fields(trip_id, plan_revision, now)` gives the shared `ReviewResult` (schema
+2.0.0), with the reason filled in unless approved. `result.unresolved_summary()` is the
+plain-words list for the user.
 
 ## Use
 
@@ -49,12 +56,14 @@ from agents.reviewer import load_trail_facts, review
 
 result = review(plan, reservation, safety_result, load_trail_facts(), round=1)
 result.verdict  # "pass" or "send_back"
+result.shared_verdict  # "approved", "send_back" or "escalate"
 result.issues  # each has check_id, a plain-words message, the day and trail
-result.unresolved_summary()  # for the user, after round 3
+ReviewResult(**result.contract_fields(plan.trip_id, plan.revision, now))
 ```
 
-Inputs are the shared formats (`HikePlan`, `Reservation`, `SafetyResult` from #4), read by field
-name. Tested with the real Pydantic objects.
+Inputs are the shared formats (`HikePlan`, `Reservation`, `SafetyResult`, schema 2.0.0 from #4),
+read by field name. Tested with the real Pydantic objects: the safety result must have the same
+`trip_id` and `plan_revision` as the plan.
 
 ## Tests
 
@@ -69,8 +78,6 @@ formats.
   AI wrapper (`llm/`). The code checks above run first either way.
 - **Drive time between trailheads.** `hikes_overlap` only checks that hikes don't overlap; it
   doesn't add driving time yet (Hussain's driving-time tool).
-- **Plan versions.** `SafetyResult.plan_id` is matched to `HikePlan.trip_id`, but a revised plan
-  keeps the same `trip_id`. So the Reviewer can't tell whether the safety check ran on the
-  *latest* version. A plan version number in the shared format would fix this (to discuss
-  with Francesca).
+- **Placeholder tool data.** `mcp:placeholder` also starts with `mcp:`. Vidhatri will make the
+  Reviewer reject it outside test and demo mode (review on #17).
 - **Gear list and reasons** aren't in the `HikePlan` format yet, so they can't be checked.

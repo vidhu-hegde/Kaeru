@@ -1,32 +1,23 @@
 """Input and output models for the MCP tools (see tools/TOOLS.md).
 
 Same rules as the shared formats in schemas/: frozen, unknown fields rejected, timezone-aware
-datetimes, and a `provenance` whose `source` starts with "mcp:".
-
-`Provenance` is a copy of `schemas.base.Provenance` until PR #4 (shared formats) is merged;
-then this module imports it from there instead. The fields are identical.
+datetimes. `Provenance`, `Part` and the ID types come straight from `schemas.base` (#4), so a tool
+answer's provenance drops into a `Hike` or `Conditions` as it is. On top of that, every tool
+answer's `provenance.source` must start with "mcp:" (the Reviewer checks this).
 """
 
 from __future__ import annotations
 
 from datetime import date as Date
 from datetime import timedelta
-from typing import Annotated, Literal
+from typing import Literal
 from zoneinfo import ZoneInfo
 
-from pydantic import (
-    AwareDatetime,
-    BaseModel,
-    ConfigDict,
-    Field,
-    StringConstraints,
-    model_validator,
-)
+from pydantic import AwareDatetime, Field, model_validator
+
+from schemas.base import CampgroundId, NonEmptyStr, Part, Provenance, TrailId
 
 ParkCode = Literal["yose", "acad"]
-CampgroundId = Literal[232447, 232449, 232508, 234674]
-TrailId = Annotated[str, StringConstraints(pattern=r"^(yose|acad)-[a-z0-9-]+$")]
-NonEmptyStr = Annotated[str, StringConstraints(min_length=1, strip_whitespace=True)]
 Difficulty = Literal["easy", "moderate", "hard"]
 
 PARK_TIMEZONES: dict[str, ZoneInfo] = {
@@ -41,19 +32,14 @@ CAMPGROUND_PARK: dict[int, str] = {
 }
 
 
-class Part(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
+class ToolOutput(Part):
+    """Base for every tool answer: carries the shared Provenance, and its source starts with "mcp:"."""
 
-
-class Provenance(Part):
-    """Where a value came from and when. Every tool's source starts with "mcp:"."""
-
-    source: NonEmptyStr
-    fetched_at: AwareDatetime
+    provenance: Provenance
 
     @model_validator(mode="after")
-    def _from_a_tool(self) -> Provenance:
-        if not self.source.startswith("mcp:"):
+    def _from_a_tool(self) -> ToolOutput:
+        if not self.provenance.source.startswith("mcp:"):
             raise ValueError("tool provenance source must start with 'mcp:'")
         return self
 
@@ -100,8 +86,21 @@ class DaylightLeftInput(Part):
 
 
 class DrivingTimeInput(Part):
-    campground_id: CampgroundId = Field(description="The booked campground's RIDB ID.")
-    trail_id: TrailId
+    trail_id: TrailId = Field(description="Trail whose trailhead you drive TO.")
+    campground_id: CampgroundId | None = Field(
+        default=None,
+        description="Start at the booked campground (first hike of the day). Give this OR from_trail_id.",
+    )
+    from_trail_id: TrailId | None = Field(
+        default=None,
+        description="Start at the previous hike's trailhead. Give this OR campground_id.",
+    )
+
+    @model_validator(mode="after")
+    def _exactly_one_start(self) -> DrivingTimeInput:
+        if (self.campground_id is None) == (self.from_trail_id is None):
+            raise ValueError("give exactly one of campground_id or from_trail_id")
+        return self
 
 
 # ---------- outputs ----------
@@ -112,7 +111,7 @@ class AccessExtra(Part):
     gain_ft: int = Field(ge=0)
 
 
-class TrailInfo(Part):
+class TrailInfo(ToolOutput):
     trail_id: TrailId
     name: NonEmptyStr
     distance_miles: float = Field(gt=0)
@@ -133,10 +132,11 @@ class TrailInfo(Part):
     provenance: Provenance
 
 
-class HikeTimes(Part):
+class HikeTimes(ToolOutput):
     """Maps onto schemas.hike_plan.Hike (distance, climb, duration, start, turnaround, return)."""
 
     trail_id: TrailId
+    name: NonEmptyStr
     distance_miles: float = Field(gt=0)
     elevation_gain_ft: int = Field(ge=0)
     access_extra_included: bool
@@ -168,7 +168,7 @@ class HikeTimes(Part):
         return self
 
 
-class SunTimes(Part):
+class SunTimes(ToolOutput):
     park_code: ParkCode
     date: Date
     sunrise: AwareDatetime
@@ -187,7 +187,7 @@ class SunTimes(Part):
         return self
 
 
-class DaylightLeft(Part):
+class DaylightLeft(ToolOutput):
     park_code: ParkCode
     time: AwareDatetime
     sunset: AwareDatetime
@@ -195,8 +195,9 @@ class DaylightLeft(Part):
     provenance: Provenance
 
 
-class DrivingTime(Part):
-    campground_id: CampgroundId
+class DrivingTime(ToolOutput):
+    from_campground_id: CampgroundId | None = None
+    from_trail_id: TrailId | None = None
     trail_id: TrailId
     minutes: int = Field(ge=0)
     miles: float = Field(ge=0)
