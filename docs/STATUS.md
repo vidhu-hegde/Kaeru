@@ -7,17 +7,33 @@ One line per phase per workstream: date, phase, state, evidence.
 | Date | Phase | State | Evidence |
 |---|---|---|---|
 | 2026-11-11 | 0 Setup | done | `.venv` on Python 3.13; packages added to requirements.txt; `python -m pytest tests/francesca -q` green |
+| 2026-11-11 | 1 Shared data formats | ready for review (not committed) | `pytest tests/francesca/contract -q` → 115 passed; `python -m schemas.export` → 9 files in `schemas/json/`; full offline suite 117 passed; ruff clean |
+| 2026-11-11 | 1b Conditions: source per value + closures (Hussain's request) | ready for review (not committed) | `pytest tests/francesca/contract -q` → 126 passed; full offline suite 128 passed; ruff clean; closure fields may change after Hussain answers |
+| 2026-11-11 | 1c Review fixes on PR #4 (Vidhatri, Hussain) | ready for review (not committed) | `pytest tests/francesca/contract -q` and full suite green (see commit); schema 2.0.0: trip_id everywhere, revision, ReviewResult, 3 new events, forecast_available, closure campground_id, trail-ID pattern, tzdata; hourly weather and Python version still open |
+| 2026-11-12 | 1d Intake needs (Sahana, PR #5): Watch.trip_id + equipment/vehicle length, UserProfile, Contact | committed on feat/contracts | `pytest -m "not live"` → 208 passed; ruff clean; 12 schema files; same unreleased 2.0.0 |
+| 2026-11-12 | 1e Review round 3 on PR #4 (Vidhatri): event payload states, merged main | committed on feat/contracts | `pytest -m "not live"` → 368 passed, 1 failing = Reviewer test fixed by #26; ruff clean |
+
+## Data and tools (Hussain)
+
+| Date | Phase | State | Evidence |
+|---|---|---|---|
+| 2026-11-11 | 1 API keys | done | RIDB, NPS and OpenRouteService keys in `.env` (not committed); listed in `.env.example` |
+| 2026-11-11 | 2 Campground data | done | #2 merged: 4 campgrounds, 841 campsites, `data/clean/data_quality.md` |
+| 2026-11-12 | 3 Clean data and gaps | done | #2 and #8 merged: NPS fees, booking links, closures, stay limits with 2027 peak dates; `sources.csv` |
+| 2026-11-12 | 5 30 curated trails | done | #7 and #8 merged: `trails.csv`, `trails.geojson`, `trails_quality.md`; `python -m pytest tests/hussain` green (52) |
+| 2026-11-12 | 6 MCP tools spec and placeholders | in review | spec #17 (`tools/TOOLS.md`); placeholders #25, `python -m pytest -m "not live"` green (152) on Python 3.13 |
+| 2026-11-12 | 4 Campground IDs with Monitor | waiting | needs Francesca's availability check |
 
 ## Safety and ethics (Supriya)
 
 | Date | Phase | State | Evidence |
 |---|---|---|---|
 | 2026-11-11 | 1 Safety rules with thresholds | done | #9 merged: `agents/safety/RULES.md`, 13 rules with sources and data requests |
-| 2026-11-12 | 2 40 test trips | in review | #10: 16 safe and 24 unsafe after the review swap; `tests/supriya/test_safety_trips.py` green |
-| 2026-11-12 | 3 Safety Checker | in review | #11: `python -m agents.safety.evaluate` scores 40 of 40; 253 tests pass with #10; handles no forecast |
-| 2026-11-12 | 4 Check-in Monitor | done | #12 merged; 10 timed check-in tests: 10 of 10 correct, 0 false alerts. Follow-ups in #27 (alert by sunset) |
-| 2026-11-12 | 5 Reviewer | done | #13 merged; schema 2.0.0 follow-up in #26 (merge right after #4) |
+| 2026-11-12 | 2 40 test trips | done | #10 merged: 16 safe and 24 unsafe after the review swap; `tests/supriya/test_safety_trips.py` green |
+| 2026-11-12 | 3 Safety Checker | done | #11 merged: `python -m agents.safety.evaluate` scores 40 of 40; 253 tests pass with #10; handles no forecast |
+| 2026-11-12 | 4 Check-in Monitor | done | #12 merged; 10 timed check-in tests: 10 of 10 correct, 0 false alerts. Follow-ups #27 merged (alert by sunset) |
+| 2026-11-12 | 5 Reviewer | done | #13 merged; schema 2.0.0 follow-up #26 merged |
 | 2026-11-12 | 6 Off-route check | done | #14 merged; 2 simulated GPS hikes, wrong turn found, normal hike quiet |
-| 2026-11-12 | 7 Prompt-injection test set | in review | #15 (approved by Sahana): 10 emails and scorer; run waits for the Confirmation Reader |
+| 2026-11-12 | 7 Prompt-injection test set | done | #15 merged: 10 emails and scorer; run waits for the Confirmation Reader |
 | 2026-11-12 | 8 Prompts for safety AI parts | waiting | branch `supriya/prompts`; waits for the LLM runner (#23) |
-| 2026-11-12 | 9 Report section | draft | `docs/report/safety_ethics.md` Rev 0 (local) |
+| 2026-11-12 | 9 Report section | draft | `docs/report/safety_ethics.md` Rev 1 (local) |

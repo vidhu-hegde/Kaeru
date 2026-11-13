@@ -1,0 +1,98 @@
+{
+  "$defs": {
+    "Provenance": {
+      "additionalProperties": false,
+      "description": "Where a piece of data came from and when it was fetched.",
+      "properties": {
+        "fetched_at": {
+          "format": "date-time",
+          "title": "Fetched At",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "fetched_at"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "arrival_date": {
+      "format": "date",
+      "title": "Arrival Date",
+      "type": "string"
+    },
+    "campground_id": {
+      "enum": [
+        232447,
+        232449,
+        232508,
+        234674
+      ],
+      "title": "Campground Id",
+      "type": "integer"
+    },
+    "confirmation_no": {
+      "minLength": 1,
+      "title": "Confirmation No",
+      "type": "string"
+    },
+    "departure_date": {
+      "format": "date",
+      "title": "Departure Date",
+      "type": "string"
+    },
+    "party_size": {
+      "minimum": 1,
+      "title": "Party Size",
+      "type": "integer"
+    },
+    "provenance": {
+      "$ref": "#/$defs/Provenance"
+    },
+    "schema_version": {
+      "const": "2.0.0",
+      "default": "2.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "site_name": {
+      "minLength": 1,
+      "title": "Site Name",
+      "type": "string"
+    },
+    "trip_id": {
+      "minLength": 1,
+      "title": "Trip Id",
+      "type": "string"
+    },
+    "user_confirmed_fields": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "User Confirmed Fields",
+      "type": "array"
+    }
+  },
+  "required": [
+    "provenance",
+    "trip_id",
+    "confirmation_no",
+    "campground_id",
+    "site_name",
+    "arrival_date",
+    "departure_date",
+    "party_size"
+  ],
+  "title": "Reservation",
+  "type": "object"
+}
