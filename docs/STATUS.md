@@ -37,3 +37,4 @@ One line per phase per workstream: date, phase, state, evidence.
 | 2026-11-12 | 7 Prompt-injection test set | done | #15 merged: 10 emails and scorer; run waits for the Confirmation Reader |
 | 2026-11-12 | 8 Prompts for safety AI parts | waiting | branch `supriya/prompts`; waits for the LLM runner (#23) |
 | 2026-11-12 | 9 Report section | draft | `docs/report/safety_ethics.md` Rev 1 (local) |
+| 2026-11-13 | 10 Ice rule: warn instead of block | in review | #35: ice next to a cliff flags; other icy trails pass with a warning; 549 tests pass; 40 trips now 17 safe / 23 unsafe |
