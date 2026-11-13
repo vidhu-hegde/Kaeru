@@ -116,6 +116,21 @@ def test_a_watch_trip_produces_profile_contacts_and_watch():
     assert w.contact_ref == roles["self"].contact_id
 
 
+def test_the_saved_watch_message_is_honest_about_replay():
+    """ADR 006 (#38): the demo replays saved data and never polls the live site, so Intake
+    must not promise live watching or alerts 'the moment' a site opens."""
+    r = run(make(), WATCH_TRIP)
+    assert (
+        "saved campsite data" in r.reply
+        and "not the live Recreation.gov site" in r.reply
+    )
+    assert "the moment" not in r.reply
+
+    from agents.intake.questions import BY_ID
+
+    assert "the moment" not in str(BY_ID["self_phone"].text)  # Q10
+
+
 def test_a_booked_trip_skips_the_watch_questions():
     r = run(make(), BOOKED_TRIP)
     assert r.complete and r.has_booking and r.watch is None

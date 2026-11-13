@@ -469,7 +469,7 @@ QUESTIONS: list[Spec] = [
     Spec(
         "self_phone",
         "trip",
-        "What's your mobile number? We'll text you the moment a campsite opens up.",
+        "What's your mobile number? We'll text you when we find a campsite opening.",
         "phone",
         applies=watching,
         validate=_v_self_phone,

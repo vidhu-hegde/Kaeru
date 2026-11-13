@@ -30,9 +30,12 @@ from .questions import BY_ID
 from .session import REVIEW, IntakeSession, SessionState, Step
 
 WELCOME = "Hi! Let's plan your trip. I'll ask one question at a time."
+# Honest about where openings come from (ADR 006, #38): for the class demo the Monitor
+# replays saved Recreation.gov answers plus test cancellations, and never polls the live site.
 DONE_WATCH = (
-    "All saved. We're watching for a campsite now, and we'll text and email you the moment "
-    "one opens up."
+    "All saved. Your campsite watch is set. For this class demo, TrailMate checks saved "
+    "campsite data and test cancellations, not the live Recreation.gov site. When it finds an "
+    "opening, we'll text and email you."
 )
 DONE_BOOKED = (
     "All saved. Next, paste or forward your booking email and we'll read the details."
