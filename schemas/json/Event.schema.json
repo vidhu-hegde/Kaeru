@@ -35,7 +35,10 @@
         "kind": {
           "enum": [
             "campsite_opening",
-            "late_hiker"
+            "late_hiker",
+            "checkin_reminder",
+            "all_clear",
+            "off_route_warning"
           ],
           "title": "Kind",
           "type": "string"
@@ -66,8 +69,8 @@
           "type": "string"
         },
         "schema_version": {
-          "const": "2.0.0",
-          "default": "2.0.0",
+          "const": "2.1.0",
+          "default": "2.1.0",
           "title": "Schema Version",
           "type": "string"
         }
@@ -121,8 +124,8 @@
           "$ref": "#/$defs/Provenance"
         },
         "schema_version": {
-          "const": "2.0.0",
-          "default": "2.0.0",
+          "const": "2.1.0",
+          "default": "2.1.0",
           "title": "Schema Version",
           "type": "string"
         },
@@ -266,8 +269,8 @@
           "type": "integer"
         },
         "schema_version": {
-          "const": "2.0.0",
-          "default": "2.0.0",
+          "const": "2.1.0",
+          "default": "2.1.0",
           "title": "Schema Version",
           "type": "string"
         },
@@ -340,8 +343,8 @@
           "$ref": "#/$defs/Provenance"
         },
         "schema_version": {
-          "const": "2.0.0",
-          "default": "2.0.0",
+          "const": "2.1.0",
+          "default": "2.1.0",
           "title": "Schema Version",
           "type": "string"
         },
@@ -447,8 +450,8 @@
           "$ref": "#/$defs/Provenance"
         },
         "schema_version": {
-          "const": "2.0.0",
-          "default": "2.0.0",
+          "const": "2.1.0",
+          "default": "2.1.0",
           "title": "Schema Version",
           "type": "string"
         },
@@ -514,8 +517,8 @@
           "type": "integer"
         },
         "schema_version": {
-          "const": "2.0.0",
-          "default": "2.0.0",
+          "const": "2.1.0",
+          "default": "2.1.0",
           "title": "Schema Version",
           "type": "string"
         },
@@ -612,8 +615,8 @@
           "type": "array"
         },
         "schema_version": {
-          "const": "2.0.0",
-          "default": "2.0.0",
+          "const": "2.1.0",
+          "default": "2.1.0",
           "title": "Schema Version",
           "type": "string"
         },
@@ -694,8 +697,8 @@
       "$ref": "#/$defs/Provenance"
     },
     "schema_version": {
-      "const": "2.0.0",
-      "default": "2.0.0",
+      "const": "2.1.0",
+      "default": "2.1.0",
       "title": "Schema Version",
       "type": "string"
     },

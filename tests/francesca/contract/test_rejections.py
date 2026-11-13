@@ -413,6 +413,8 @@ def _without_forecast(data: dict) -> dict:
     for field in WEATHER:
         data[field] = None
         del data["field_provenance"][field]
+    data["hourly"] = []  # no forecast means no hourly values either
+    del data["field_provenance"]["hourly"]
     return data
 
 

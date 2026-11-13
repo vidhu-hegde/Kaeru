@@ -14,7 +14,7 @@ from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, StringConstraints
 
-SCHEMA_VERSION = "2.0.0"
+SCHEMA_VERSION = "2.1.0"
 
 # The four campgrounds we cover (Recreation.gov facility IDs, from data/clean/campgrounds.csv).
 CAMPGROUND_NAMES = {
@@ -47,5 +47,5 @@ class Provenance(Part):
 class ContractModel(Part):
     """Base class for the shared formats: adds schema_version and required provenance."""
 
-    schema_version: Literal["2.0.0"] = SCHEMA_VERSION
+    schema_version: Literal["2.1.0"] = SCHEMA_VERSION
     provenance: Provenance

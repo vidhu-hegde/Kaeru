@@ -11,8 +11,9 @@ How other code uses them:
 `call_tool` checks the arguments against the input model first (unknown fields, naive times,
 pace range, bad IDs all fail with a plain message) and returns the output model as JSON data.
 
-Right now these are the PLACEHOLDER versions (source "mcp:placeholder", fixed numbers). The real
-versions replace them behind the same names, so nothing that calls `call_tool` has to change.
+Right now these are the PLACEHOLDER versions (source "mcp:placeholder"): the trail data is real,
+times, sun and driving are samples (see tools/placeholders.py). The real versions replace them
+behind the same names, so nothing that calls `call_tool` has to change.
 """
 
 from __future__ import annotations
@@ -66,7 +67,10 @@ _TOOLS: dict[str, tuple[type[BaseModel], Callable[..., Any], str]] = {
     "driving_time": (
         DrivingTimeInput,
         impl.driving_time,
-        "Driving minutes and miles from the booked campground to a trailhead in the same park.",
+        (
+            "Driving minutes and miles to a trailhead, starting from the booked campground "
+            "(first hike of the day) or from the previous hike's trailhead."
+        ),
     ),
 }
 
