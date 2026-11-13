@@ -83,3 +83,25 @@ def test_probe_stops_and_reports_when_blocked(tmp_path):
     with pytest.raises(AvailabilityBlocked):
         probe_campgrounds(client, date(2026, 11, 13), tmp_path)
     assert len(http.calls) == 1  # did not go on to the other campgrounds
+
+
+# ---- robots.txt: /api is disallowed for automated clients (ADR 006) ---------------
+
+
+def test_live_run_is_refused_without_the_explicit_flag(monkeypatch, capsys):
+    from monitor import probe
+
+    def no_network(*args, **kwargs):  # would mean we tried to go online
+        raise AssertionError("network used")
+
+    monkeypatch.setattr(probe, "HttpxClient", no_network)
+    with pytest.raises(SystemExit) as caught:
+        probe.main(["--once"])
+    assert caught.value.code == 2
+    assert "robots.txt" in capsys.readouterr().err
+
+
+def test_default_spacing_follows_the_crawl_delay():
+    from monitor.probe import CRAWL_DELAY_SECONDS
+
+    assert CRAWL_DELAY_SECONDS == 10

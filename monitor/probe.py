@@ -1,10 +1,13 @@
 """Probe: ask Recreation.gov for one month at each of our 4 campgrounds, save the raw answers,
 and describe what came back (format, status values, rate-limit headers).
 
-    python -m monitor.probe --once                 # 4 requests, about 10 seconds
-    python -m monitor.probe --once --robots        # also reads /robots.txt once
+    python -m monitor.probe --once --allow-robots-disallowed-api            # 4 requests, 10 s apart
+    python -m monitor.probe --once --allow-robots-disallowed-api --robots   # also reads /robots.txt
 
-CLAUDE.md: a live call needs the project owner's OK; this is for the Nov 12 availability check.
+Recreation.gov's robots.txt says `Disallow: /api` and `Crawl-delay: 10` for every automated
+client, and the availability endpoint is under /api. So this tool is a manual, one-off check and
+refuses to run unless you pass `--allow-robots-disallowed-api` (docs/decisions/006). Requests are
+spaced by the Crawl-delay. Do not schedule it.
 """
 
 from __future__ import annotations
@@ -40,6 +43,7 @@ RATE_LIMIT_HEADER_HINTS = (
     "x-cache",
     "cf-cache-status",
 )
+CRAWL_DELAY_SECONDS = 10  # robots.txt: "Crawl-delay: 10"
 RATE_LIMIT_PREFIXES = ("x-ratelimit", "ratelimit", "x-rate-limit")
 
 
@@ -138,6 +142,11 @@ def main(argv: list[str] | None = None) -> int:
         "--once", action="store_true", help="make the 4 requests (required)"
     )
     parser.add_argument(
+        "--allow-robots-disallowed-api",
+        action="store_true",
+        help="confirm you know robots.txt disallows /api for automated clients",
+    )
+    parser.add_argument(
         "--robots", action="store_true", help="also read /robots.txt once"
     )
     parser.add_argument("--month", help="YYYY-MM (default: this month)")
@@ -147,12 +156,20 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if not args.once:
         parser.error("add --once to make the live requests")
+    if not args.allow_robots_disallowed_api:
+        parser.error(
+            "robots.txt on recreation.gov disallows /api for automated clients "
+            "(see docs/decisions/006-availability-source.md). Not running. "
+            "Pass --allow-robots-disallowed-api only for a deliberate one-off check."
+        )
 
     clock = SystemClock()
     month = date.fromisoformat(f"{args.month}-01") if args.month else clock.now().date()
     out = args.out or Path("data/snapshots/probe") / clock.now().date().isoformat()
     http = HttpxClient()
-    client = PoliteClient(http, clock, rng=random.Random(), min_interval=2.0)
+    client = PoliteClient(
+        http, clock, rng=random.Random(), min_interval=CRAWL_DELAY_SECONDS
+    )
     try:
         if args.robots:
             robots = client.get("https://www.recreation.gov/robots.txt")
