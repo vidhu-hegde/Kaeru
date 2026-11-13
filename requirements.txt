@@ -8,3 +8,7 @@ pytest==9.2.0
 ruff==0.17.4
 # Timezone database for zoneinfo; Windows has none built in
 tzdata==2026.6
+
+# Orchestration (Vidhatri): agent graph and LLM runner
+langgraph==1.2.20
+anthropic==2.8.0
