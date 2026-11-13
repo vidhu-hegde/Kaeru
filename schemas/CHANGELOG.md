@@ -4,6 +4,21 @@ Rule (CLAUDE.md): any change to a format needs a PR approved by the contracts ow
 affected owners, a bump of `SCHEMA_VERSION` in `schemas/base.py`, a re-run of
 `python -m schemas.export`, and a line here. Newest first.
 
+## 2.1.0 — 2026-11-12
+Asked for in issues #19, #32 and #33. Old 2.0.0 data is rejected (`schema_version` changed), so
+re-create examples with `"schema_version": "2.1.0"`.
+- **Hourly weather:** new `HourlyWeather` (`time`, `temp_f`, `precip_chance_pct`,
+  `thunder_chance_pct`, `wind_mph`) and `Conditions.hourly`. Hours must be on the hour, in order,
+  on the Conditions date, and `hourly` must be empty when `forecast_available` is False. When it is
+  not empty, `field_provenance["hourly"]` is required (one source for all hours). Empty is allowed:
+  Safety must then flag the day instead of guessing.
+- **New format `ConfirmationResult`** (Confirmation Reader output): `trip_id`, `status` (`ok` /
+  `ask_user` / `not_a_reservation` / `unsupported_campground`), `fields` (the six Reservation
+  fields, each optional), `source_text` (email text for every field found, nothing else), `missing`,
+  `message`. Added `trip_id` to what #33 asked for, to match the one-ID rule. 13 formats.
+- **Alert kinds:** `checkin_reminder`, `all_clear`, `off_route_warning` added to `campsite_opening`
+  and `late_hiker`. `Alert.bypasses_quiet_hours` is True for every kind except `campsite_opening`.
+
 ## 2.0.0 — 2026-11-11
 Changes from the review of PR #4 (Vidhatri: Orchestrator; Hussain: Conditions). Nothing had been
 merged on 1.0.0, but IDs were renamed, so this is a major version.
@@ -31,7 +46,7 @@ merged on 1.0.0, but IDs were renamed, so this is a major version.
   12 formats in total.
 - **Event payload states (Vidhatri's review):** `ReservationConfirmed` needs a fully confirmed
   Reservation; `HikeStarted` needs a CheckIn with status `pending`; `CheckInOverdue` needs `overdue`.
-- **Not done yet:** hourly weather in Conditions (waiting for the Safety owner's answer on rule D2).
+- Hourly weather was left for 2.1.0.
 
 ## 1.0.0 — 2026-11-11 (reviewed, never merged)
 First version. Nine formats: Watch, Opening, Reservation, Conditions, HikePlan, SafetyResult,

@@ -146,7 +146,7 @@ def test_answers_use_the_shared_formats_and_their_values():
     assert isinstance(r.profile, schemas.UserProfile)
     assert isinstance(r.watch, schemas.Watch)
     assert all(isinstance(c, schemas.Contact) for c in r.contacts)
-    assert r.watch.schema_version == "2.0.0"
+    assert r.watch.schema_version == schemas.base.SCHEMA_VERSION  # whatever is current
 
     trip = [
         (q, "Spouse or partner" if q == "ec1_relationship" else v)

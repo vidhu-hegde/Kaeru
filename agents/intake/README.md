@@ -12,10 +12,14 @@ fitness answers, up to 2 emergency contacts and (if they have no booking yet) a 
 from agents.intake import IntakeAgent
 
 intake = IntakeAgent()
-r = intake.handle("t-1", "hello")        # starts: "Hi! ... What should we call you?"
-r = intake.handle("t-1", "Maya")         # an answer: a choice's label, value or number, or text
-r = intake.handle("t-1", "change park")  # the review screen's Change buttons
-r = intake.answer("t-1", "sleeping", {"sleep": "tent", "accessible": True})  # from the app
+# Starts: "Hi! ... What should we call you?"
+r = intake.handle("t-1", "hello")
+# An answer: a choice's label, value or number, or text.
+r = intake.handle("t-1", "Maya")
+# The review screen's Change buttons.
+r = intake.handle("t-1", "change park")
+# A structured answer from the app.
+r = intake.answer("t-1", "sleeping", {"sleep": "tent", "accessible": True})
 ```
 
 Every call returns an `IntakeResult`:
