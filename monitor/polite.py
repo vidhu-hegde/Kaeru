@@ -22,6 +22,7 @@ from .http import HttpClient, HttpResponse
 GENERIC_USER_AGENT = (
     "TripCopilot-Monitor/0.1 (university course project; polite polling)"
 )
+CRAWL_DELAY_SECONDS = 10.0  # robots.txt on recreation.gov: "Crawl-delay: 10" (ADR 006)
 MIN_ALLOWED_INTERVAL = 1.0  # we never go faster than one request per second
 
 
@@ -32,7 +33,7 @@ class PoliteClient:
         clock: Clock,
         *,
         rng: random.Random | None = None,
-        min_interval: float = 2.0,
+        min_interval: float = CRAWL_DELAY_SECONDS,
         max_retries: int = 3,
         base_delay: float = 2.0,
         max_retry_after: float = 300.0,

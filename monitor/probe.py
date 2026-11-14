@@ -26,7 +26,7 @@ from schemas.base import CAMPGROUND_NAMES
 from .clock import SystemClock
 from .errors import SourceError
 from .http import HttpxClient
-from .polite import PoliteClient
+from .polite import CRAWL_DELAY_SECONDS, PoliteClient
 from .recgov import availability_request
 
 # Response headers that tell us how fast we may go, or how fresh the data is.
@@ -43,7 +43,6 @@ RATE_LIMIT_HEADER_HINTS = (
     "x-cache",
     "cf-cache-status",
 )
-CRAWL_DELAY_SECONDS = 10  # robots.txt: "Crawl-delay: 10"
 RATE_LIMIT_PREFIXES = ("x-ratelimit", "ratelimit", "x-rate-limit")
 
 

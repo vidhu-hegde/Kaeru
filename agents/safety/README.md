@@ -9,7 +9,7 @@ explanation and the Reviewer can cite them.
 ## Use
 
 ```python
-from agents.safety import Profile, check_plan, explain, load_trails
+from agents.safety import Profile, check_plan, explain, load_trails, warnings_text
 
 trails = load_trails()  # data/clean/trails.csv
 check = check_plan(
@@ -22,6 +22,9 @@ check = check_plan(
 check.status  # "pass" or "flag"
 check.flags  # e.g. ["storm_window"]
 explain(check)  # plain words, or None when it passed
+warnings_text(
+    check
+)  # notes to show even when it passed (e.g. icy: wear traction spikes), or None
 SafetyResult(
     **check.contract_fields(plan.trip_id, plan.revision, explain(check), checked_at)
 )

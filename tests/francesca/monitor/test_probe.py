@@ -105,3 +105,20 @@ def test_default_spacing_follows_the_crawl_delay():
     from monitor.probe import CRAWL_DELAY_SECONDS
 
     assert CRAWL_DELAY_SECONDS == 10
+
+
+def test_raw_probe_answers_cannot_be_committed_by_accident():
+    from pathlib import Path
+
+    gitignore = (Path(__file__).resolve().parents[3] / ".gitignore").read_text()
+    assert "data/snapshots/probe/" in gitignore.splitlines()
+
+
+def test_code_points_to_the_real_adr_file():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[3]
+    for module in ("monitor/recgov.py", "monitor/probe.py", "monitor/recgov_parser.py"):
+        text = (root / module).read_text()
+        for name in __import__("re").findall(r"docs/decisions/[\w.-]+\.md", text):
+            assert (root / name).exists(), f"{module} mentions missing {name}"

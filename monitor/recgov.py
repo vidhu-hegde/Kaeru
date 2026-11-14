@@ -1,7 +1,7 @@
 """Recreation.gov availability: how to ask. (Parsing the answer is added once we have seen it.)
 
 The endpoint is not an official API and has no published terms for automated use; see
-docs/decisions/0001-availability-source.md.
+docs/decisions/006-availability-source.md.
 """
 
 from __future__ import annotations

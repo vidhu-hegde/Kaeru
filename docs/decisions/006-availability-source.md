@@ -1,6 +1,6 @@
 # 006. Where the Monitor gets campsite availability
 
-**Status:** proposed by Francesca (Monitor and alerts), for team discussion. **Date:** 2026-11-13.
+**Status:** accepted 2026-11-13: option 1 now, option 2 started in parallel. Votes on PR #38: Vidhatri, Supriya, Hussain, Sahana and Francesca. Rodrigo has not voted yet. **Date:** 2026-11-13.
 
 ## Context
 The Availability Monitor must notice when a campsite opens up. Recreation.gov has no official
@@ -52,7 +52,7 @@ website itself loads availability from an unofficial JSON endpoint:
 3. **A small recorder anyway** (one run a day, 10 s apart, generic User-Agent). Smaller than a
    crawler, but still against robots.txt. Needs a team decision and a line in the report.
 
-## Decision (proposed)
+## Decision
 **Option 1, with option 2 started in parallel.** The Monitor is built behind an
 `AvailabilitySource` interface: `ReplaySource` (the demo and the speed test) and
 `LiveRecreationGovSource` (written, but only run on purpose, never on a schedule). This follows
@@ -68,3 +68,24 @@ and tell the user when the source refuses us.
 - If the team picks option 3, the changes are small: a daily job, a 10 s `PoliteClient`
   interval (already the default for the probe), and a note in the report.
 - Everything built here (parser, snapshot format, polite client, replay) is needed in every option.
+
+## Follow-ups from the review of PR #38
+- **Say it plainly everywhere:** `CLAUDE.md`, the README, the demo, the app and alert wording, and the
+  report must say the Monitor replays saved answers plus synthetic cancellations; it does not watch
+  Recreation.gov live. The speed test keeps its `real` / `synthetic` column. (Sahana is changing the
+  Intake message; Supriya covers it in the ethics section.)
+- **Terms of Use:** read them before anyone considers live polling. The official data page
+  (recreation.gov/use-our-data) says nothing about automated access or availability.
+- **Raw probe answers** stay local: `data/snapshots/probe/` is in `.gitignore`. `CLAUDE.md` says
+  `data/snapshots/` is committed; only reviewed, small snapshot files will be added deliberately.
+- **IDs line up with Hussain's data (checked on #38):** all 24 sample campsites match
+  `data/clean/campsites.csv` by `campsite_id` (same campground, site name, loop, type). Upper Pines
+  has 235 sites in both. So the Monitor joins an opening to `campsites.csv` by `campsite_id` for the
+  Watch filters (`equipment`, `vehicle_length_ft`, `min_people`, `accessible`).
+- **Booking links:** `https://www.recreation.gov/camping/campsites/<campsite_id>` opens the exact
+  site (Hussain checked site 100 = Upper Pines 044). The Notifier links to the exact site, and falls
+  back to the campground link `/camping/campgrounds/<id>`. Both are built by code.
+- **Status per night, not per site:** `reservable` in `campsites.csv` is per site; the statuses are
+  per night. Only `Available` counts as an opening.
+- **Live source default:** `PoliteClient` now waits 10 s between requests by default (the
+  Crawl-delay), and the live source is never scheduled.

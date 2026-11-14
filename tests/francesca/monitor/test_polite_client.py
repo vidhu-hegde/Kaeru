@@ -77,7 +77,9 @@ def test_backoff_grows_and_has_jitter():
 def test_jitter_differs_between_clients():
     waits = []
     for seed in (1, 2):
-        client, http, _clock = make([response(429), response(200)], base_delay=2.0)
+        client, http, _clock = make(
+            [response(429), response(200)], base_delay=2.0, min_interval=1.0
+        )
         client._rng = random.Random(seed)
         client.get(URL)
         waits.append(gaps(http)[0])
@@ -171,3 +173,11 @@ def test_user_agent_is_generic_and_always_sent():
 def test_client_type_is_the_polite_one():
     client, _, _ = make([])
     assert isinstance(client, PoliteClient)
+
+
+def test_default_spacing_is_the_ten_second_crawl_delay():
+    """robots.txt on recreation.gov asks for 10 s between requests (ADR 006)."""
+    client, http, _ = make([response(), response()])  # no min_interval given
+    client.get(URL)
+    client.get(URL)
+    assert gaps(http)[0] >= 10.0

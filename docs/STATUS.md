@@ -13,8 +13,8 @@ One line per phase per workstream: date, phase, state, evidence.
 | 2026-11-12 | 1d Intake needs (Sahana, PR #5): Watch.trip_id + equipment/vehicle length, UserProfile, Contact | committed on feat/contracts | `pytest -m "not live"` → 208 passed; ruff clean; 12 schema files; same unreleased 2.0.0 |
 | 2026-11-12 | 1e Review round 3 on PR #4 (Vidhatri): event payload states, merged main | committed on feat/contracts | `pytest -m "not live"` → 368 passed, 1 failing = Reviewer test fixed by #26; ruff clean |
 | 2026-11-12 | 1f Schema 2.1.0 (issues #19, #32, #33): hourly weather, ConfirmationResult, Alert kinds | ready for review on feat/contracts-2-1 | `pytest -m "not live"` → 585 passed, 1 failing = Reviewer test fixed by #26; ruff clean; 13 schema files |
-| 2026-11-13 | 2 Probe Recreation.gov availability | done; decision pending the team (ADR 006) | 4 live requests, all HTTP 200; format, statuses and caching recorded; `robots.txt` disallows `/api` (Crawl-delay 10); `pytest -m "not live"` → 653 passed; ruff clean |
-| 2026-11-13 | 2b Daily snapshot recorder | on hold | waits for the team's polling decision (ADR 006, option 1 proposed) |
+| 2026-11-13 | 2 Probe Recreation.gov availability | done; ADR 006 accepted (replay + ask Recreation.gov) | 4 live requests, all HTTP 200; format, statuses and caching recorded; `robots.txt` disallows `/api` (Crawl-delay 10); `pytest -m "not live"` → 653 passed; ruff clean |
+| 2026-11-13 | 2b Daily snapshot recorder | not started (by decision) | ADR 006: no automated polling of /api; replay instead |
 
 ## Data and tools (Hussain)
 
@@ -41,3 +41,8 @@ One line per phase per workstream: date, phase, state, evidence.
 | 2026-11-12 | 8 Prompts for safety AI parts | waiting | branch `supriya/prompts`; waits for the LLM runner (#23) |
 | 2026-11-12 | 9 Report section | draft | `docs/report/safety_ethics.md` Rev 1 (local) |
 | 2026-11-13 | 10 Ice rule: warn instead of block | in review | #35: ice next to a cliff flags; other icy trails pass with a warning; 549 tests pass; 40 trips now 17 safe / 23 unsafe |
+## Orchestration (Vidhatri)
+
+| Date | Phase | State | Evidence |
+|---|---|---|---|
+| 2026-11-12 | 1 Orchestration core | ready for review (branch `orchestration/core`) | `python -m pytest tests/vidhatri -q` passes (203 tests, 97% coverage of `orchestrator/` and `llm/`); `python -m orchestrator.demo` runs the whole flow on 10 stub agents; ruff clean. Needs #4 (schemas) merged first. |
