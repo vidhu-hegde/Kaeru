@@ -1,0 +1,30 @@
+{
+  "schema_version": "2.1.0",
+  "event_id": "e-001",
+  "type": "OpeningFound",
+  "payload": {
+    "schema_version": "2.1.0",
+    "opening_id": "w-001|88|2027-06-12|2027-06-14",
+    "watch_id": "w-001",
+    "campground_id": 232447,
+    "campsite_id": "88",
+    "site_name": "031",
+    "loop": "Upper Pines",
+    "site_type": "STANDARD NONELECTRIC",
+    "start_date": "2027-06-12",
+    "end_date": "2027-06-14",
+    "nights": 2,
+    "first_seen_at": "2026-11-11T16:05:00Z",
+    "provenance": {
+      "source": "example fixture",
+      "fetched_at": "2026-11-11T16:00:00Z"
+    }
+  },
+  "correlation_id": "w-001",
+  "producer": "monitor",
+  "created_at": "2026-11-11T16:05:01Z",
+  "provenance": {
+    "source": "monitor",
+    "fetched_at": "2026-11-11T16:05:01Z"
+  }
+}

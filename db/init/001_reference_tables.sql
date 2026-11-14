@@ -79,3 +79,46 @@ CREATE INDEX IF NOT EXISTS sources_record_idx ON sources ("table", record_id);
 
 -- App tables (users, watches, trips, check-ins) will follow the shared formats in schemas/.
 -- LangGraph's Postgres checkpointer creates its own tables when the app starts.
+
+-- Hussain's 30 curated trails (data/clean/trails.csv). Lists like months use ";" between items.
+CREATE TABLE IF NOT EXISTS trails (
+    trail_id               TEXT PRIMARY KEY,
+    name                   TEXT NOT NULL,
+    park_code              TEXT NOT NULL,
+    route_type             TEXT,
+    trailhead_lat          DOUBLE PRECISION,
+    trailhead_lon          DOUBLE PRECISION,
+    distance_miles         NUMERIC(6,2),
+    elevation_gain_ft      INTEGER,
+    trailhead_elevation_ft INTEGER,
+    max_elevation_ft       INTEGER,
+    difficulty             TEXT,
+    difficulty_score       INTEGER,
+    difficulty_reason      TEXT,
+    technical              BOOLEAN,
+    cliff_exposure         BOOLEAN,
+    storm_exposure         BOOLEAN,
+    overlaps_with          TEXT,
+    season_ok_months       TEXT,
+    closed_months          TEXT,
+    uncertain_months       TEXT,
+    icy_months             TEXT,
+    nps_seasons            TEXT,
+    access_extra_months    TEXT,
+    access_extra_miles     NUMERIC(6,2),
+    access_extra_gain_ft   INTEGER,
+    hazards                TEXT,
+    seasonal               TEXT,
+    season_sources         TEXT,
+    nps_distance_miles     NUMERIC(6,2),
+    nps_elevation_gain_ft  INTEGER,
+    nps_difficulty         TEXT,
+    distance_vs_nps_pct    INTEGER,
+    gain_vs_nps_pct        INTEGER,
+    "check"                TEXT,
+    ors_gain_ft            INTEGER,
+    nps_url                TEXT,
+    source                 TEXT,
+    fetched_at             TEXT
+);
+CREATE INDEX IF NOT EXISTS trails_park_idx ON trails (park_code);

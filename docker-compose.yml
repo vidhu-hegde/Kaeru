@@ -6,7 +6,8 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-trailmate}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-trailmate-local}
       POSTGRES_DB: ${POSTGRES_DB:-trailmate}
-    ports: ["5432:5432"]
+    # Only this computer can reach the database, on port 5433 so it does not clash with a Postgres you already have
+    ports: ["127.0.0.1:5433:5432"]
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./db/init:/docker-entrypoint-initdb.d:ro   # creates the tables and loads data/clean on first start

@@ -39,12 +39,17 @@ def late_hiker(
     details: HikeDetails,
     contact_name: str,
     expected: datetime,
-    last_off_route_at: datetime | None = None,
+    off_route_since: datetime | None = None,
+    off_route_until: datetime | None = None,
 ) -> str:
     off = ""
-    if last_off_route_at is not None:
-        seen = last_off_route_at.astimezone(expected.tzinfo)
-        off = f"Our route check last saw them off the trail at {clock(seen)}. "
+    if off_route_since is not None:
+        left = clock(off_route_since.astimezone(expected.tzinfo))
+        if off_route_until is None:
+            off = f"Our route check has seen them off the trail since {left}. "
+        else:
+            back = clock(off_route_until.astimezone(expected.tzinfo))
+            off = f"Our route check saw them off the trail from {left} to {back}. "
     return (
         f"TrailMate safety alert for {contact_name}: {details.hiker_name} has not checked in "
         f"after a hike. They planned to be back by {clock(expected)} on {day(expected)}. "

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Loads the clean CSVs from data/clean/ into Postgres the first time the database starts.
 # If a CSV doesn't match its table, the database still starts and the log shows a warning.
-for t in campgrounds campsites sources; do
+for t in campgrounds campsites sources trails; do
   f="/data/clean/$t.csv"
   if [ ! -f "$f" ]; then
     echo "load: $f not found, skipping $t"

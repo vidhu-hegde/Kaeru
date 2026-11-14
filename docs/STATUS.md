@@ -7,6 +7,43 @@ One line per phase per workstream: date, phase, state, evidence.
 | Date | Phase | State | Evidence |
 |---|---|---|---|
 | 2026-11-11 | 0 Setup | done | `.venv` on Python 3.13; packages added to requirements.txt; `python -m pytest tests/francesca -q` green |
+| 2026-11-11 | 1 Shared data formats | ready for review (not committed) | `pytest tests/francesca/contract -q` → 115 passed; `python -m schemas.export` → 9 files in `schemas/json/`; full offline suite 117 passed; ruff clean |
+| 2026-11-11 | 1b Conditions: source per value + closures (Hussain's request) | ready for review (not committed) | `pytest tests/francesca/contract -q` → 126 passed; full offline suite 128 passed; ruff clean; closure fields may change after Hussain answers |
+| 2026-11-11 | 1c Review fixes on PR #4 (Vidhatri, Hussain) | ready for review (not committed) | `pytest tests/francesca/contract -q` and full suite green (see commit); schema 2.0.0: trip_id everywhere, revision, ReviewResult, 3 new events, forecast_available, closure campground_id, trail-ID pattern, tzdata; hourly weather and Python version still open |
+| 2026-11-12 | 1d Intake needs (Sahana, PR #5): Watch.trip_id + equipment/vehicle length, UserProfile, Contact | committed on feat/contracts | `pytest -m "not live"` → 208 passed; ruff clean; 12 schema files; same unreleased 2.0.0 |
+| 2026-11-12 | 1e Review round 3 on PR #4 (Vidhatri): event payload states, merged main | committed on feat/contracts | `pytest -m "not live"` → 368 passed, 1 failing = Reviewer test fixed by #26; ruff clean |
+| 2026-11-12 | 1f Schema 2.1.0 (issues #19, #32, #33): hourly weather, ConfirmationResult, Alert kinds | ready for review on feat/contracts-2-1 | `pytest -m "not live"` → 585 passed, 1 failing = Reviewer test fixed by #26; ruff clean; 13 schema files |
+
+## Data and tools (Hussain)
+
+| Date | Phase | State | Evidence |
+|---|---|---|---|
+| 2026-11-11 | 1 API keys | done | RIDB, NPS and OpenRouteService keys in `.env` (not committed); listed in `.env.example` |
+| 2026-11-11 | 2 Campground data | done | #2 merged: 4 campgrounds, 841 campsites, `data/clean/data_quality.md` |
+| 2026-11-12 | 3 Clean data and gaps | done | #2 and #8 merged: NPS fees, booking links, closures, stay limits with 2027 peak dates; `sources.csv` |
+| 2026-11-12 | 5 30 curated trails | done | #7 and #8 merged: `trails.csv`, `trails.geojson`, `trails_quality.md`; `python -m pytest tests/hussain` green (52) |
+| 2026-11-12 | 6 MCP server with stub tools | done (server in review) | spec #17 and placeholders #25 merged; real trail data in placeholders #30; MCP server `python -m tools.server` with stdio test |
+| 2026-11-12 | 4 Campground IDs with Monitor | waiting | needs Francesca's availability check |
+
+## Safety and ethics (Supriya)
+
+| Date | Phase | State | Evidence |
+|---|---|---|---|
+| 2026-11-11 | 1 Safety rules with thresholds | done | #9 merged: `agents/safety/RULES.md`, 13 rules with sources and data requests |
+| 2026-11-12 | 2 40 test trips | done | #10 merged: 16 safe and 24 unsafe after the review swap; `tests/supriya/test_safety_trips.py` green |
+| 2026-11-12 | 3 Safety Checker | done | #11 merged: `python -m agents.safety.evaluate` scores 40 of 40; 253 tests pass with #10; handles no forecast |
+| 2026-11-12 | 4 Check-in Monitor | done | #12 merged; 10 timed check-in tests: 10 of 10 correct, 0 false alerts. Follow-ups #27 merged (alert by sunset) |
+| 2026-11-12 | 5 Reviewer | done | #13 merged; schema 2.0.0 follow-up #26 merged |
+| 2026-11-12 | 6 Off-route check | done | #14 merged; 2 simulated GPS hikes, wrong turn found, normal hike quiet |
+| 2026-11-12 | 7 Prompt-injection test set | done | #15 merged: 10 emails and scorer; run waits for the Confirmation Reader |
+| 2026-11-12 | 8 Prompts for safety AI parts | waiting | branch `supriya/prompts`; waits for the LLM runner (#23) |
+| 2026-11-12 | 9 Report section | draft | `docs/report/safety_ethics.md` Rev 1 (local) |
+| 2026-11-13 | 10 Ice rule: warn instead of block | in review | #35: ice next to a cliff flags; other icy trails pass with a warning; 549 tests pass; 40 trips now 17 safe / 23 unsafe |
+## Orchestration (Vidhatri)
+
+| Date | Phase | State | Evidence |
+|---|---|---|---|
+| 2026-11-12 | 1 Orchestration core | ready for review (branch `orchestration/core`) | `python -m pytest tests/vidhatri -q` passes (203 tests, 97% coverage of `orchestrator/` and `llm/`); `python -m orchestrator.demo` runs the whole flow on 10 stub agents; ruff clean. Needs #4 (schemas) merged first. |
 
 ## App and DevOps (Rodrigo)
 
@@ -14,3 +51,4 @@ One line per phase per workstream: date, phase, state, evidence.
 |---|---|---|---|
 | 2026-11-12 | 0 Setup (requirements, .env.example, .gitignore, .gitattributes, Dockerfile on Python 3.13) | ready for review (PR #16) | `python -m pytest tests/rodrigo -q` green; full offline suite green after merging main; ruff clean |
 | 2026-11-12 | 1 Postgres in Docker Compose | ready for review (PR #16) | `docker compose up --build` starts Postgres 16 + app; `db/init/` loads data/clean (4 campgrounds, 841 campsites, 116 sources), also tested with the new campground columns from PR #8; `/health` reports the database |
+| 2026-11-14 | Review fixes on PR #16 (Vidhatri) and merge of main | ready for review (PR #16) | database only on 127.0.0.1:5433; health check uses $PORT; trails table loads 30 trails; langgraph-checkpoint-postgres added so the Postgres checkpointer imports; full offline suite green; ruff clean |

@@ -1,0 +1,26 @@
+{
+  "schema_version": "2.1.0",
+  "trip_id": "t-001",
+  "status": "ask_user",
+  "fields": {
+    "confirmation_no": "7000123456",
+    "campground_id": 232447,
+    "arrival_date": "2027-06-12",
+    "departure_date": "2027-06-14"
+  },
+  "source_text": {
+    "confirmation_no": "Confirmation #: 7000123456",
+    "campground_id": "Upper Pines Campground",
+    "arrival_date": "Arrival: Sat Jun 12, 2027",
+    "departure_date": "Departure: Mon Jun 14, 2027"
+  },
+  "missing": [
+    "site_name",
+    "party_size"
+  ],
+  "message": "I found your confirmation number, campground and dates. I could not find the site or how many people. Can you tell me?",
+  "provenance": {
+    "source": "example fixture",
+    "fetched_at": "2026-11-11T16:00:00Z"
+  }
+}

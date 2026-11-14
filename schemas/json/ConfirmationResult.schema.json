@@ -1,0 +1,184 @@
+{
+  "$defs": {
+    "ConfirmedFields": {
+      "additionalProperties": false,
+      "description": "The six Reservation fields; each is None when the Reader did not find it.",
+      "properties": {
+        "arrival_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Arrival Date"
+        },
+        "campground_id": {
+          "anyOf": [
+            {
+              "enum": [
+                232447,
+                232449,
+                232508,
+                234674
+              ],
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Campground Id"
+        },
+        "confirmation_no": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confirmation No"
+        },
+        "departure_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Departure Date"
+        },
+        "party_size": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Party Size"
+        },
+        "site_name": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Site Name"
+        }
+      },
+      "title": "ConfirmedFields",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "description": "Where a piece of data came from and when it was fetched.",
+      "properties": {
+        "fetched_at": {
+          "format": "date-time",
+          "title": "Fetched At",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "fetched_at"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "fields": {
+      "$ref": "#/$defs/ConfirmedFields",
+      "default": {
+        "arrival_date": null,
+        "campground_id": null,
+        "confirmation_no": null,
+        "departure_date": null,
+        "party_size": null,
+        "site_name": null
+      }
+    },
+    "message": {
+      "minLength": 1,
+      "title": "Message",
+      "type": "string"
+    },
+    "missing": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Missing",
+      "type": "array"
+    },
+    "provenance": {
+      "$ref": "#/$defs/Provenance"
+    },
+    "schema_version": {
+      "const": "2.1.0",
+      "default": "2.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source_text": {
+      "additionalProperties": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Source Text",
+      "type": "object"
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "ask_user",
+        "not_a_reservation",
+        "unsupported_campground"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "trip_id": {
+      "minLength": 1,
+      "title": "Trip Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "provenance",
+    "trip_id",
+    "status",
+    "message"
+  ],
+  "title": "ConfirmationResult",
+  "type": "object"
+}
