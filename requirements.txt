@@ -12,3 +12,6 @@ tzdata==2026.6
 # Orchestration (Vidhatri): agent graph and LLM runner
 langgraph==1.2.20
 anthropic==2.8.0
+
+# Data and tools (Hussain): MCP server for the tools (python -m tools.server)
+mcp==2.3.0
