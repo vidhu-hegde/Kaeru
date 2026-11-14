@@ -1,0 +1,481 @@
+park_code,from_kind,from_id,to_trail_id,minutes,miles,source,fetched_at
+yose,campground,232447,yose-bridalveil-fall,20,8.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,campground,232447,yose-lower-yosemite-fall,7,2.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,campground,232447,yose-cooks-meadow,21,8.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,campground,232447,yose-mirror-lake,1,0.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,campground,232447,yose-grizzly-giant,79,37.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,campground,232447,yose-vernal-footbridge,1,0.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,campground,232447,yose-columbia-rock,9,2.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,campground,232447,yose-valley-loop-half,9,2.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,campground,232447,yose-sentinel-dome,68,31.0,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,campground,232447,yose-taft-point,68,31.0,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,campground,232447,yose-dewey-point,56,25.2,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,campground,232447,yose-mist-vernal,1,0.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,campground,232447,yose-mist-nevada,1,0.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,campground,232447,yose-upper-yosemite-fall,9,2.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,campground,232447,yose-snow-creek,1,0.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,campground,232449,yose-bridalveil-fall,21,8.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,campground,232449,yose-lower-yosemite-fall,8,2.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,campground,232449,yose-cooks-meadow,22,8.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,campground,232449,yose-mirror-lake,1,0.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,campground,232449,yose-grizzly-giant,80,38.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,campground,232449,yose-vernal-footbridge,2,0.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,campground,232449,yose-columbia-rock,10,3.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,campground,232449,yose-valley-loop-half,10,3.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,campground,232449,yose-sentinel-dome,68,31.1,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,campground,232449,yose-taft-point,68,31.1,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,campground,232449,yose-dewey-point,55,25.2,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,campground,232449,yose-mist-vernal,2,0.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,campground,232449,yose-mist-nevada,2,0.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,campground,232449,yose-upper-yosemite-fall,10,3.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,campground,232449,yose-snow-creek,1,0.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-bridalveil-fall,yose-lower-yosemite-fall,11,5.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-bridalveil-fall,yose-cooks-meadow,9,4.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-bridalveil-fall,yose-mirror-lake,13,5.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-bridalveil-fall,yose-grizzly-giant,59,29.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-bridalveil-fall,yose-vernal-footbridge,13,5.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-bridalveil-fall,yose-columbia-rock,13,5.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-bridalveil-fall,yose-valley-loop-half,13,5.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-bridalveil-fall,yose-sentinel-dome,47,22.6,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-bridalveil-fall,yose-taft-point,47,22.6,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-bridalveil-fall,yose-dewey-point,34,16.8,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-bridalveil-fall,yose-mist-vernal,13,5.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-bridalveil-fall,yose-mist-nevada,13,5.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-bridalveil-fall,yose-upper-yosemite-fall,13,5.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-bridalveil-fall,yose-snow-creek,13,5.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-lower-yosemite-fall,yose-bridalveil-fall,13,5.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-lower-yosemite-fall,yose-cooks-meadow,14,6.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-lower-yosemite-fall,yose-mirror-lake,18,7.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-lower-yosemite-fall,yose-grizzly-giant,72,35.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-lower-yosemite-fall,yose-vernal-footbridge,18,7.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-lower-yosemite-fall,yose-columbia-rock,2,0.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-lower-yosemite-fall,yose-valley-loop-half,2,0.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-lower-yosemite-fall,yose-sentinel-dome,60,28.5,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-lower-yosemite-fall,yose-taft-point,60,28.5,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-lower-yosemite-fall,yose-dewey-point,47,22.7,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-lower-yosemite-fall,yose-mist-vernal,18,7.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-lower-yosemite-fall,yose-mist-nevada,18,7.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-lower-yosemite-fall,yose-upper-yosemite-fall,2,0.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-lower-yosemite-fall,yose-snow-creek,18,7.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-cooks-meadow,yose-bridalveil-fall,15,6.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-cooks-meadow,yose-lower-yosemite-fall,2,0.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-cooks-meadow,yose-mirror-lake,20,8.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-cooks-meadow,yose-grizzly-giant,74,36.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-cooks-meadow,yose-vernal-footbridge,20,8.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-cooks-meadow,yose-columbia-rock,4,1.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-cooks-meadow,yose-valley-loop-half,4,1.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-cooks-meadow,yose-sentinel-dome,62,29.3,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-cooks-meadow,yose-taft-point,62,29.3,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-cooks-meadow,yose-dewey-point,49,23.4,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-cooks-meadow,yose-mist-vernal,20,8.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-cooks-meadow,yose-mist-nevada,20,8.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-cooks-meadow,yose-upper-yosemite-fall,4,1.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-cooks-meadow,yose-snow-creek,20,8.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mirror-lake,yose-bridalveil-fall,20,8.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mirror-lake,yose-lower-yosemite-fall,7,2.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mirror-lake,yose-cooks-meadow,21,8.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mirror-lake,yose-grizzly-giant,79,37.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mirror-lake,yose-vernal-footbridge,1,0.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mirror-lake,yose-columbia-rock,9,2.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mirror-lake,yose-valley-loop-half,9,2.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mirror-lake,yose-sentinel-dome,66,30.8,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-mirror-lake,yose-taft-point,66,30.8,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-mirror-lake,yose-dewey-point,54,24.9,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-mirror-lake,yose-mist-vernal,1,0.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mirror-lake,yose-mist-nevada,1,0.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mirror-lake,yose-upper-yosemite-fall,9,2.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mirror-lake,yose-snow-creek,0,0.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-grizzly-giant,yose-bridalveil-fall,59,29.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-grizzly-giant,yose-lower-yosemite-fall,70,34.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-grizzly-giant,yose-cooks-meadow,68,33.8,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-grizzly-giant,yose-mirror-lake,72,35.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-grizzly-giant,yose-vernal-footbridge,72,35.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-grizzly-giant,yose-columbia-rock,72,35.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-grizzly-giant,yose-valley-loop-half,72,35.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-grizzly-giant,yose-sentinel-dome,65,32.4,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-grizzly-giant,yose-taft-point,65,32.4,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-grizzly-giant,yose-dewey-point,52,26.6,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-grizzly-giant,yose-mist-vernal,72,35.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-grizzly-giant,yose-mist-nevada,72,35.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-grizzly-giant,yose-upper-yosemite-fall,72,35.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-grizzly-giant,yose-snow-creek,72,35.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-vernal-footbridge,yose-bridalveil-fall,20,8.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-vernal-footbridge,yose-lower-yosemite-fall,7,2.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-vernal-footbridge,yose-cooks-meadow,21,8.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-vernal-footbridge,yose-mirror-lake,1,0.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-vernal-footbridge,yose-grizzly-giant,79,37.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-vernal-footbridge,yose-columbia-rock,9,2.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-vernal-footbridge,yose-valley-loop-half,9,2.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-vernal-footbridge,yose-sentinel-dome,71,31.3,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-vernal-footbridge,yose-taft-point,71,31.3,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-vernal-footbridge,yose-dewey-point,58,25.4,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-vernal-footbridge,yose-mist-vernal,0,0.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-vernal-footbridge,yose-mist-nevada,0,0.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-vernal-footbridge,yose-upper-yosemite-fall,9,2.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-vernal-footbridge,yose-snow-creek,1,0.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-columbia-rock,yose-bridalveil-fall,11,5.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-columbia-rock,yose-lower-yosemite-fall,14,6.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-columbia-rock,yose-cooks-meadow,12,5.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-columbia-rock,yose-mirror-lake,16,7.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-columbia-rock,yose-grizzly-giant,70,34.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-columbia-rock,yose-vernal-footbridge,16,7.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-columbia-rock,yose-valley-loop-half,0,0.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-columbia-rock,yose-sentinel-dome,58,28.0,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-columbia-rock,yose-taft-point,58,28.0,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-columbia-rock,yose-dewey-point,46,22.2,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-columbia-rock,yose-mist-vernal,16,7.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-columbia-rock,yose-mist-nevada,16,7.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-columbia-rock,yose-upper-yosemite-fall,0,0.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-columbia-rock,yose-snow-creek,16,7.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-valley-loop-half,yose-bridalveil-fall,11,5.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-valley-loop-half,yose-lower-yosemite-fall,14,6.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-valley-loop-half,yose-cooks-meadow,12,5.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-valley-loop-half,yose-mirror-lake,16,7.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-valley-loop-half,yose-grizzly-giant,70,34.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-valley-loop-half,yose-vernal-footbridge,16,7.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-valley-loop-half,yose-columbia-rock,0,0.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-valley-loop-half,yose-sentinel-dome,58,28.0,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-valley-loop-half,yose-taft-point,58,28.0,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-valley-loop-half,yose-dewey-point,46,22.2,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-valley-loop-half,yose-mist-vernal,16,7.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-valley-loop-half,yose-mist-nevada,16,7.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-valley-loop-half,yose-upper-yosemite-fall,0,0.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-valley-loop-half,yose-snow-creek,16,7.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-sentinel-dome,yose-bridalveil-fall,47,22.7,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-sentinel-dome,yose-lower-yosemite-fall,58,27.6,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-sentinel-dome,yose-cooks-meadow,56,26.9,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-sentinel-dome,yose-mirror-lake,60,28.5,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-sentinel-dome,yose-grizzly-giant,65,32.5,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-sentinel-dome,yose-vernal-footbridge,66,29.0,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-sentinel-dome,yose-columbia-rock,60,28.2,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-sentinel-dome,yose-valley-loop-half,60,28.2,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-sentinel-dome,yose-taft-point,0,0.0,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-sentinel-dome,yose-dewey-point,13,5.9,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-sentinel-dome,yose-mist-vernal,66,29.0,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-sentinel-dome,yose-mist-nevada,66,29.0,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-sentinel-dome,yose-upper-yosemite-fall,60,28.2,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-sentinel-dome,yose-snow-creek,60,28.5,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-taft-point,yose-bridalveil-fall,47,22.7,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-taft-point,yose-lower-yosemite-fall,58,27.6,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-taft-point,yose-cooks-meadow,56,26.9,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-taft-point,yose-mirror-lake,60,28.5,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-taft-point,yose-grizzly-giant,65,32.5,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-taft-point,yose-vernal-footbridge,66,29.0,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-taft-point,yose-columbia-rock,60,28.2,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-taft-point,yose-valley-loop-half,60,28.2,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-taft-point,yose-sentinel-dome,0,0.0,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-taft-point,yose-dewey-point,13,5.9,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-taft-point,yose-mist-vernal,66,29.0,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-taft-point,yose-mist-nevada,66,29.0,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-taft-point,yose-upper-yosemite-fall,60,28.2,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-taft-point,yose-snow-creek,60,28.5,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-dewey-point,yose-bridalveil-fall,34,16.8,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-dewey-point,yose-lower-yosemite-fall,45,21.7,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-dewey-point,yose-cooks-meadow,43,21.0,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-dewey-point,yose-mirror-lake,47,22.6,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-dewey-point,yose-grizzly-giant,52,26.6,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-dewey-point,yose-vernal-footbridge,53,23.1,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-dewey-point,yose-columbia-rock,47,22.3,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-dewey-point,yose-valley-loop-half,47,22.3,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-dewey-point,yose-sentinel-dome,13,5.9,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-dewey-point,yose-taft-point,13,5.9,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-dewey-point,yose-mist-vernal,53,23.1,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-dewey-point,yose-mist-nevada,53,23.1,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-dewey-point,yose-upper-yosemite-fall,47,22.3,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-dewey-point,yose-snow-creek,47,22.6,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-mist-vernal,yose-bridalveil-fall,20,8.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mist-vernal,yose-lower-yosemite-fall,7,2.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mist-vernal,yose-cooks-meadow,21,8.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mist-vernal,yose-mirror-lake,1,0.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mist-vernal,yose-grizzly-giant,79,37.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mist-vernal,yose-vernal-footbridge,0,0.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mist-vernal,yose-columbia-rock,9,2.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mist-vernal,yose-valley-loop-half,9,2.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mist-vernal,yose-sentinel-dome,71,31.3,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-mist-vernal,yose-taft-point,71,31.3,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-mist-vernal,yose-dewey-point,58,25.4,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-mist-vernal,yose-mist-nevada,0,0.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mist-vernal,yose-upper-yosemite-fall,9,2.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mist-vernal,yose-snow-creek,1,0.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mist-nevada,yose-bridalveil-fall,20,8.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mist-nevada,yose-lower-yosemite-fall,7,2.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mist-nevada,yose-cooks-meadow,21,8.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mist-nevada,yose-mirror-lake,1,0.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mist-nevada,yose-grizzly-giant,79,37.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mist-nevada,yose-vernal-footbridge,0,0.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mist-nevada,yose-columbia-rock,9,2.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mist-nevada,yose-valley-loop-half,9,2.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mist-nevada,yose-sentinel-dome,71,31.3,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-mist-nevada,yose-taft-point,71,31.3,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-mist-nevada,yose-dewey-point,58,25.4,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-mist-nevada,yose-mist-vernal,0,0.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mist-nevada,yose-upper-yosemite-fall,9,2.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-mist-nevada,yose-snow-creek,1,0.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-upper-yosemite-fall,yose-bridalveil-fall,11,5.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-upper-yosemite-fall,yose-lower-yosemite-fall,14,6.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-upper-yosemite-fall,yose-cooks-meadow,12,5.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-upper-yosemite-fall,yose-mirror-lake,16,7.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-upper-yosemite-fall,yose-grizzly-giant,70,34.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-upper-yosemite-fall,yose-vernal-footbridge,16,7.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-upper-yosemite-fall,yose-columbia-rock,0,0.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-upper-yosemite-fall,yose-valley-loop-half,0,0.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-upper-yosemite-fall,yose-sentinel-dome,58,28.0,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-upper-yosemite-fall,yose-taft-point,58,28.0,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-upper-yosemite-fall,yose-dewey-point,46,22.2,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-upper-yosemite-fall,yose-mist-vernal,16,7.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-upper-yosemite-fall,yose-mist-nevada,16,7.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-upper-yosemite-fall,yose-snow-creek,16,7.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-snow-creek,yose-bridalveil-fall,20,8.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-snow-creek,yose-lower-yosemite-fall,7,2.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-snow-creek,yose-cooks-meadow,21,8.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-snow-creek,yose-mirror-lake,0,0.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-snow-creek,yose-grizzly-giant,79,37.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-snow-creek,yose-vernal-footbridge,1,0.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-snow-creek,yose-columbia-rock,9,2.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-snow-creek,yose-valley-loop-half,9,2.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-snow-creek,yose-sentinel-dome,66,30.8,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-snow-creek,yose-taft-point,66,30.8,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-snow-creek,yose-dewey-point,54,24.9,osrm driving (router.project-osrm.org table; fallback where ORS has no route),2026-11-14 19:40 UTC
+yose,trailhead,yose-snow-creek,yose-mist-vernal,1,0.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-snow-creek,yose-mist-nevada,1,0.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+yose,trailhead,yose-snow-creek,yose-upper-yosemite-fall,9,2.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,232508,acad-ship-harbor,45,23.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,232508,acad-wonderland,45,23.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,232508,acad-jordan-pond-path,15,4.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,232508,acad-ocean-path,18,8.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,232508,acad-great-head,18,8.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,232508,acad-bar-island,16,7.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,232508,acad-flying-mountain,39,18.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,232508,acad-beech-mountain,46,16.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,232508,acad-st-sauveur-acadia,29,15.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,232508,acad-bubbles,18,6.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,232508,acad-gorham-mountain,21,9.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,232508,acad-cadillac-north-ridge,18,8.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,232508,acad-cadillac-south-ridge,4,1.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,232508,acad-beehive,17,7.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,232508,acad-precipice,14,6.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,234674,acad-ship-harbor,2,1.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,234674,acad-wonderland,2,1.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,234674,acad-jordan-pond-path,40,20.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,234674,acad-ocean-path,43,22.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,234674,acad-great-head,43,22.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,234674,acad-bar-island,34,17.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,234674,acad-flying-mountain,17,5.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,234674,acad-beech-mountain,36,11.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,234674,acad-st-sauveur-acadia,14,6.8,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,234674,acad-bubbles,38,19.8,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,234674,acad-gorham-mountain,46,23.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,234674,acad-cadillac-north-ridge,30,16.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,234674,acad-cadillac-south-ridge,39,21.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,234674,acad-beehive,43,22.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,campground,234674,acad-precipice,39,21.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-ship-harbor,acad-wonderland,1,0.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-ship-harbor,acad-jordan-pond-path,42,21.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-ship-harbor,acad-ocean-path,45,23.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-ship-harbor,acad-great-head,45,23.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-ship-harbor,acad-bar-island,35,18.8,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-ship-harbor,acad-flying-mountain,18,6.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-ship-harbor,acad-beech-mountain,38,12.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-ship-harbor,acad-st-sauveur-acadia,16,7.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-ship-harbor,acad-bubbles,39,20.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-ship-harbor,acad-gorham-mountain,47,24.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-ship-harbor,acad-cadillac-north-ridge,31,17.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-ship-harbor,acad-cadillac-south-ridge,41,22.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-ship-harbor,acad-beehive,44,23.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-ship-harbor,acad-precipice,41,22.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-wonderland,acad-ship-harbor,1,0.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-wonderland,acad-jordan-pond-path,42,21.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-wonderland,acad-ocean-path,45,23.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-wonderland,acad-great-head,45,23.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-wonderland,acad-bar-island,35,18.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-wonderland,acad-flying-mountain,18,6.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-wonderland,acad-beech-mountain,38,12.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-wonderland,acad-st-sauveur-acadia,16,7.8,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-wonderland,acad-bubbles,39,20.8,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-wonderland,acad-gorham-mountain,47,24.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-wonderland,acad-cadillac-north-ridge,32,17.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-wonderland,acad-cadillac-south-ridge,41,22.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-wonderland,acad-beehive,44,23.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-wonderland,acad-precipice,41,22.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-jordan-pond-path,acad-ship-harbor,42,21.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-jordan-pond-path,acad-wonderland,42,21.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-jordan-pond-path,acad-ocean-path,25,10.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-jordan-pond-path,acad-great-head,25,10.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-jordan-pond-path,acad-bar-island,17,7.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-jordan-pond-path,acad-flying-mountain,36,16.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-jordan-pond-path,acad-beech-mountain,43,14.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-jordan-pond-path,acad-st-sauveur-acadia,26,13.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-jordan-pond-path,acad-bubbles,4,1.8,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-jordan-pond-path,acad-gorham-mountain,28,11.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-jordan-pond-path,acad-cadillac-north-ridge,12,5.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-jordan-pond-path,acad-cadillac-south-ridge,11,3.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-jordan-pond-path,acad-beehive,25,10.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-jordan-pond-path,acad-precipice,21,9.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-ocean-path,acad-ship-harbor,50,25.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-ocean-path,acad-wonderland,51,25.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-ocean-path,acad-jordan-pond-path,17,7.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-ocean-path,acad-great-head,1,0.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-ocean-path,acad-bar-island,19,7.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-ocean-path,acad-flying-mountain,44,20.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-ocean-path,acad-beech-mountain,52,18.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-ocean-path,acad-st-sauveur-acadia,35,17.8,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-ocean-path,acad-bubbles,21,8.8,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-ocean-path,acad-gorham-mountain,4,1.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-ocean-path,acad-cadillac-north-ridge,21,8.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-ocean-path,acad-cadillac-south-ridge,14,5.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-ocean-path,acad-beehive,20,8.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-ocean-path,acad-precipice,17,6.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-great-head,acad-ship-harbor,50,25.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-great-head,acad-wonderland,51,25.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-great-head,acad-jordan-pond-path,17,7.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-great-head,acad-ocean-path,1,0.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-great-head,acad-bar-island,19,7.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-great-head,acad-flying-mountain,44,20.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-great-head,acad-beech-mountain,52,18.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-great-head,acad-st-sauveur-acadia,35,17.8,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-great-head,acad-bubbles,21,8.8,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-great-head,acad-gorham-mountain,4,1.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-great-head,acad-cadillac-north-ridge,21,8.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-great-head,acad-cadillac-south-ridge,14,5.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-great-head,acad-beehive,20,8.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-great-head,acad-precipice,17,6.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-bar-island,acad-ship-harbor,35,18.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-bar-island,acad-wonderland,35,18.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-bar-island,acad-jordan-pond-path,17,6.8,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-bar-island,acad-ocean-path,14,5.8,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-bar-island,acad-great-head,14,5.8,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-bar-island,acad-flying-mountain,29,14.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-bar-island,acad-beech-mountain,36,12.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-bar-island,acad-st-sauveur-acadia,19,11.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-bar-island,acad-bubbles,13,5.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-bar-island,acad-gorham-mountain,16,6.8,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-bar-island,acad-cadillac-north-ridge,5,1.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-bar-island,acad-cadillac-south-ridge,12,6.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-bar-island,acad-beehive,13,5.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-bar-island,acad-precipice,10,4.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-flying-mountain,acad-ship-harbor,18,6.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-flying-mountain,acad-wonderland,18,6.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-flying-mountain,acad-jordan-pond-path,35,16.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-flying-mountain,acad-ocean-path,39,18.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-flying-mountain,acad-great-head,39,18.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-flying-mountain,acad-bar-island,29,14.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-flying-mountain,acad-beech-mountain,31,7.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-flying-mountain,acad-st-sauveur-acadia,9,3.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-flying-mountain,acad-bubbles,33,16.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-flying-mountain,acad-gorham-mountain,41,19.8,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-flying-mountain,acad-cadillac-north-ridge,25,12.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-flying-mountain,acad-cadillac-south-ridge,34,17.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-flying-mountain,acad-beehive,38,18.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-flying-mountain,acad-precipice,35,17.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-beech-mountain,acad-ship-harbor,38,12.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-beech-mountain,acad-wonderland,38,12.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-beech-mountain,acad-jordan-pond-path,43,14.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-beech-mountain,acad-ocean-path,46,16.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-beech-mountain,acad-great-head,46,16.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-beech-mountain,acad-bar-island,37,12.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-beech-mountain,acad-flying-mountain,31,7.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-beech-mountain,acad-st-sauveur-acadia,22,4.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-beech-mountain,acad-bubbles,41,13.8,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-beech-mountain,acad-gorham-mountain,49,17.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-beech-mountain,acad-cadillac-north-ridge,33,10.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-beech-mountain,acad-cadillac-south-ridge,42,15.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-beech-mountain,acad-beehive,45,16.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-beech-mountain,acad-precipice,42,15.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-st-sauveur-acadia,acad-ship-harbor,16,7.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-st-sauveur-acadia,acad-wonderland,16,7.8,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-st-sauveur-acadia,acad-jordan-pond-path,26,13.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-st-sauveur-acadia,acad-ocean-path,29,15.8,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-st-sauveur-acadia,acad-great-head,29,15.8,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-st-sauveur-acadia,acad-bar-island,19,11.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-st-sauveur-acadia,acad-flying-mountain,9,3.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-st-sauveur-acadia,acad-beech-mountain,22,4.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-st-sauveur-acadia,acad-bubbles,23,12.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-st-sauveur-acadia,acad-gorham-mountain,32,16.8,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-st-sauveur-acadia,acad-cadillac-north-ridge,16,9.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-st-sauveur-acadia,acad-cadillac-south-ridge,25,14.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-st-sauveur-acadia,acad-beehive,28,15.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-st-sauveur-acadia,acad-precipice,25,14.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-bubbles,acad-ship-harbor,39,20.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-bubbles,acad-wonderland,39,20.8,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-bubbles,acad-jordan-pond-path,4,1.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-bubbles,acad-ocean-path,22,9.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-bubbles,acad-great-head,22,9.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-bubbles,acad-bar-island,13,5.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-bubbles,acad-flying-mountain,33,16.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-bubbles,acad-beech-mountain,41,13.8,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-bubbles,acad-st-sauveur-acadia,24,12.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-bubbles,acad-gorham-mountain,24,10.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-bubbles,acad-cadillac-north-ridge,8,3.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-bubbles,acad-cadillac-south-ridge,14,5.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-bubbles,acad-beehive,21,8.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-bubbles,acad-precipice,18,7.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-gorham-mountain,acad-ship-harbor,47,24.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-gorham-mountain,acad-wonderland,47,24.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-gorham-mountain,acad-jordan-pond-path,13,6.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-gorham-mountain,acad-ocean-path,18,7.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-gorham-mountain,acad-great-head,18,7.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-gorham-mountain,acad-bar-island,15,6.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-gorham-mountain,acad-flying-mountain,41,19.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-gorham-mountain,acad-beech-mountain,48,17.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-gorham-mountain,acad-st-sauveur-acadia,31,16.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-gorham-mountain,acad-bubbles,17,7.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-gorham-mountain,acad-cadillac-north-ridge,17,7.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-gorham-mountain,acad-cadillac-south-ridge,11,4.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-gorham-mountain,acad-beehive,17,7.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-gorham-mountain,acad-precipice,14,5.8,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-cadillac-north-ridge,acad-ship-harbor,31,17.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-cadillac-north-ridge,acad-wonderland,32,17.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-cadillac-north-ridge,acad-jordan-pond-path,11,4.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-cadillac-north-ridge,acad-ocean-path,15,6.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-cadillac-north-ridge,acad-great-head,15,6.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-cadillac-north-ridge,acad-bar-island,5,2.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-cadillac-north-ridge,acad-flying-mountain,25,12.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-cadillac-north-ridge,acad-beech-mountain,33,10.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-cadillac-north-ridge,acad-st-sauveur-acadia,16,9.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-cadillac-north-ridge,acad-bubbles,8,3.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-cadillac-north-ridge,acad-gorham-mountain,18,7.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-cadillac-north-ridge,acad-cadillac-south-ridge,14,7.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-cadillac-north-ridge,acad-beehive,14,6.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-cadillac-north-ridge,acad-precipice,11,5.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-cadillac-south-ridge,acad-ship-harbor,41,22.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-cadillac-south-ridge,acad-wonderland,41,22.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-cadillac-south-ridge,acad-jordan-pond-path,11,3.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-cadillac-south-ridge,acad-ocean-path,15,7.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-cadillac-south-ridge,acad-great-head,15,7.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-cadillac-south-ridge,acad-bar-island,12,6.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-cadillac-south-ridge,acad-flying-mountain,34,17.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-cadillac-south-ridge,acad-beech-mountain,42,15.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-cadillac-south-ridge,acad-st-sauveur-acadia,25,14.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-cadillac-south-ridge,acad-bubbles,14,5.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-cadillac-south-ridge,acad-gorham-mountain,17,8.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-cadillac-south-ridge,acad-cadillac-north-ridge,14,7.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-cadillac-south-ridge,acad-beehive,14,6.9,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-cadillac-south-ridge,acad-precipice,11,5.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-beehive,acad-ship-harbor,50,25.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-beehive,acad-wonderland,50,25.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-beehive,acad-jordan-pond-path,16,7.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-beehive,acad-ocean-path,1,0.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-beehive,acad-great-head,1,0.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-beehive,acad-bar-island,18,7.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-beehive,acad-flying-mountain,43,20.8,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-beehive,acad-beech-mountain,51,18.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-beehive,acad-st-sauveur-acadia,34,17.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-beehive,acad-bubbles,20,8.7,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-beehive,acad-gorham-mountain,3,1.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-beehive,acad-cadillac-north-ridge,20,8.6,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-beehive,acad-cadillac-south-ridge,13,5.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-beehive,acad-precipice,16,6.8,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-precipice,acad-ship-harbor,48,23.1,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-precipice,acad-wonderland,48,23.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-precipice,acad-jordan-pond-path,20,8.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-precipice,acad-ocean-path,4,1.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-precipice,acad-great-head,4,1.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-precipice,acad-bar-island,17,5.2,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-precipice,acad-flying-mountain,42,18.5,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-precipice,acad-beech-mountain,49,16.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-precipice,acad-st-sauveur-acadia,32,15.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-precipice,acad-bubbles,23,10.0,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-precipice,acad-gorham-mountain,7,2.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-precipice,acad-cadillac-north-ridge,18,6.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-precipice,acad-cadillac-south-ridge,17,6.4,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC
+acad,trailhead,acad-precipice,acad-beehive,3,1.3,openrouteservice driving-car (matrix),2026-11-14 19:40 UTC

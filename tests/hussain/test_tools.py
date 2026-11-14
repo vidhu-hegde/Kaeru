@@ -1,4 +1,4 @@
-"""Placeholder tools (tools/TOOLS.md): right names, shapes, provenance and input checks. Offline."""
+"""The Planner tools (tools/TOOLS.md): names, shapes, provenance and input checks. Offline."""
 
 import json
 from datetime import datetime, timedelta
@@ -19,7 +19,7 @@ PLANNER_TOOLS = {
 def test_tool_names_match_the_planner_allow_list() -> None:
     # Same set as PLANNER_TOOLS in llm/policy.py (#23).
     assert set(TOOL_SPECS) == PLANNER_TOOLS
-    assert MODE == "placeholder"
+    assert MODE == "real"
 
 
 def test_specs_are_valid_json_schemas_for_the_runner() -> None:
@@ -30,7 +30,7 @@ def test_specs_are_valid_json_schemas_for_the_runner() -> None:
         json.dumps(schema)  # must be plain JSON
 
 
-def test_every_answer_is_marked_placeholder() -> None:
+def test_every_answer_says_which_tool_made_it() -> None:
     answers = [
         *call_tool("list_trails", {"park_code": "yose"}),
         call_tool(
@@ -51,7 +51,8 @@ def test_every_answer_is_marked_placeholder() -> None:
         ),
     ]
     for answer in answers:
-        assert answer["provenance"]["source"] == "mcp:placeholder"
+        assert answer["provenance"]["source"].startswith("mcp:")
+        assert "placeholder" not in answer["provenance"]["source"]
         assert answer["provenance"]["fetched_at"]
 
 
@@ -121,9 +122,10 @@ def test_daylight_left_can_be_negative_after_sunset() -> None:
         {
             "park_code": "yose",
             "date": "2027-06-12",
-            "time": "2027-06-12T18:00:00-07:00",
+            "time": "2027-06-12T21:21:00-07:00",
         },
     )
+    # Yosemite sunset on Jun 12, 2027 is 20:21, so 21:21 is 60 min after.
     assert out["minutes_left"] == -60
 
 
@@ -176,7 +178,7 @@ def test_bad_input_fails_with_a_plain_message(
         call_tool(name, arguments)
 
 
-# ---------- real trail data in the placeholders (Sahana and Vidhatri on #25) ----------
+# ---------- real trail data (Sahana and Vidhatri on #25) ----------
 
 
 def _by_id(trails: list[dict]) -> dict[str, dict]:
