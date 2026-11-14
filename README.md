@@ -72,5 +72,20 @@ python -m orchestrator.demo --loop    # the Reviewer keeps sending the plan back
 python -m pytest tests/vidhatri -q    # the orchestration tests
 ```
 
+## Run all the tests
+One command runs every test set and prints one results table (it also writes
+`eval/results/latest.md` and `latest.json` for the report):
+
+```bash
+python -m eval.run_all                    # everything
+python -m eval.run_all --only safety      # one test set (keys: tests safety offroute orchestration injection booking monitor)
+python -m eval.run_all --skip tests       # skip the slow pytest run
+python -m eval.run_all --strict           # a test set that is NOT READY also fails the run
+```
+
+A test set whose code is not merged yet shows as `NOT READY` and says what is missing. It is never
+hidden and never counted as a pass. To add a test set, write a function that returns a
+`SuiteResult` in `eval/suites.py` and add it to `SUITES`.
+
 ## How to run
 _To be added (Dec 1)._
