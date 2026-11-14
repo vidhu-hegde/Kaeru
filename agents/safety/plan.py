@@ -51,6 +51,7 @@ class HourlyWeather:
     precip_chance_pct: int
     thunder_chance_pct: int
     wind_mph: float
+    gust_mph: float | None = None  # planned optional field in the shared format
 
 
 @dataclass(frozen=True)
@@ -140,6 +141,7 @@ def trip_from_json(t: dict[str, Any]) -> TripCase:
                     precip_chance_pct=h["precip_chance_pct"],
                     thunder_chance_pct=h["thunder_chance_pct"],
                     wind_mph=h["wind_mph"],
+                    gust_mph=h.get("gust_mph"),
                 )
                 for h in c.get("hourly", ())
             ),

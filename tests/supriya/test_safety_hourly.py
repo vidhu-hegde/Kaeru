@@ -12,10 +12,10 @@ from datetime import date, datetime, timedelta, timezone
 import pytest
 
 from agents.safety import rules
-from agents.safety.checker import check_plan
-from agents.safety.explain import explain
+from agents.safety.checker import SafetyCheck, check_plan
+from agents.safety.explain import explain, explain_result, warnings_text
 from agents.safety.plan import Conditions, Hike, HikeDay, HourlyWeather, Provenance
-from agents.safety.rules import Profile
+from agents.safety.rules import Profile, RuleResult
 from agents.safety.trails import Trail
 
 TZ = timezone(timedelta(hours=-7))
@@ -223,3 +223,90 @@ def test_works_with_the_shared_conditions_format() -> None:
     )
     assert rules.storm_window(DOME, real, MORNING).passed
     assert not rules.storm_window(DOME, real, AFTERNOON).passed
+
+
+# ---- warning: thunder soon after the planned return (Hussain, #36) ---------------------
+def test_storm_right_after_the_hike_passes_with_a_warning() -> None:
+    """7-10 am hike, storms from 10 am: inside the 60-min grace, so warn but pass."""
+    c = cond(hours(h10={"thunder_chance_pct": 40}, h11={"thunder_chance_pct": 60}))
+    r = rules.storm_window(FLAT, c, MORNING)
+    assert r.passed
+    assert r.values["warning"] == "storm_after_return"
+    assert r.values["grace_minutes"] == 60
+    assert r.values["late_thunder_pct"] == 40  # 11 am is after 10 + 60 min, not counted
+    check = SafetyCheck(
+        "pass",
+        (
+            RuleResult(
+                "storm_window",
+                True,
+                {"date": "2027-07-15", "trail_id": "t-flat"} | r.values,
+            ),
+        ),
+    )
+    text = warnings_text(check) or ""
+    assert (
+        "Thunderstorms are possible from about 10 am on Thu Jul 15 (40% chance)" in text
+    )
+    assert "back from t-flat by 10 am" in text and "head back early" in text
+    assert "summits" not in text  # flat trail: no exposed-trail sentence
+
+
+def test_exposed_trail_gets_stronger_wording() -> None:
+    c = cond(hours(h10={"thunder_chance_pct": 50}))
+    r = rules.storm_window(DOME, c, MORNING)
+    text = warnings_text(SafetyCheck("pass", (r,))) or ""
+    assert r.passed and "Get off exposed summits, domes, ridges and ladders" in text
+
+
+def test_long_hike_uses_the_two_hour_grace() -> None:
+    long_hike = hike(at(6), 240)  # 6-10 am, over 3 h -> 120 min grace (10 am to noon)
+    c = cond(hours(h11={"thunder_chance_pct": 35}))
+    r = rules.storm_window(FLAT, c, long_hike)
+    assert r.passed and r.values["grace_minutes"] == 120
+    assert r.values["warning"] == "storm_after_return"
+
+
+def test_no_warning_when_storms_come_later_or_hours_are_missing() -> None:
+    later = cond(hours(**afternoon(thunder_chance_pct=60)))  # from 1 pm
+    assert "warning" not in rules.storm_window(FLAT, later, MORNING).values
+    no_hours_after = tuple(h for h in hours() if h.time.hour < 10)
+    gap = cond(no_hours_after)
+    assert "warning" not in rules.storm_window(FLAT, gap, MORNING).values
+    # a flagged hike gets the flag, not a warning on top
+    stormy = cond(hours(h9={"thunder_chance_pct": 50}, h10={"thunder_chance_pct": 50}))
+    flagged = rules.storm_window(FLAT, stormy, MORNING)
+    assert not flagged.passed and "warning" not in flagged.values
+
+
+# ---- wind: steady 30 mph or gusts 40 mph (team choice, Nov 13) ------------------------
+def gusty_hours(gust: float, steady: float = 15) -> tuple[HourlyWeather, ...]:
+    return tuple(
+        replace(h, wind_mph=steady, gust_mph=gust) if 7 <= h.time.hour < 10 else h
+        for h in hours()
+    )
+
+
+@pytest.mark.parametrize(("gust", "passed"), [(39, True), (40, False)])
+def test_strong_gusts_flag_exposed_trails(gust: float, passed: bool) -> None:
+    r = rules.wind(CLIFF, cond(gusty_hours(gust)), MORNING)
+    assert r.passed is passed
+    assert r.values["gust_mph"] == gust and r.values["gust_limit_mph"] == 40
+    assert rules.wind(FLAT, cond(gusty_hours(gust)), MORNING).passed  # not exposed
+
+
+def test_gust_flag_explains_the_gusts() -> None:
+    r = rules.wind(CLIFF, cond(gusty_hours(45)), MORNING)
+    text = explain_result(
+        RuleResult(
+            "wind", False, {"trail_id": "t-cliff", "date": "2027-07-15"} | r.values
+        )
+    )
+    assert text.startswith(
+        "Gusts of up to 45 mph while you're out on an exposed part of t-cliff"
+    )
+
+
+def test_without_gust_data_steady_wind_decides() -> None:
+    r = rules.wind(CLIFF, cond(hours()), MORNING)
+    assert r.passed and "gust_mph" not in r.values
