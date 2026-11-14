@@ -67,6 +67,17 @@ Notes on the less obvious ones:
   `allowed_actions` does not contain `start_hike`.
 - `check-in` works even when the hiker is already overdue. It is never blocked.
 
+### Proposed, waiting on Phase 5
+
+| Method and path | Does | Body | Allowed when status is |
+|---|---|---|---|
+| `GET /trips/{id}/alerts` | the user's alert history, newest first: `alert_id`, `kind`, `channel`, `created_at`, and whether it was sent or failed | none | any |
+
+Read-only, backed by the Notifier's sent-alert log (Francesca's query, due Nov 20). Not built, and
+not in the fake responses yet. Each entry is an `Alert` (`schemas/alert.py`) plus the log's own
+sent or failed status for that attempt (the `Alert` format has no such field, so Francesca says
+where it lives). Never phone numbers or email addresses.
+
 ## Endpoints for the backend only (not for the web app)
 
 A scheduler or the monitor calls these. They need a service key, not a user login.
@@ -140,9 +151,12 @@ so a schema change cannot silently break the fake responses.
 
 ## Open questions
 
-1. **Campsite alerts in the web app.** The Notifier sends by its channels. Does the web app also show
-   them (an inbox)? If yes, we need `GET /trips/{id}/alerts` and a place to keep alerts. Owner: Francesca
-   (Notifier) with Rodrigo.
+1. **Alert history in the web app.** Francesca (Nov 14): the Notifier has no inbox of its own. It
+   sends by its channels and records every attempt in the sent-alert log. The `Alert` format already
+   says the app reads alerts, so no contract change is needed. She adds a read-only "list alerts for
+   this user" query on that log in her Phase 5 (due Fri Nov 20). She suggests yes, because an alert
+   that fails on SMS and email is otherwise invisible. **Rodrigo decides** whether the app shows it.
+   If yes, the endpoint is the one in "Proposed, waiting on Phase 5" below.
 2. **Sync or async.** The calls above return when the planning run has finished (a few seconds on
    the real LLM). If Rodrigo prefers `202 Accepted` and polling, only the status code changes.
 3. **Real-time updates.** Polling `GET /trips/{id}` is enough for the demo. Server-sent events can
