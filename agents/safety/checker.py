@@ -125,11 +125,11 @@ def check_plan(
             if c is not None:
                 per_hike += [
                     rules.daylight_buffer(hike, c),
-                    rules.storm_window(trail, c),
+                    rules.storm_window(trail, c, hike),
                     rules.technical_trail(trail, c, profile),
                     rules.closure(hike, d, c),
                     rules.heat(hike, c),
-                    rules.wind(trail, c),
+                    rules.wind(trail, c, hike),
                 ]
             results += [_tag(r, d, hike.trail_id) for r in per_hike]
 
