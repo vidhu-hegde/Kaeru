@@ -17,11 +17,12 @@ from schemas import (
     Reservation,
     ReviewResult,
     SafetyResult,
+    UserProfile,
     Watch,
 )
 
 from .guard import Step
-from .models import Escalation, PendingConfirmation, Profile
+from .models import ContactRef, Escalation, PendingConfirmation
 from .status import TripStatus
 
 Entry = Literal["email", "confirmed", "replan"]
@@ -38,7 +39,7 @@ class PlanningState(TypedDict, total=False):
     run: int  # which planning run of this trip (a re-plan is a new run); keeps event ids unique
     entry: Entry
     email_text: str
-    profile: Profile
+    profile: UserProfile
     reader: ConfirmationResult
     reservation: Reservation
     pending: PendingConfirmation
@@ -67,7 +68,9 @@ class TripRecord:
 
     trip_id: str
     status: TripStatus
-    profile: Profile | None = None
+    user_id: str | None = None  # who owns the trip; the API answers 404 to anyone else
+    profile: UserProfile | None = None
+    contacts: tuple[ContactRef, ...] = ()  # emergency contacts: an ID and a name only
     watch: Watch | None = None
     opening: Opening | None = None
     reservation: Reservation | None = None

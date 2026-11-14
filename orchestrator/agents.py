@@ -14,6 +14,7 @@ from datetime import date, datetime
 from enum import StrEnum
 from typing import Protocol
 
+from agents.intake.models import IntakeResult
 from schemas import (
     Alert,
     CheckIn,
@@ -24,10 +25,11 @@ from schemas import (
     Reservation,
     ReviewResult,
     SafetyResult,
+    UserProfile,
     Watch,
 )
 
-from .models import Contact, IntakeResult, Profile
+from .models import ContactRef
 
 
 class AgentName(StrEnum):
@@ -54,7 +56,9 @@ class AvailabilityBlocked(Exception):
 
 # ---- the ports ---------------------------------------------------------------------------
 class IntakeAgent(Protocol):
-    def handle(self, trip_id: str, message: str) -> IntakeResult: ...
+    def handle(
+        self, trip_id: str, message: str, user_id: str | None = None
+    ) -> IntakeResult: ...
 
 
 class AvailabilityMonitor(Protocol):
@@ -82,7 +86,9 @@ class PlannerRequest:
     trip_id: str
     revision: int  # the HikePlan.revision the Planner must produce
     reservation: Reservation
-    profile: Profile
+    profile: (
+        UserProfile  # the shared profile has no contacts: the Planner never sees them
+    )
     conditions: tuple[Conditions, ...]
     feedback: tuple[
         str, ...
@@ -98,7 +104,7 @@ class SafetyCheckerAgent(Protocol):
         self,
         plan: HikePlan,
         conditions: Sequence[Conditions],
-        profile: Profile,
+        profile: UserProfile,
         now: datetime,
     ) -> SafetyResult: ...
 
@@ -124,7 +130,7 @@ class CheckInPort(Protocol):
         hike_ref: str,
         hiker_ref: str,
         expected_return_at: datetime,
-        contacts: Sequence[Contact],
+        contacts: Sequence[ContactRef],
         hiker_name: str,
         trail_name: str,
         park_name: str,

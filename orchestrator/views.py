@@ -14,10 +14,18 @@ from typing import Any
 
 from pydantic import Field
 
-from schemas import Conditions, HikePlan, Opening, Reservation, SafetyResult, Watch
+from schemas import (
+    Conditions,
+    HikePlan,
+    Opening,
+    Reservation,
+    SafetyResult,
+    UserProfile,
+    Watch,
+)
 from schemas.base import CAMPGROUND_NAMES, NonEmptyStr, Part
 
-from .models import Profile
+from .models import PARK_OF
 
 
 class NotifierView(Part):
@@ -45,6 +53,8 @@ class PlannerView(Part):
 
     trip_id: NonEmptyStr
     revision: int
+    campground_id: int
+    park_code: str
     campground_name: NonEmptyStr
     arrival_date: date
     departure_date: date
@@ -95,13 +105,15 @@ def planner_view(
     trip_id: str,
     revision: int,
     reservation: Reservation,
-    profile: Profile,
+    profile: UserProfile,
     conditions: tuple[Conditions, ...],
     feedback: tuple[str, ...] = (),
 ) -> PlannerView:
     return PlannerView(
         trip_id=trip_id,
         revision=revision,
+        campground_id=reservation.campground_id,
+        park_code=PARK_OF[reservation.campground_id],
         campground_name=CAMPGROUND_NAMES[reservation.campground_id],
         arrival_date=reservation.arrival_date,
         departure_date=reservation.departure_date,

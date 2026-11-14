@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 
 from schemas import (
     Conditions,
+    Contact,
     Hike,
     HikeDay,
     HikePlan,
@@ -21,11 +22,10 @@ from schemas import (
     Reservation,
     RuleResult,
     SafetyResult,
+    UserProfile,
     Watch,
 )
 from schemas.base import SCHEMA_VERSION
-
-from .models import Contact, Profile
 
 NOW = datetime(2026, 12, 1, 15, 0, tzinfo=UTC)  # a fixed "now" for deterministic tests
 PARK_TZ = {
@@ -45,22 +45,46 @@ def prov(source: str = "fake", at: datetime = NOW) -> Provenance:
     return Provenance(source=source, fetched_at=at)
 
 
-def make_profile(
-    fitness: str = "moderate", experience: str = "monthly", contacts: int = 1
-) -> Profile:
-    people = (
-        Contact(contact_ref="contact-1", name="Mom"),
-        Contact(contact_ref="contact-2", name="Sam"),
-    )
-    return Profile(
-        user_ref="user-1",
+def make_profile(fitness: str = "moderate", experience: str = "monthly") -> UserProfile:
+    return UserProfile(
+        user_id="user-1",
         display_name="Alex",
         fitness_level=fitness,  # type: ignore[arg-type]
         experience=experience,  # type: ignore[arg-type]
         recent_longest_miles=5,
         recent_climb_ft=800,
-        contacts=people[:contacts],
+        provenance=prov("fake intake"),
     )
+
+
+def make_contacts(emergency: int = 1) -> tuple[Contact, ...]:
+    """The user's own contact (campsite alerts) plus up to two emergency contacts."""
+    people = (
+        ("contact-1", "Mom", "+12075550101"),
+        ("contact-2", "Sam", "+12075550102"),
+    )
+    me = Contact(
+        contact_id="user-1",
+        user_id="user-1",
+        role="self",
+        name="Alex",
+        phone="+12075550100",
+        provenance=prov("fake intake"),
+    )
+    others = tuple(
+        Contact(
+            contact_id=cid,
+            user_id="user-1",
+            role="emergency",
+            name=name,
+            relationship="parent",
+            phone=phone,
+            informed=True,
+            provenance=prov("fake intake"),
+        )
+        for cid, name, phone in people[:emergency]
+    )
+    return (me, *others)
 
 
 def make_watch(watch_id: str = "w-1") -> Watch:
