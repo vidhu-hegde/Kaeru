@@ -39,3 +39,8 @@ One line per phase per workstream: date, phase, state, evidence.
 | 2026-11-12 | 8 Prompts for safety AI parts | waiting | branch `supriya/prompts`; waits for the LLM runner (#23) |
 | 2026-11-12 | 9 Report section | draft | `docs/report/safety_ethics.md` Rev 1 (local) |
 | 2026-11-13 | 10 Ice rule: warn instead of block | in review | #35: ice next to a cliff flags; other icy trails pass with a warning; 549 tests pass; 40 trips now 17 safe / 23 unsafe |
+## Orchestration (Vidhatri)
+
+| Date | Phase | State | Evidence |
+|---|---|---|---|
+| 2026-11-12 | 1 Orchestration core | ready for review (branch `orchestration/core`) | `python -m pytest tests/vidhatri -q` passes (203 tests, 97% coverage of `orchestrator/` and `llm/`); `python -m orchestrator.demo` runs the whole flow on 10 stub agents; ruff clean. Needs #4 (schemas) merged first. |

@@ -23,13 +23,13 @@ Each rule lists:
 | ID | Rule | Flag when (short) | Source |
 |---|---|---|---|
 | `daylight_buffer` | Back before dark | return later than sunset − 60 min, or start before sunrise | Team choice |
-| `storm_window` | No storms on the trail | storm warning for the park and day, or rain ≥ 40% on a storm-exposed trail | NWS (alert types); team choice (40%) |
+| `storm_window` | No storms on the trail | storm warning for the park and day, thunder ≥ 30% in any hour of the hike, or rain ≥ 40% on a storm-exposed trail | NWS (alert types); team choice (30%, 40%) |
 | `fitness_per_hike` | Hike fits the hiker | hike difficulty score above the hiker's band | NPS Shenandoah rating |
 | `fitness_per_day` | Day fits the hiker | the day's total difficulty score above the hiker's band | NPS Shenandoah rating |
 | `technical_trail` | Iron-rung trails | technical trail and (fitness below `good`, or rarely hikes, or rain ≥ 30%) | NPS trail notes; team choice |
 | `closure` | Trail is open (announced) | an active NPS closure matches the trail on the hike date | NPS alerts |
 | `season` | Trail is open (usual season) | hike month is in the trail's usual or possible closure months | NPS (via `trails.csv`) |
-| `icy` | Ice and snow | hike month is an icy month and (trail has cliff exposure, or hiker is a beginner or rarely hikes) | NPS (via `trails.csv`); team choice |
+| `icy` | Ice and snow | hike month is an icy month and the trail has cliff exposure (other icy trails pass with a gear warning) | NPS (via `trails.csv`); team choice |
 | `heat` | Not too hot | high ≥ 90°F and hike over 2 h, or high ≥ 103°F | NWS heat index categories |
 | `wind` | Not too windy | wind ≥ 30 mph on a cliff- or storm-exposed trail | Team choice |
 | `altitude` | High trails for beginners | trail tops out ≥ 8,000 ft and hiker is `beginner` | CDC (altitude illness threshold) |
@@ -63,16 +63,23 @@ exactly when all rule results passed).
   1. `Conditions.nws_alerts` contains any of: Severe Thunderstorm Warning or Watch, Tornado
      Warning or Watch, Flash Flood Warning or Watch, Winter Storm Warning, Blizzard Warning,
      High Wind Warning, Coastal Flood Warning (Acadia); **or**
-  2. `trails.csv storm_exposure = True` and `precip_chance_pct ≥ 40`.
-- **Reads:** `Conditions.nws_alerts`, `Conditions.precip_chance_pct`; `trails.csv storm_exposure`
+  2. thunderstorm chance ≥ 30% in **any hour of the hike** (from start to planned return),
+     on any trail (needs hourly data); **or**
+  3. `trails.csv storm_exposure = True` and rain chance ≥ 40% during the hike (with hourly
+     data) or for the day (without).
+- **Reads:** `Conditions.nws_alerts`, `Conditions.hourly` (`thunder_chance_pct`,
+  `precip_chance_pct`), else `Conditions.precip_chance_pct`; `trails.csv storm_exposure`
   (exposed dome, summit or ridge; 7 trails, e.g. Sentinel Dome, the Bubbles, Cadillac ridges).
-- **Records:** `matched_alert`, `precip_chance_pct`, `precip_limit_pct` (40), `storm_exposure`.
+- **Records:** `matched_alert`, `precip_chance_pct`, `precip_limit_pct` (40), `storm_exposure`,
+  `weather_source` (`hourly` or `day`), and with hourly data `thunder_chance_pct`,
+  `thunder_limit_pct` (30), `hours_checked`.
 - **Source:** Alert names are NWS products (https://www.weather.gov/safety/lightning and the
   NWS alert list). 40% is a team choice: NWS calls 30–50% "chance" and 60–70% "likely".
-- **Limit:** `Conditions` has one rain chance for the whole day. The rule we really want is
-  "thunderstorm chance ≥ 30% in any hour between start and return" (D2). Until then, a
-  morning hike on a day with afternoon storms is flagged too. That over-blocks, which is
-  the safe side.
+- **Hourly weather (D2, done Nov 13 with schema 2.1.0):** only the hours the hiker is out
+  count, so a morning hike on a day with afternoon storms passes. If the hourly data is
+  missing or doesn't cover every hour of the hike, the rule uses the whole-day values, as
+  before (it never assumes missing hours are safe). NWS storm alerts still flag the whole day:
+  they don't say which hours.
 
 ### `fitness_per_hike` — the hike fits the hiker
 
@@ -136,6 +143,8 @@ exactly when all rule results passed).
 - **Source:** The NPS trail notes Hussain copied ("not for wet weather" for the Precipice;
   steep cliff faces on the Beehive). The 30% and the fitness cut-off are team choices.
 - **Applies to:** Beehive Loop and Precipice Loop (the only `technical` trails now).
+- **Hourly weather:** this rule keeps the whole-day rain chance on purpose. Rain earlier
+  in the day leaves iron rungs and rock wet, so only the hike hours isn't enough.
 
 ### `closure` — the trail is open
 
@@ -165,22 +174,33 @@ exactly when all rule results passed).
 ### `icy` — ice and snow
 
 - **Rule:** NPS warns of ice on many Yosemite trails in winter. Icy rock next to a drop is
-  dangerous for anyone; icy paths are risky for beginners.
-- **Flag when:** the hike month is in `trails.csv icy_months` **and** any of:
-  `cliff_exposure = True`; fitness is `beginner`; experience is "Rarely or never".
+  dangerous for anyone. Icy paths without a drop are harder, not forbidden.
+- **Flag when:** the hike month is in `trails.csv icy_months` **and** `cliff_exposure = True`.
+- **Warn (pass) when:** the hike month is icy and there is no cliff edge. The result passes
+  and records `warning = icy_footing`; the app shows: wear shoes with good grip or traction
+  spikes, expect slow and slippery sections, turn back if it feels unsafe. Beginners and
+  people who rarely hike get one extra sentence to take extra care.
 - **Reads:** `trails.csv icy_months`, `cliff_exposure`; profile; `HikeDay.date`.
-- **Records:** `month`, `icy_months`, `cliff_exposure`, `fitness_level`, `experience`.
+- **Records:** `month`, `icy_months`, `cliff_exposure`, `fitness_level`, `experience`, and
+  `warning` when it warns.
 - **Source:** NPS ice and snow warnings (via `trails.csv`). Who is allowed on icy trails is a
   team choice.
-- **Why not flag every icy trail:** most Yosemite Valley trails are icy in December. Flagging
-  them all would leave no hikes for the Dec 3 demo and over-block flat valley walks.
+- **Why beginners are not blocked (change, Nov 12):** most Yosemite Valley trails are icy in
+  December, so blocking beginners left them **no hikes at all** on Dec 3, even a flat 0.9 mi
+  boardwalk (Cook's Meadow). People do walk these in winter with the right shoes, so a
+  warning fits better than a block. Hard icy trails are still kept from beginners by the
+  fitness rules. Trip `U16` became `S18` (pass with a warning).
 
 ### `heat` — not too hot
 
 - **Rule:** No long hikes on hot days; no hikes on very hot days.
-- **Flag when:** `temp_high_f ≥ 90` and `est_duration_minutes > 120`, **or** `temp_high_f ≥ 103`.
-- **Reads:** `Conditions.temp_high_f`, `Hike.est_duration_minutes`.
-- **Records:** `temp_high_f`, `heat_limit_f`, `est_duration_minutes`.
+- **Flag when:** temperature ≥ 90°F and `est_duration_minutes > 120`, **or** temperature ≥ 103°F.
+  The temperature is the **hottest hour of the hike** with hourly data, else the day's high
+  (`temp_high_f`). So an early hike on a hot day passes.
+- **Reads:** `Conditions.hourly` (`temp_f`), else `Conditions.temp_high_f`;
+  `Hike.est_duration_minutes`.
+- **Records:** `temp_high_f` (the temperature used), `long_hike_limit_f`, `any_hike_limit_f`,
+  `est_duration_minutes`, `weather_source`.
 - **Source:** NWS heat index categories (https://www.weather.gov/safety/heat-index): 90–103°F
   "extreme caution", 103°F and up "danger". We only have air temperature, not humidity, so
   this underestimates the heat index on humid days. The 2-hour cut-off is a team choice.
@@ -188,9 +208,12 @@ exactly when all rule results passed).
 ### `wind` — not too windy on exposed trails
 
 - **Rule:** Strong wind on cliff edges and open summits is a fall risk.
-- **Flag when:** `cliff_exposure` or `storm_exposure` is `True` and `wind_mph ≥ 30`.
-- **Reads:** `Conditions.wind_mph`; `trails.csv cliff_exposure`, `storm_exposure`.
-- **Records:** `wind_mph`, `wind_limit_mph` (30), `cliff_exposure`, `storm_exposure`.
+- **Flag when:** `cliff_exposure` or `storm_exposure` is `True` and wind ≥ 30 mph. The wind is
+  the **windiest hour of the hike** with hourly data, else the day's `wind_mph`.
+- **Reads:** `Conditions.hourly` (`wind_mph`), else `Conditions.wind_mph`;
+  `trails.csv cliff_exposure`, `storm_exposure`.
+- **Records:** `wind_mph` (the wind used), `wind_limit_mph` (30), `cliff_exposure`,
+  `storm_exposure`, `weather_source`.
 - **Source:** Team choice.
 
 ### `altitude` — high trails for beginners
@@ -253,7 +276,7 @@ comment on the right pull request or an issue for its owner.
 | # | Need | For rule | Owner | Until then |
 |---|---|---|---|---|
 | D1 | ~~An exposed yes/no column~~ **Done in PR #8** (`storm_exposure`, `cliff_exposure`) | `storm_window`, `wind`, `icy` | Hussain | — |
-| D2 | Hourly forecast in `Conditions` (thunder or precipitation chance per hour, temperature per hour) | `storm_window`, `heat` | Francesca (format), Hussain (data) | Whole-day values; over-blocks |
+| D2 | ~~Hourly forecast in `Conditions`~~ **Format done in #34 (schema 2.1.0); rules use it.** Hussain fills it in the Conditions agent. | `storm_window`, `heat`, `wind` | Francesca (format), Hussain (data) | Whole-day values when hourly is missing |
 | D3 | Access road per trail (e.g. `access_road: Glacier Point Road`), so an *announced* road closure can be matched. Usual yearly closures are already covered by `closed_months` (PR #8). Low priority. | `closure` | Hussain | Announced road closures go to the Reviewer |
 | D4 | A shared **profile** format with `fitness_level`, `experience`, recent hike stats and contacts (Intake O6) | `fitness_*`, `technical_trail`, `altitude`, Check-in | Francesca, Sahana | Safety takes the profile as a plain dict in tests |
 | D5 | A `needs_low_tide` column and tide times (NOAA Tides and Currents, Bar Harbor station) | `tide` | Hussain | Bar Island always flagged |
@@ -265,6 +288,8 @@ comment on the right pull request or an issue for its owner.
    Planner's job after a flag (CLAUDE.md: Safety decides, the Planner fixes).
 2. **Warnings that shouldn't block.** For example, a hike that passes but is close to
    sunset. Proposal: none in v1. Every rule above flags or passes; nothing in between.
+   **Update Nov 12:** one exception, `icy` on a trail without a cliff edge passes with a
+   gear warning (see the rule). It still counts as a pass in `SafetyResult`.
 3. **Team-choice numbers:** who may hike icy trails, uncertain months counted as closed, 60 min daylight, 40% rain on exposed trails, 30% rain on
    technical trails, 30 mph wind, 2 h in heat, 6 h data age, the band per fitness level and
    the one-step daily allowance.

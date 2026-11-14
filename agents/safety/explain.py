@@ -8,10 +8,36 @@ through the shared runner in llm/ once it exists, with its prompt in prompts/.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+import calendar
+from collections.abc import Callable, Mapping
+from datetime import date
+from functools import cache
 
 from .checker import SafetyCheck
 from .rules import RuleResult, Value
+from .trails import load_trails
+
+
+@cache
+def _trail_names() -> dict[str, str]:
+    try:
+        return {tid: trail.name for tid, trail in load_trails().items()}
+    except FileNotFoundError:
+        return {}
+
+
+def _names(names: Mapping[str, str] | None) -> Mapping[str, str]:
+    """The given trail_id -> name map, or the names from trails.csv."""
+    return _trail_names() if names is None else names
+
+
+def _num(value: object, default: float = 0) -> float:
+    return float(value) if isinstance(value, int | float) else default
+
+
+def _during(v: dict[str, Value]) -> str:
+    """' while you're out' when the rule used the hike's hours, else nothing."""
+    return " while you're out" if v.get("weather_source") == "hourly" else ""
 
 
 def _trail(v: dict[str, Value]) -> str:
@@ -27,17 +53,21 @@ TEMPLATES: dict[str, Callable[[dict[str, Value]], str]] = {
         f"sunset; we need at least {v['buffer_required_min']} minutes of daylight to spare."
     ),
     "storm_window": lambda v: (
-        f"There is a {v['matched_alert']} for the park on {v['date']}."
+        f"There is a {v['matched_alert']} for the park on {v.get('date', 'this day')}."
         if v["matched_alert"]
+        else f"Thunderstorms are possible during {_trail(v)}: up to "
+        f"{v['thunder_chance_pct']}% chance while you're out (we stop at "
+        f"{v['thunder_limit_pct']}%). An earlier start may avoid them."
+        if _num(v.get("thunder_chance_pct")) >= _num(v.get("thunder_limit_pct"), 999)
         else f"{_trail(v)} is on an exposed summit or ridge and the chance of rain is "
-        f"{v['precip_chance_pct']}% (we stop at {v['precip_limit_pct']}%)."
+        f"{v['precip_chance_pct']}%{_during(v)} (we stop at {v['precip_limit_pct']}%)."
     ),
     "fitness_per_hike": lambda v: (
         f"{_trail(v)} has a difficulty score of {v['difficulty_score']}, above your limit "
         f"of {v['band_max']}."
     ),
     "fitness_per_day": lambda v: (
-        f"All hikes on {v['date']} add up to {v['day_miles']} miles and "
+        f"All hikes on {v.get('date', 'this day')} add up to {v['day_miles']} miles and "
         f"{v['day_gain_ft']} ft of climbing (score {v['day_score']}), above your daily "
         f"limit of {v['day_band_max']}."
     ),
@@ -49,18 +79,20 @@ TEMPLATES: dict[str, Callable[[dict[str, Value]], str]] = {
         f"{_trail(v)}: the park lists {v['closure_name']} as '{v['closure_status']}'."
     ),
     "season": lambda v: (
-        f"{_trail(v)} is usually closed, or may be closed, in month {v['month']}."
+        f"{_trail(v)} is usually closed, or may be closed, in {v['month']}."
     ),
     "icy": lambda v: (
-        f"{_trail(v)} is often icy in month {v['month']}, which is unsafe "
-        + ("next to cliff edges." if v["cliff_exposure"] else "for your experience.")
+        f"{_trail(v)} is often icy in {v['month']}, which is unsafe next to cliff edges."
     ),
     "heat": lambda v: (
-        f"The high is {v['temp_high_f']} F and {_trail(v)} takes about "
+        f"It gets up to {v['temp_high_f']} F during {_trail(v)}, which takes about "
+        f"{v['est_duration_minutes']} minutes. An earlier start may be cooler."
+        if v.get("weather_source") == "hourly"
+        else f"The high is {v['temp_high_f']} F and {_trail(v)} takes about "
         f"{v['est_duration_minutes']} minutes."
     ),
     "wind": lambda v: (
-        f"Wind of {v['wind_mph']} mph on an exposed part of {_trail(v)} "
+        f"Wind of {v['wind_mph']} mph{_during(v)} on an exposed part of {_trail(v)} "
         f"(we stop at {v['wind_limit_mph']} mph)."
     ),
     "altitude": lambda v: (
@@ -83,12 +115,78 @@ TEMPLATES: dict[str, Callable[[dict[str, Value]], str]] = {
 }
 
 
-def explain_result(result: RuleResult) -> str:
-    return TEMPLATES[result.rule_id](result.values)
+def readable(
+    values: Mapping[str, Value], names: Mapping[str, str] | None = None
+) -> dict[str, Value]:
+    """Values written for people: trail names instead of IDs, "Thu Dec 3" instead of
+    2026-12-03, "December" instead of 12, and 200 instead of 200.0. Same numbers, nicer words."""
+    v = dict(values)
+    if names and isinstance(v.get("trail_id"), str):
+        v["trail_id"] = names.get(str(v["trail_id"]), str(v["trail_id"]))
+    if isinstance(v.get("date"), str):
+        try:
+            d = date.fromisoformat(str(v["date"]))
+            v["date"] = f"{d:%a %b} {d.day}"
+        except ValueError:
+            pass
+    if isinstance(v.get("month"), int) and 1 <= int(v["month"]) <= 12:
+        v["month"] = calendar.month_name[int(v["month"])]
+    for key, value in v.items():
+        if isinstance(value, float) and value.is_integer():
+            v[key] = int(value)
+    return v
 
 
-def explain(check: SafetyCheck) -> str | None:
+def explain_result(result: RuleResult, names: Mapping[str, str] | None = None) -> str:
+    """Plain words for one failed rule. `names` maps trail IDs to trail names."""
+    return TEMPLATES[result.rule_id](readable(result.values, _names(names)))
+
+
+def explain(check: SafetyCheck, names: Mapping[str, str] | None = None) -> str | None:
     """One sentence per failed rule result, or None when the plan passed."""
     if check.status == "pass":
         return None
-    return " ".join(explain_result(r) for r in check.failed)
+    return " ".join(explain_result(r, names) for r in check.failed)
+
+
+def _join(items: list[str]) -> str:
+    """'A', 'A and B', 'A, B and C'."""
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def _icy_note(group: list[dict[str, Value]]) -> str:
+    first = group[0]
+    trails = _join(
+        list(dict.fromkeys(str(v.get("trail_id", "This hike")) for v in group))
+    )
+    verb = "may be" if len(group) == 1 else "may all be"
+    text = (
+        f"On {first.get('date', 'this day')}, {trails} {verb} icy in {first['month']}. "
+        "Wear shoes with good grip or traction spikes, expect slow and slippery sections, "
+        "and turn back if it feels unsafe."
+    )
+    if first.get("fitness_level") == "beginner" or first.get("experience") == "rarely":
+        text += " Take extra care: icy paths are harder when you're new to hiking."
+    return text
+
+
+# One note per warning kind per day, so a 3-hike day says it once (Sahana's review on #35).
+WARNINGS: dict[str, Callable[[list[dict[str, Value]]], str]] = {
+    "icy_footing": _icy_note,
+}
+
+
+def warnings_text(
+    check: SafetyCheck, names: Mapping[str, str] | None = None
+) -> str | None:
+    """Notes to show with the plan even when it passed (e.g. icy footing), or None.
+
+    One note per warning kind per day, with trail names and a readable date. Fixed
+    templates, so every number came from code.
+    """
+    groups: dict[tuple[str, str], list[dict[str, Value]]] = {}
+    for r in check.warnings:
+        key = (str(r.values["warning"]), str(r.values.get("date", "")))
+        groups.setdefault(key, []).append(readable(r.values, _names(names)))
+    notes = [WARNINGS[kind](group) for (kind, _day), group in groups.items()]
+    return " ".join(notes) or None

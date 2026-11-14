@@ -32,6 +32,11 @@ class SafetyCheck:
         return [r for r in self.rule_results if not r.passed]
 
     @property
+    def warnings(self) -> list[RuleResult]:
+        """Passing results that still carry a note for the user (e.g. icy footing)."""
+        return [r for r in self.rule_results if r.passed and "warning" in r.values]
+
+    @property
     def planner_can_fix(self) -> bool:
         """False when a flag can't be fixed by changing hikes (e.g. no forecast yet).
 
@@ -120,11 +125,11 @@ def check_plan(
             if c is not None:
                 per_hike += [
                     rules.daylight_buffer(hike, c),
-                    rules.storm_window(trail, c),
+                    rules.storm_window(trail, c, hike),
                     rules.technical_trail(trail, c, profile),
                     rules.closure(hike, d, c),
                     rules.heat(hike, c),
-                    rules.wind(trail, c),
+                    rules.wind(trail, c, hike),
                 ]
             results += [_tag(r, d, hike.trail_id) for r in per_hike]
 

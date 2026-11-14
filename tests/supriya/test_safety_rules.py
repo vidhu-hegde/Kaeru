@@ -13,10 +13,10 @@ from datetime import date, datetime, timedelta, timezone
 import pytest
 
 from agents.safety import rules
-from agents.safety.checker import check_plan
-from agents.safety.explain import explain, explain_result
+from agents.safety.checker import SafetyCheck, check_plan
+from agents.safety.explain import explain, explain_result, warnings_text
 from agents.safety.plan import Closure, Conditions, Hike, HikeDay, Provenance
-from agents.safety.rules import Profile
+from agents.safety.rules import Profile, RuleResult
 from agents.safety.trails import Trail, difficulty_score
 
 TZ = timezone(timedelta(hours=-7))
@@ -229,16 +229,24 @@ def test_season_closed_and_uncertain_months_flag() -> None:
 @pytest.mark.parametrize(
     ("trail", "profile", "passed"),
     [
+        # Ice without a cliff edge passes for everyone, with a warning (Nov 12 change).
         (FLAT, GOOD, True),
-        (FLAT, BEGINNER, False),
-        (FLAT, Profile("good", "rarely"), False),
+        (FLAT, BEGINNER, True),
+        (FLAT, Profile("good", "rarely"), True),
+        # Ice next to a cliff edge flags for everyone.
         (CLIFF, VERY_GOOD, False),
+        (CLIFF, BEGINNER, False),
     ],
 )
 def test_icy(trail: Trail, profile: Profile, passed: bool) -> None:
     icy_trail = replace(trail, icy_months=frozenset({12}))
-    assert rules.icy(icy_trail, date(2026, 12, 3), profile).passed is passed
-    assert rules.icy(icy_trail, DAY, profile).passed  # July: not icy
+    result = rules.icy(icy_trail, date(2026, 12, 3), profile)
+    assert result.passed is passed
+    # A pass in an icy month always carries the footing warning; a flag never does.
+    assert ("warning" in result.values) is passed
+    july = rules.icy(icy_trail, DAY, profile)  # July: not icy
+    assert july.passed
+    assert "warning" not in july.values
 
 
 # ---- heat, wind, altitude, tide --------------------------------------------------------
@@ -310,6 +318,60 @@ def test_safe_plan_passes_with_no_explanation() -> None:
     assert check.status == "pass" and check.flags == [] and explain(check) is None
     # every rule ran once for the day or the hike
     assert len(check.rule_results) == 13
+
+
+def test_icy_warning_is_shown_but_does_not_flag() -> None:
+    icy_flat = replace(FLAT, icy_months=frozenset({12}))
+    dec = date(2026, 12, 3)
+    result = RuleResult(
+        "icy",
+        True,
+        {"date": dec.isoformat(), "trail_id": "t-flat"}
+        | rules.icy(icy_flat, dec, BEGINNER).values,
+    )
+    check = SafetyCheck("pass", (result,))
+    assert check.flags == [] and explain(check) is None
+    assert check.warnings == [result]
+    text = warnings_text(check) or ""
+    assert "traction spikes" in text and "new to hiking" in text
+    # a good hiker gets the gear advice without the beginner sentence
+    good = RuleResult("icy", True, rules.icy(icy_flat, dec, GOOD).values)
+    text = warnings_text(SafetyCheck("pass", (good,))) or ""
+    assert "traction spikes" in text and "new to hiking" not in text
+    assert warnings_text(SafetyCheck("pass", ())) is None
+
+
+def test_icy_warning_is_said_once_per_day_with_trail_names() -> None:
+    """Sahana's review on #35: a 3-hike icy day gets one note, with names, not three."""
+    dec3, dec4 = date(2026, 12, 3), date(2026, 12, 4)
+    icy_flat = replace(FLAT, icy_months=frozenset({12}))
+
+    def warned(trail_id: str, day: date) -> RuleResult:
+        values = rules.icy(icy_flat, day, BEGINNER).values
+        return RuleResult(
+            "icy", True, {"date": day.isoformat(), "trail_id": trail_id} | values
+        )
+
+    check = SafetyCheck(
+        "pass",
+        (
+            warned("yose-cooks-meadow", dec3),
+            warned("yose-lower-yosemite-fall", dec3),
+            warned("yose-bridalveil-fall", dec3),
+            warned("yose-mirror-lake", dec4),
+        ),
+    )
+    text = warnings_text(check) or ""
+    assert text.startswith(
+        "On Thu Dec 3, Cook's Meadow Loop, Lower Yosemite Fall Loop and Bridalveil Fall "
+        "Trail may all be icy in December. Wear shoes with good grip or traction spikes"
+    ), text
+    assert (
+        "On Fri Dec 4, Mirror Lake (to lake and back) may be icy in December." in text
+    )
+    assert text.count("traction spikes") == 2  # once per day, not once per hike
+    assert text.count("new to hiking") == 2
+    assert "yose-" not in text and "month 12" not in text and "2026-12-03" not in text
 
 
 def test_missing_conditions_flags_never_passes() -> None:
@@ -462,3 +524,22 @@ def test_no_forecast_with_the_real_conditions_format() -> None:
         [HikeDay(DAY, (hike("t-rungs"),))], {DAY: real}, GOOD, TRAILS, CHECKED
     )
     assert check.flags == ["data_fresh"]
+
+
+# ---- Readable explanations ---------------------------------------------------------------
+def test_explanations_use_trail_names_dates_and_month_names() -> None:
+    road = replace(FLAT, closed_months=frozenset({7}))
+    check = check_plan(
+        [HikeDay(DAY, (hike(),))], {DAY: cond()}, GOOD, {"t-flat": road}, CHECKED
+    )
+    text = explain(check, names={"t-flat": "Taft Point"}) or ""
+    assert (
+        "Taft Point on Thu Jul 15 is usually closed, or may be closed, in July." in text
+    )
+    assert "t-flat" not in text and "month 7" not in text
+
+
+def test_whole_numbers_drop_the_decimal() -> None:
+    easy = replace(FLAT, distance_miles=3.0, elevation_gain_ft=400)
+    r = rules.fitness_per_day([easy, easy, easy], DAY, BEGINNER)
+    assert "daily limit of 100." in explain_result(r)
