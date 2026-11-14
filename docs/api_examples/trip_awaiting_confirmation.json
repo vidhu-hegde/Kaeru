@@ -1,0 +1,112 @@
+{
+  "trip_id": "t-1",
+  "status": "awaiting_confirmation",
+  "updated_at": "2026-12-01T15:00:00+00:00",
+  "profile": {
+    "user_ref": "user-1",
+    "display_name": "Alex",
+    "fitness_level": "moderate",
+    "experience": "monthly",
+    "recent_longest_miles": 5.0,
+    "recent_climb_ft": 800.0,
+    "contacts": [
+      {
+        "contact_ref": "contact-1",
+        "name": "Mom"
+      }
+    ]
+  },
+  "watch": {
+    "schema_version": "2.1.0",
+    "provenance": {
+      "source": "fake watch",
+      "fetched_at": "2026-12-01T15:00:00Z"
+    },
+    "watch_id": "w-1",
+    "trip_id": null,
+    "nickname": "December pines trip",
+    "campground_ids": [
+      232447
+    ],
+    "start_date": "2026-12-03",
+    "end_date": "2026-12-06",
+    "min_nights": 2,
+    "filters": {
+      "site_types": [],
+      "min_people": null,
+      "accessible": null,
+      "loops": [],
+      "equipment": [],
+      "vehicle_length_ft": null
+    },
+    "contact_ref": "user-1",
+    "quiet_hours": null,
+    "active": true
+  },
+  "opening": {
+    "schema_version": "2.1.0",
+    "provenance": {
+      "source": "fake availability",
+      "fetched_at": "2026-12-01T15:00:00Z"
+    },
+    "opening_id": "w-1|88|2026-12-03|2026-12-05|1",
+    "watch_id": "w-1",
+    "campground_id": 232447,
+    "campsite_id": "88",
+    "site_name": "031",
+    "loop": "Upper Pines",
+    "site_type": "STANDARD NONELECTRIC",
+    "start_date": "2026-12-03",
+    "end_date": "2026-12-05",
+    "nights": 2,
+    "first_seen_at": "2026-12-01T15:00:00Z"
+  },
+  "pending_confirmation": {
+    "trip_id": "t-1",
+    "fields": {
+      "confirmation_no": "0461928374-1",
+      "campground_id": 232447,
+      "site_name": "031",
+      "arrival_date": "2026-12-03",
+      "departure_date": "2026-12-05",
+      "party_size": 2
+    },
+    "source_text": {
+      "confirmation_no": "confirmation_no: 0461928374-1",
+      "campground_id": "campground_id: 232447",
+      "site_name": "site_name: 031",
+      "arrival_date": "arrival_date: 2026-12-03",
+      "departure_date": "departure_date: 2026-12-05",
+      "party_size": "party_size: 2"
+    },
+    "unconfirmed": [
+      "confirmation_no",
+      "campground_id",
+      "site_name",
+      "arrival_date",
+      "departure_date",
+      "party_size"
+    ],
+    "missing": []
+  },
+  "reservation": {
+    "schema_version": "2.1.0",
+    "provenance": {
+      "source": "confirmation reader",
+      "fetched_at": "2026-12-01T15:00:00Z"
+    },
+    "trip_id": "t-1",
+    "confirmation_no": "0461928374-1",
+    "campground_id": 232447,
+    "site_name": "031",
+    "arrival_date": "2026-12-03",
+    "departure_date": "2026-12-05",
+    "party_size": 2,
+    "user_confirmed_fields": []
+  },
+  "plan": null,
+  "safety": null,
+  "review": null,
+  "escalation": null,
+  "check_ins": {}
+}

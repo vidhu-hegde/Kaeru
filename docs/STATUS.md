@@ -44,3 +44,4 @@ One line per phase per workstream: date, phase, state, evidence.
 | Date | Phase | State | Evidence |
 |---|---|---|---|
 | 2026-11-12 | 1 Orchestration core | ready for review (branch `orchestration/core`) | `python -m pytest tests/vidhatri -q` passes (203 tests, 97% coverage of `orchestrator/` and `llm/`); `python -m orchestrator.demo` runs the whole flow on 10 stub agents; ruff clean. Needs #4 (schemas) merged first. |
+| 2026-11-14 | 2 API endpoint list | draft (PR open, needs Rodrigo's yes) | `docs/api.md`, fake responses in `docs/api_examples/`, `tests/vidhatri/test_api_examples.py` |
