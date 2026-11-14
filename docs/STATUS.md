@@ -44,3 +44,11 @@ One line per phase per workstream: date, phase, state, evidence.
 | Date | Phase | State | Evidence |
 |---|---|---|---|
 | 2026-11-12 | 1 Orchestration core | ready for review (branch `orchestration/core`) | `python -m pytest tests/vidhatri -q` passes (203 tests, 97% coverage of `orchestrator/` and `llm/`); `python -m orchestrator.demo` runs the whole flow on 10 stub agents; ruff clean. Needs #4 (schemas) merged first. |
+
+## App and DevOps (Rodrigo)
+
+| Date | Phase | State | Evidence |
+|---|---|---|---|
+| 2026-11-12 | 0 Setup (requirements, .env.example, .gitignore, .gitattributes, Dockerfile on Python 3.13) | ready for review (PR #16) | `python -m pytest tests/rodrigo -q` green; full offline suite green after merging main; ruff clean |
+| 2026-11-12 | 1 Postgres in Docker Compose | ready for review (PR #16) | `docker compose up --build` starts Postgres 16 + app; `db/init/` loads data/clean (4 campgrounds, 841 campsites, 116 sources), also tested with the new campground columns from PR #8; `/health` reports the database |
+| 2026-11-14 | Review fixes on PR #16 (Vidhatri) and merge of main | ready for review (PR #16) | database only on 127.0.0.1:5433; health check uses $PORT; trails table loads 30 trails; langgraph-checkpoint-postgres added so the Postgres checkpointer imports; full offline suite green; ruff clean |
