@@ -2,6 +2,10 @@
   "trip_id": "t-1",
   "status": "awaiting_confirmation",
   "updated_at": "2026-12-01T15:00:00+00:00",
+  "allowed_actions": [
+    "confirm",
+    "cancel"
+  ],
   "profile": {
     "user_ref": "user-1",
     "display_name": "Alex",

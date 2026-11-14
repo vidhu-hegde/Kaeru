@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from orchestrator.api_view import render_examples
 from orchestrator.status import TripStatus
 from schemas import (
     CheckIn,
@@ -31,6 +32,7 @@ VIEW_KEYS = {
     "trip_id",
     "status",
     "updated_at",
+    "allowed_actions",
     "profile",
     "watch",
     "opening",
@@ -66,3 +68,9 @@ def test_there_is_an_example_for_each_main_page() -> None:
         "trip_plan_ready",
         "trip_hike_active",
     }
+
+
+def test_the_fake_responses_are_what_the_orchestrator_produces_now():
+    """Rebuild them with: python -m orchestrator.api_view --write-examples"""
+    for name, text in render_examples().items():
+        assert (EXAMPLES / name).read_text() == text, f"{name} is out of date"

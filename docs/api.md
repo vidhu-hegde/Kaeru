@@ -1,7 +1,7 @@
 # Web API: endpoint list (v1 draft)
 
-Owner: Vidhatri (orchestration). Consumer: Rodrigo (web app, DevOps). Status: **proposed, needs a yes
-from Rodrigo** before anyone builds against it. Changes after the yes go through a PR like a schema.
+Owner: Vidhatri (orchestration). Consumer: Rodrigo (web app, DevOps). Status: **Rodrigo said yes (Nov 14)**, with the
+additions below. Changes from here go through a PR like a schema.
 
 The API is a thin layer over `orchestrator.service.Orchestrator`: one endpoint per method, no
 logic of its own. The web app can build against the fake responses in `docs/api_examples/` today;
@@ -32,14 +32,19 @@ they are real output of the orchestrator running on fakes (`python -m orchestrat
 | 422 | `invalid_input` | the body failed validation (for example a bad date) |
 | 503 | `source_down` | a data source is down; show "data may be out of date" |
 
-- Login and sessions are Rodrigo's. This draft assumes every request is already tied to one user and
-  that a user can only reach their own trips.
+- **Auth (Rodrigo's):** email and password, with a session cookie. The API takes `user_id` from the
+  session only, never from the request body or the URL, and answers 404 (not 403) for another
+  user's trip, so nobody can tell whether a trip exists. Passwords are hashed. The cookie is
+  `HttpOnly`, `Secure` and `SameSite=Lax`, and every POST, PUT and DELETE has CSRF protection because
+  the login is a cookie. The sign-up, log-in and log-out endpoints are Rodrigo's and not specified
+  here.
 
 ## Endpoints for the web app
 
 | Method and path | Does | Body | Allowed when status is |
 |---|---|---|---|
 | `GET /health` | liveness | none | any |
+| `GET /trips` | the user's trips, newest first (the trip list screen) | none | any |
 | `POST /trips` | start a trip | none | none yet |
 | `GET /trips/{id}` | the TripView | none | any |
 | `GET /trips/{id}/events` | the event trail (why the app did what it did) | none | any |
@@ -52,7 +57,7 @@ they are real output of the orchestrator running on fakes (`python -m orchestrat
 | `POST /trips/{id}/hikes/{hike_ref}/check-in` | "I'm back" | none | `hike_active`, `overdue` |
 | `POST /trips/{id}/hikes/{hike_ref}/extend` | move the return time later | `{"new_return": datetime}` | `hike_active`, `overdue` |
 | `POST /trips/{id}/finish` | end the trip, delete location data | none | `plan_ready` |
-| `POST /trips/{id}/cancel` | cancel at any point | none | any non-final status (cancelling twice is fine) |
+| `POST /trips/{id}/cancel` | cancel | none | any status except `hike_active` and `overdue` (cancelling twice is fine) |
 
 Notes on the less obvious ones:
 
@@ -66,21 +71,41 @@ Notes on the less obvious ones:
   no emergency contact, or no sun times for that day. The web app should grey the button out when
   `allowed_actions` does not contain `start_hike`.
 - `check-in` works even when the hiker is already overdue. It is never blocked.
+- `cancel` during a hike is a 409 ("tap I'm back first"). Cancelling would stop the check-in timer
+  and so the late-hiker alert. The hiker checks in, then cancels.
 
-### Proposed, waiting on Phase 5
+### Agreed, waiting on Phase 5
 
 | Method and path | Does | Body | Allowed when status is |
 |---|---|---|---|
 | `GET /trips/{id}/alerts` | the user's alert history, newest first: `alert_id`, `kind`, `channel`, `created_at`, and whether it was sent or failed | none | any |
 
-Read-only, backed by the Notifier's sent-alert log (Francesca's query, due Nov 20). Not built, and
+Rodrigo will build the screen once it exists. Read-only, backed by the Notifier's sent-alert log (Francesca's query, due Nov 20). Not built, and
 not in the fake responses yet. Each entry is an `Alert` (`schemas/alert.py`) plus the log's own
 sent or failed status for that attempt (the `Alert` format has no such field, so Francesca says
 where it lives). Never phone numbers or email addresses.
 
+## Account endpoints (added at Rodrigo's request)
+
+| Method and path | Does | Body | Rules |
+|---|---|---|---|
+| `GET /me/profile` | name, fitness, experience, and up to 2 contacts | none | Contacts are `contact_ref`, `name` and a masked number (`***-**42`). The full number never leaves the server. |
+| `PUT /me/profile` | change the profile, including contacts | profile and contacts | This is the only place contacts change. An email or a chat message can never change them. Removing the last contact while a hike is `hike_active` or `overdue` is a 409. |
+| `DELETE /me` | delete the account and all its data | `{"password": str}` | See below. |
+
+`DELETE /me` removes the user's trips, saved trip progress, watches, contacts, location data and
+alert history. It is a 409 while any of the user's trips is `hike_active` or `overdue`, because
+deleting would silently stop a late-hiker alert. The user checks in first. It asks for the password
+again, and the web app asks "are you sure" first. It cannot be undone.
+
+The profile now belongs to the user, not to one trip, so Intake and the Planner read it from this
+store instead of keeping their own copy. That is a change on my side (see "What changes in the
+orchestrator").
+
 ## Endpoints for the backend only (not for the web app)
 
-A scheduler or the monitor calls these. They need a service key, not a user login.
+A scheduler or the monitor calls these. They need the service key in the `X-Internal-Key` header (Rodrigo adds `INTERNAL_API_KEY` to
+`.env.example`). Compare it in constant time and never log it. A user session cookie never works here.
 
 | Method and path | Does | Called by |
 |---|---|---|
@@ -145,22 +170,34 @@ Real orchestrator output on fake data, one per main page, in `docs/api_examples/
 | `trip_plan_ready.json` | the approved plan |
 | `trip_hike_active.json` | hike running, check-in timer on |
 
-They do not include `allowed_actions` yet. Use the table above until the API is built.
-A test (`tests/vidhatri/test_api_examples.py`) checks that their nested objects still match the shared formats,
-so a schema change cannot silently break the fake responses.
+They include `allowed_actions`. They are produced by `orchestrator/api_view.py`, the one place that
+decides what the web app sees. Rebuild them with `python -m orchestrator.api_view --write-examples`.
+A test fails when they are out of date, or when a nested object stops matching the shared formats,
+so a change cannot silently break the fake responses.
+
+## Decisions (Rodrigo, Nov 14)
+
+1. **Alert history:** yes, show it. Francesca adds the read-only query in her Phase 5 (Nov 20).
+2. **Sync:** calls return when planning finishes. The web app shows a spinner.
+3. **Updates:** polling `GET /trips/{id}` is enough for the demo.
+4. **Auth:** email and password, session cookie, `user_id` from the session only (see Conventions).
+
+## What changes in the orchestrator (Vidhatri, next PR)
+
+These are not built yet. The API cannot be built before them.
+
+- **Trips get an owner.** `TripRecord` and `create_trip` take a `user_id`; every lookup is "this
+  user's trip" and anything else is `unknown_trip`.
+- **Trips survive a restart.** Today they live in memory and only the graph state is in Postgres.
+  `GET /trips` needs a Postgres trip store.
+- **`delete_user(user_id)`** for `DELETE /me`: stops the watches, forgets the check-ins, deletes the
+  saved progress and the trips. It refuses while a hike is running.
+- **The profile is per user** (the store behind `/me/profile`), and Intake's port gets `user_id`.
+- Profile and Watch still use the orchestrator's own `Profile` until Intake (#29) maps onto the
+  shared `UserProfile`. The `profile` shape in the TripView will change then.
 
 ## Open questions
 
-1. **Alert history in the web app.** Francesca (Nov 14): the Notifier has no inbox of its own. It
-   sends by its channels and records every attempt in the sent-alert log. The `Alert` format already
-   says the app reads alerts, so no contract change is needed. She adds a read-only "list alerts for
-   this user" query on that log in her Phase 5 (due Fri Nov 20). She suggests yes, because an alert
-   that fails on SMS and email is otherwise invisible. **Rodrigo decides** whether the app shows it.
-   If yes, the endpoint is the one in "Proposed, waiting on Phase 5" below.
-2. **Sync or async.** The calls above return when the planning run has finished (a few seconds on
-   the real LLM). If Rodrigo prefers `202 Accepted` and polling, only the status code changes.
-3. **Real-time updates.** Polling `GET /trips/{id}` is enough for the demo. Server-sent events can
-   come later.
-4. **Auth.** Rodrigo's call. The orchestrator only needs `user_id` on trip creation.
-5. **Profile and Watch** still use the orchestrator's own `Profile` until Intake (#29) maps onto the
-   shared `UserProfile`. The TripView `profile` shape will change then. Everything else is shared formats.
+1. **Where the sent or failed status lives.** The `Alert` format has no such field, so Francesca says
+   where the log keeps it.
+2. **Real-time updates.** Polling is enough for now. Server-sent events can come later.
