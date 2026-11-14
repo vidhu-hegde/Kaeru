@@ -21,6 +21,8 @@ class Opening(ContractModel):
     start_date: date  # arrival
     end_date: date  # departure day
     nights: int = Field(ge=1)
+    # Set once when the opening appears; the same for every poll while it stays open. A reopening
+    # after the site was taken gets a new value. The OpeningFound event id uses it (docs/contracts.md).
     first_seen_at: AwareDatetime
     # No link field on purpose: booking links are built by code (notifier/links.py), never stored.
 
