@@ -119,17 +119,57 @@ def test_a_true_beginner_gets_easy_hikes_on_the_demo_day():
         assert difficulty_score(miles_, gain) <= 50
 
 
-def test_one_to_three_hikes_a_day_and_most_full_days_get_two_or_more():
-    plan = planner().plan(request(profile("moderate")))
-    assert all(1 <= len(d.hikes) <= 3 for d in plan.days)
-    full_days = [
-        d for d in plan.days if d.date != DEMO[0]
-    ]  # arrival day starts at 12:30
-    assert all(len(d.hikes) >= 2 for d in full_days)
+@pytest.mark.parametrize("fitness, experience, miles, climb", LEVELS[2:])
+def test_two_to_three_hikes_every_day_including_the_arrival_afternoon(
+    fitness, experience, miles, climb
+):
+    """The task: 2 to 3 hikes per day. The arrival afternoon (after the 12:30 check-in) used
+    to get one long hike; now it tries shorter trails first when that fits more."""
+    plan = planner().plan(request(profile(fitness, experience, miles, climb)))
+    assert [d.date for d in plan.days] == [date(2026, 12, d) for d in (3, 4, 5)]
+    assert all(2 <= len(d.hikes) <= 3 for d in plan.days), [
+        len(d.hikes) for d in plan.days
+    ]
 
 
-def test_no_trail_twice_in_a_trip_when_there_are_other_choices():
-    plan = planner().plan(request(profile("moderate")))
+def test_when_there_arent_enough_trails_they_are_shared_out_across_the_days():
+    """A beginner in December has only 5 safe trails for a 3-day trip, and no trail is planned
+    twice. They get 2 + 2 + 1, not 3 + 2 and an empty last day."""
+    plan = planner().plan(request(profile("beginner", "rarely", None, None)))
+    assert [len(d.hikes) for d in plan.days] == [2, 2, 1]
+
+
+def test_a_one_night_trip_gets_two_to_three_hikes_both_days():
+    plan = planner().plan(
+        request(
+            profile("moderate"), arrival=date(2026, 12, 3), departure=date(2026, 12, 4)
+        )
+    )
+    assert all(2 <= len(d.hikes) <= 3 for d in plan.days)
+
+
+def test_daylight_still_wins_over_the_two_hike_target():
+    """If two hikes can't be back an hour before sunset, the day gets fewer, never a late one."""
+    days = [DEMO[0] + timedelta(days=i) for i in range(3)]
+    early = tuple(
+        c.model_copy(update={"sunset": c.sunset.replace(hour=14, minute=0)})
+        for c in conditions(days)
+    )
+    req = request(profile("moderate"), conds=early)
+    plan = planner().plan(req)
+    arrival = next(d for d in plan.days if d.date == DEMO[0]) if plan.days else None
+    for d in plan.days:
+        for h in d.hikes:
+            assert h.expected_return <= h.expected_return.replace(hour=13, minute=0)
+    # 12:30 start and back by 13:00: no room for two hikes.
+    assert arrival is None or len(arrival.hikes) < 2
+
+
+@pytest.mark.parametrize("fitness, experience, miles, climb", LEVELS)
+def test_no_trail_is_ever_planned_twice_in_a_trip(fitness, experience, miles, climb):
+    """The Reviewer sends a repeated trail back (`repeated_trail`), so the Planner never
+    repeats one, even when that means fewer hikes."""
+    plan = planner().plan(request(profile(fitness, experience, miles, climb)))
     ids = [h.trail_id for h in hikes(plan)]
     assert len(ids) == len(set(ids))
 

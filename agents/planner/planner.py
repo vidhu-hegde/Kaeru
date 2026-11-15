@@ -6,7 +6,8 @@ How a plan is made (all numbers come from the MCP tools, never from an LLM, CLAU
 2. Drop trails that Safety's single-trail rules would flag anyway (fitness, season, ice next to
    a cliff, iron rungs, altitude, tide, wind), using Supriya's own rule functions, so the two
    can never disagree.
-3. Fill the day greedily: no trail twice in a trip if there are other choices, no two
+3. Fill the day greedily: never the same trail twice in a trip (the Reviewer's
+   `repeated_trail` rule), no two
    overlapping trails on one day, the day's total within Safety's day limit, and every hike
    back at least an hour before sunset. Drive times and hike times come from `driving_time`
    and `hike_times`.
@@ -21,7 +22,7 @@ pick among the safe options or write the "why" text through the shared runner.
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Any, Protocol
 
@@ -49,9 +50,9 @@ DAY_START = time(8, 0)  # earliest start on a full day (never before sunrise)
 ARRIVAL_START = time(12, 30)  # arrival day: campsite check-in is at noon
 HOT_START_F = 85  # on a hot day, start at sunrise to hike in the cool
 GAP = timedelta(minutes=15)  # between hikes, on top of the drive
-DAYLIGHT_BUFFER = timedelta(
-    minutes=60
-)  # Safety's daylight_buffer rule: back by sunset - 60
+# Safety's daylight_buffer rule: back by sunset minus 60 minutes.
+DAYLIGHT_BUFFER = timedelta(minutes=60)
+MIN_HIKES = 2  # the task: 2 to 3 hikes a day, when daylight and Safety allow
 MAX_HIKES = 3
 MAX_ROUNDS = 6  # plan, check, drop flagged hikes, plan again
 
@@ -187,6 +188,15 @@ class TripPlanner:
     def _plan_days(self, days: Sequence[date], ctx: _Ctx) -> list[HikeDay]:
         out: list[HikeDay] = []
         used: set[str] = set()
+        # Not enough different safe trails for 3 a day (e.g. a beginner in December): cap
+        # every day at 2 so they're shared out (2 + 2 + 1), not used up early (3 + 2 + 0).
+        pool = {
+            t.trail_id
+            for d in days
+            for t in self._candidates(d, ctx, ctx.conditions.get(d))
+        }
+        if len(pool) < MAX_HIKES * len(days):
+            ctx = replace(ctx, caps={d: min(c, MIN_HIKES) for d, c in ctx.caps.items()})
         for day in days:
             hike_day = self._plan_day(day, ctx, used)
             if hike_day is not None:
@@ -203,14 +213,39 @@ class TripPlanner:
         clock = _day_start(day, ctx.arrival, sunrise, cond)
         latest = sunset - DAYLIGHT_BUFFER
 
-        candidates = self._candidates(day, ctx, cond)
-        # Trails not yet used on this trip first, then the most rewarding that still fits.
-        candidates.sort(key=lambda t: (t.trail_id in used, -_score(t, day)))
+        # A trail is never planned twice in one trip: the Reviewer sends that back
+        # (`repeated_trail`), so a repeat could only loop.
+        candidates = [
+            t for t in self._candidates(day, ctx, cond) if t.trail_id not in used
+        ]
+        # First try: the most rewarding trails that still fit.
+        richest = sorted(candidates, key=lambda t: -_score(t, day))
+        chosen = self._fill(richest, day, ctx, cap, clock, latest)
+        if len(chosen) < min(MIN_HIKES, cap):
+            # Not enough for the day (often the short arrival afternoon): try again with the
+            # shortest trails first, and keep whichever gives more hikes. Safety and daylight
+            # still win: if two hikes can't fit before dark, the day gets one.
+            shortest = sorted(candidates, key=lambda t: _score(t, day))
+            again = self._fill(shortest, day, ctx, cap, clock, latest)
+            if len(again) > len(chosen):
+                chosen = again
+        return HikeDay(date=day, hikes=tuple(chosen)) if chosen else None
 
+    def _fill(
+        self,
+        ordered: Sequence[Trail],
+        day: date,
+        ctx: _Ctx,
+        cap: int,
+        clock: datetime,
+        latest: datetime,
+    ) -> list[Hike]:
+        """Take trails in this order while they fit: no overlaps, within the day limit,
+        and back an hour before sunset."""
         chosen: list[Hike] = []
         chosen_trails: list[Trail] = []
         here: dict[str, Any] = {"campground_id": ctx.campground_id}
-        for trail in candidates:
+        for trail in ordered:
             if len(chosen) >= cap:
                 break
             if _overlaps(trail, chosen_trails):
@@ -236,7 +271,7 @@ class TripPlanner:
             chosen_trails.append(trail)
             clock = hike.expected_return + GAP
             here = {"from_trail_id": trail.trail_id}
-        return HikeDay(date=day, hikes=tuple(chosen)) if chosen else None
+        return chosen
 
     def _candidates(self, day: date, ctx: _Ctx, cond: Any) -> list[Trail]:
         listed = self.call(

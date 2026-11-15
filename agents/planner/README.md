@@ -2,7 +2,7 @@
 
 **Owner:** Sahana Jay · **Workstream:** Planning and memory · **Due:** Tue Nov 17
 
-Plans **1 to 3 hikes per day** that fit the hiker's fitness, with start times, and a gear
+Plans **2 to 3 hikes per day** that fit the hiker's fitness, with start times, and a gear
 list for each day. It implements the Orchestrator's port: `plan(PlannerRequest) -> HikePlan`.
 
 ## How to use it
@@ -24,8 +24,14 @@ Every number comes from the MCP tools (`list_trails`, `driving_time`, `hike_time
 1. **Which trails** are open each day: `list_trails(park, date)`.
 2. **Drop trails Safety would flag** anyway: fitness, season, ice next to a cliff, iron rungs,
    altitude, tide and wind, using Supriya's own rule functions (`agents/safety/rules.py`).
-3. **Fill each day:**
-   - trails not used earlier in the trip come first
+3. **Fill each day with 2 to 3 hikes:**
+   - **never the same trail twice in a trip** (the Reviewer's `repeated_trail` rule)
+   - if the most rewarding trails leave room for fewer than 2 hikes (often the short arrival
+     afternoon), try again with the shortest trails first and keep whichever fits more
+   - if there aren't enough different safe trails for 3 a day (e.g. a beginner in December
+     has 5 for a 3-day trip), every day is capped at 2 so they're shared out: 2 + 2 + 1, not
+     3 + 2 and an empty day
+   - Safety and daylight always win: a day gets fewer than 2 rather than a late or unsafe hike
    - no two overlapping trails on one day (the Mist Trail routes; Columbia Rock and Upper
      Yosemite Fall)
    - the day's total stays within Safety's day limit
@@ -72,9 +78,9 @@ shared format would let the gear list travel with the plan (asked on the PR).
 
 ## Tests
 
-`tests/sahana/test_trip_planner.py` (24 tests): every plan passes Safety for 5 fitness
-levels; every hike is within the hiker's band; a beginner gets easy hikes on Dec 3; 1–3 hikes
-a day; no repeats; no overlaps; start times and daylight; numbers from the tools; pace;
+`tests/sahana/test_trip_planner.py` (33 tests): every plan passes Safety for 5 fitness
+levels; every hike is within the hiker's band; a beginner gets easy hikes on Dec 3; 2–3 hikes
+a day, shared out when trails run short; no repeats; no overlaps; start times and daylight; numbers from the tools; pace;
 technical trails; feedback; no safe hikes; no forecast; gear; and the Planner running through
 the Orchestrator with the real Reviewer (approved at revision 1).
 
