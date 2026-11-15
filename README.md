@@ -74,11 +74,12 @@ python -m pytest tests/vidhatri -q    # the orchestration tests
 
 ## Run all the tests
 One command runs every test set and prints one results table (it also writes
-`eval/results/latest.md` and `latest.json` for the report):
+`eval/results/latest.md` and `latest.json`. Those two files are not committed, so they cannot
+conflict between PRs. Run the command once at report time and copy the table):
 
 ```bash
 python -m eval.run_all                    # everything
-python -m eval.run_all --only safety      # one test set (keys: tests safety offroute orchestration injection booking monitor)
+python -m eval.run_all --only safety      # one test set (keys: tests safety offroute orchestration injection booking planner monitor)
 python -m eval.run_all --skip tests       # skip the slow pytest run
 python -m eval.run_all --strict           # a test set that is NOT READY also fails the run
 ```

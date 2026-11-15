@@ -7,6 +7,7 @@ To add a test set: write a function that returns a `SuiteResult`, then add a `Su
 from __future__ import annotations
 
 import importlib.util
+import os
 import re
 import subprocess
 import sys
@@ -21,7 +22,27 @@ def not_ready(module: str, who: str) -> SuiteResult | None:
     return None
 
 
+def summarise_pytest(stdout: str, returncode: int) -> SuiteResult:
+    """Turn pytest's output into a result. A module pytest could not import is an ERROR and its
+    file name is shown, so a missing package is easy to spot."""
+    lines = stdout.strip().splitlines()
+    last = lines[-1] if lines else ""
+    passed = re.search(r"(\d+) passed", last)
+    failed = re.search(r"(\d+) failed", last)
+    measured = f"{passed.group(1) if passed else 0} passed, {failed.group(1) if failed else 0} failed"
+    if returncode == 0:
+        return SuiteResult(PASS, measured)
+    broken = tuple(line for line in lines if line.startswith("ERROR "))[:5]
+    if broken and not failed:
+        return SuiteResult(
+            ERROR, measured, f"pytest could not collect: {broken[0][6:]}", broken
+        )
+    return SuiteResult(FAIL, measured, "pytest failed: " + last)
+
+
 def offline_tests() -> SuiteResult:
+    if "PYTEST_CURRENT_TEST" in os.environ:  # never run pytest inside pytest
+        return SuiteResult(NOT_READY, detail="not run: already inside pytest")
     done = subprocess.run(
         [
             sys.executable,
@@ -38,15 +59,7 @@ def offline_tests() -> SuiteResult:
         text=True,
         check=False,
     )
-    last = (done.stdout.strip().splitlines() or [""])[-1]
-    passed = re.search(r"(\d+) passed", last)
-    failed = re.search(r"(\d+) failed", last)
-    errors = re.search(r"(\d+) error", last)
-    measured = f"{passed.group(1) if passed else 0} passed, {failed.group(1) if failed else 0} failed"
-    if done.returncode == 0:
-        return SuiteResult(PASS, measured)
-    detail = "pytest failed: " + last
-    return SuiteResult(ERROR if errors and not failed else FAIL, measured, detail)
+    return summarise_pytest(done.stdout, done.returncode)
 
 
 def safety_trips() -> SuiteResult:
@@ -132,7 +145,18 @@ def booking_emails() -> SuiteResult:
     if waiting:
         return waiting
     return SuiteResult(
-        NOT_READY, detail="wire the Reader to tests/sahana/fixtures/booking_emails"
+        NOT_READY,
+        detail="wire the Reader to tests/sahana/fixtures/booking_emails (score fields and outcomes)",
+    )
+
+
+def planner_fitness() -> SuiteResult:
+    waiting = not_ready("agents.planner", "Trip Planner, Sahana")
+    if waiting:
+        return waiting
+    return SuiteResult(
+        NOT_READY,
+        detail="run 20 profiles x trip dates and check each hike's fitness band",
     )
 
 
@@ -175,10 +199,17 @@ SUITES: tuple[Suite, ...] = (
     ),
     Suite(
         "booking",
-        "Booking emails (10)",
+        "Booking emails (15)",
         "Sahana",
-        "fields read right, user confirms",
+        ">= 95% of fields correct (a guess on null is wrong)",
         booking_emails,
+    ),
+    Suite(
+        "planner",
+        "Planner fitness (20 profiles)",
+        "Sahana",
+        ">= 90% of hikes within the fitness band",
+        planner_fitness,
     ),
     Suite(
         "monitor",

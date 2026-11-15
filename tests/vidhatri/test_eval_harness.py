@@ -103,3 +103,62 @@ def test_a_scenario_fails_when_the_rule_it_checks_is_broken(monkeypatch):
     monkeypatch.setattr(service.EventLog, "append", lambda self, event: True)
     problems = SCENARIOS["the same opening never alerts twice"]()
     assert problems, "breaking the dedupe did not fail the scenario"
+
+
+# ---- review fixes (#40) --------------------------------------------------------------------
+
+
+def test_a_module_pytest_cannot_import_is_an_error_with_its_file_name():
+    from eval.suites import summarise_pytest
+
+    out = (
+        "==== short test summary info ====\n"
+        "ERROR tests/rodrigo/test_health.py - ModuleNotFoundError: No module named 'fastapi'\n"
+        "!!!! Interrupted: 1 error during collection !!!!\n"
+        "1 error in 0.20s"
+    )
+    result = summarise_pytest(out, 2)
+    assert result.status == ERROR
+    assert "tests/rodrigo/test_health.py" in result.detail
+    assert "fastapi" in result.failures[0]
+
+
+def test_failing_tests_are_a_fail_and_passing_tests_a_pass():
+    from eval.suites import summarise_pytest
+
+    assert summarise_pytest("3 failed, 9 passed in 1s", 1).status == FAIL
+    ok = summarise_pytest("12 passed in 1s", 0)
+    assert (ok.status, ok.measured) == (PASS, "12 passed, 0 failed")
+
+
+def test_the_pytest_suite_never_runs_inside_pytest():
+    from eval.suites import offline_tests
+
+    result = offline_tests()  # this test is itself running under pytest
+    assert result.status == NOT_READY and "inside pytest" in result.detail
+
+
+def test_the_planner_fitness_row_exists_and_waits_for_the_planner():
+    row = next(s for s in SUITES if s.key == "planner")
+    assert row.owner == "Sahana" and "90%" in row.target
+    assert row.run().status == NOT_READY
+
+
+def test_the_booking_row_names_the_right_count_and_target():
+    row = next(s for s in SUITES if s.key == "booking")
+    assert "15" in row.title and "95%" in row.target
+
+
+def test_result_files_are_not_committed():
+    import subprocess
+
+    from eval.harness import ROOT
+
+    tracked = subprocess.run(
+        ["git", "ls-files", "eval/results"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout
+    assert tracked.strip() == ""
