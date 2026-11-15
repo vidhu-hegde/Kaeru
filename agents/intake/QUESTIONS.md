@@ -148,7 +148,7 @@ until sections 2 and 3 are done.
 - If "Over 35 ft": tell the user "Only a few sites fit vehicles this long, so openings may
   be rare."
 
-**Q10. What's your mobile number? We'll text you the moment a campsite opens up.**
+**Q10. What's your mobile number? We'll text you when we find a campsite opening.**
 - Ask when: Q3 = No
 - Choices: *(phone number)*
 - Saves to: `Contact.phone` with `role = "self"` (the Watch keeps only its ID,
@@ -381,6 +381,12 @@ never hard-code them. As of Nov 10:
   pull request (#2). Until then, the stay-limit check works out the dates itself.
 
 ## Known limits
+
+- **Campsite openings come from saved data in the demo, not the live site.** Recreation.gov's
+  `robots.txt` asks automated tools not to use its availability endpoint, so the team decided
+  not to poll it (ADR 006, #38). The Monitor replays real answers saved on Nov 13 plus clearly
+  labelled test cancellations. Intake says so in plain words when a watch is saved, and Q10
+  doesn't promise alerts "the moment" a site opens.
 
 - **One hiker per trip.** v1 plans hikes for the user only (group trips are planned for v3).
   Q8 asks how many people are staying only so the campsite fits everyone.
