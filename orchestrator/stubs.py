@@ -49,6 +49,10 @@ class StubIntake:
         self.contacts = tuple(fakes.make_contacts(1) if contacts is None else contacts)
         self.messages: list[str] = []
         self.user_ids: list[str | None] = []
+        self.forgotten: list[str] = []
+
+    def forget(self, trip_id: str) -> None:
+        self.forgotten.append(trip_id)
 
     def handle(
         self, trip_id: str, message: str, user_id: str | None = None

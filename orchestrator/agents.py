@@ -56,6 +56,10 @@ class AvailabilityBlocked(Exception):
 
 # ---- the ports ---------------------------------------------------------------------------
 class IntakeAgent(Protocol):
+    """Intake (Sahana). It may also have `forget(trip_id)`, which deletes the conversation it saved
+    (name, phone, email). The Orchestrator calls it when a trip ends and on `delete_user`, if the
+    agent has it. Sahana adds it to the real agent in her Nov 17 memory task."""
+
     def handle(
         self, trip_id: str, message: str, user_id: str | None = None
     ) -> IntakeResult: ...

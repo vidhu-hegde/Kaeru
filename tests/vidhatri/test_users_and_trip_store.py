@@ -214,3 +214,53 @@ def test_an_account_cannot_be_deleted_during_a_hike_because_the_late_alert_would
 def test_deleting_an_account_with_no_trips_is_fine():
     orch, _ = _orch()
     assert orch.delete_user("nobody") == 0
+
+
+# ---- Intake's saved conversation (Sahana's review of #41) -----------------------------------
+
+
+def test_deleting_an_account_tells_intake_to_forget_each_trip():
+    intake = StubIntake()
+    orch, _ = _orch(agents={"intake": intake})
+    to_plan_ready(orch)
+    orch.create_trip("t-2", user_id="user-1")
+    orch.delete_user("user-1")
+    assert sorted(intake.forgotten) == ["t-1", "t-2"]
+
+
+def test_a_trip_that_ends_tells_intake_to_forget_it():
+    intake = StubIntake()
+    orch, _ = _orch(agents={"intake": intake})
+    to_plan_ready(orch)
+    orch.start_hike("t-1", REF)
+    orch.check_in("t-1", REF)
+    assert intake.forgotten == ["t-1"]
+
+
+def test_an_intake_that_cannot_forget_yet_does_not_break_cleanup():
+    class OldIntake:  # the real agent today: no `forget`
+        def handle(self, trip_id, message, user_id=None):
+            return StubIntake().handle(trip_id, message, user_id)
+
+    orch, _ = _orch(agents={"intake": OldIntake()})
+    to_plan_ready(orch)
+    assert orch.cancel("t-1").status == S.CANCELLED
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="IntakeAgent.forget does not exist yet: Sahana adds it in her Nov 17 memory task. "
+    "When it does, this passes: remove the marker.",
+)
+def test_the_real_intake_keeps_nothing_after_the_account_is_deleted():
+    from agents.intake import InMemoryStore, IntakeAgent
+
+    store = InMemoryStore()
+    real = IntakeAgent(store=store, clock=lambda: fakes.NOW)
+    orch, _ = _orch(agents={"intake": real})
+    orch.create_trip("t-1", user_id="user-7")
+    orch.handle_intake("t-1", "hello")
+    orch.handle_intake("t-1", "Maya")  # the name is saved in Intake's conversation
+    assert store.get("t-1") is not None
+    orch.delete_user("user-7")
+    assert store.get("t-1") is None
