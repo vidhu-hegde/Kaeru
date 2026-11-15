@@ -1,0 +1,83 @@
+# Trip Planner
+
+**Owner:** Sahana Jay · **Workstream:** Planning and memory · **Due:** Tue Nov 17
+
+Plans **1 to 3 hikes per day** that fit the hiker's fitness, with start times, and a gear
+list for each day. It implements the Orchestrator's port: `plan(PlannerRequest) -> HikePlan`.
+
+## How to use it
+
+```python
+from agents.planner import TripPlanner
+
+planner = TripPlanner()
+plan = planner.plan(request)  # PlannerRequest from the Orchestrator
+# {date: ("Map or offline trail map", ...)}
+gear = planner.gear(plan, request.conditions)
+```
+
+## How a plan is made
+
+Every number comes from the MCP tools (`list_trails`, `driving_time`, `hike_times`,
+`sun_times`), never from an LLM (CLAUDE.md).
+
+1. **Which trails** are open each day: `list_trails(park, date)`.
+2. **Drop trails Safety would flag** anyway: fitness, season, ice next to a cliff, iron rungs,
+   altitude, tide and wind, using Supriya's own rule functions (`agents/safety/rules.py`).
+3. **Fill each day:**
+   - trails not used earlier in the trip come first
+   - no two overlapping trails on one day (the Mist Trail routes; Columbia Rock and Upper
+     Yosemite Fall)
+   - the day's total stays within Safety's day limit
+   - every hike is back at least an hour before sunset
+   - the first hike starts at 8:00 (12:30 on arrival day, after check-in), never before
+     sunrise, and at sunrise on a hot day (85°F or more)
+   - drive time from the campground or the previous trailhead, plus 15 minutes between hikes
+4. **Run Safety's full `check_plan`** on the result. A flagged hike is dropped, and the plan
+   is made again (6 rounds at most). Only flags no hike choice can fix (e.g. no forecast yet,
+   `NOT_FIXABLE`) are left for the Orchestrator. That final check is what makes the plan safe:
+   the step 2 filter just saves work.
+5. **Feedback:** on a revision, a trail named in Safety's or the Reviewer's feedback isn't
+   used again.
+
+If no hike is safe (e.g. a storm warning every day), `plan()` raises `NoSafeHikes` with a
+plain-words message.
+
+## Pace
+
+`pace_factor` by fitness: beginner 1.2 · moderate 1.1 · good 1.0 · very good 0.9, plus 0.1 if
+they rarely hike. Hussain's hike times are already calibrated to NPS times for an average
+hiker (#42), so 1.0 is average and slower hikers aren't slowed twice. **Team choice,
+Supriya to confirm.**
+
+## Gear list
+
+The National Park Service's **Ten Essentials** (https://www.nps.gov/articles/10essentials.htm),
+plus what the day needs: a rain jacket (rain 30% or more), warm layers (low under 40°F), more
+water and shade (high of 80°F or more), traction spikes (icy month), a note near cliff
+edges, and a packed lunch for 4+ hours of hiking. No forecast yet: a rain jacket and warm
+layer, and it says why. No amounts are invented.
+
+`HikePlan` has no gear field, so the app calls `planner.gear(...)` for now. A field in the
+shared format would let the gear list travel with the plan (asked on the PR).
+
+## Decisions
+
+- **No LLM in v1.** Choosing is code, so plans are testable and explainable. An LLM could
+  later pick among the safe options or write the "why" through the shared runner.
+- **Safety's rules are the single source** of what "fits". The Planner never has its own copy
+  of a limit, so the two can't disagree.
+- **Sunrise and sunset** come from `Conditions` when given (what Safety checks), otherwise
+  from `sun_times`.
+
+## Tests
+
+`tests/sahana/test_trip_planner.py` (24 tests): every plan passes Safety for 5 fitness
+levels; every hike is within the hiker's band; a beginner gets easy hikes on Dec 3; 1–3 hikes
+a day; no repeats; no overlaps; start times and daylight; numbers from the tools; pace;
+technical trails; feedback; no safe hikes; no forecast; gear; and the Planner running through
+the Orchestrator with the real Reviewer (approved at revision 1).
+
+```bash
+python -m pytest tests/sahana/test_trip_planner.py -q
+```
