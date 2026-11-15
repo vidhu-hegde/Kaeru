@@ -16,3 +16,7 @@ venv/
 
 # Raw answers from the one-off availability probe (stay on the developer's machine; docs/decisions/006)
 data/snapshots/probe/
+
+# Test and lint caches
+.pytest_cache/
+.ruff_cache/

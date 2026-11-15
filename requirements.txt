@@ -12,3 +12,13 @@ tzdata==2026.6
 # Orchestration (Vidhatri): agent graph and LLM runner
 langgraph==1.2.20
 anthropic==2.8.0
+
+# Data and tools (Hussain): MCP server for the tools (python -m tools.server)
+mcp==2.3.0
+
+# Web app and database (Rodrigo)
+fastapi==0.162.2
+uvicorn[standard]==0.54.0
+psycopg[binary]==3.3.8
+langgraph-checkpoint-postgres==3.2.1   # saves trip progress in Postgres (orchestrator/checkpoint.py)
+psycopg-pool==3.3.3
