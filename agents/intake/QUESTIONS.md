@@ -32,7 +32,7 @@ Each question lists:
 
 ## Order and length
 
-**22 questions at most.** Most users see fewer: people with a booking skip Q4–Q11, and
+**22 questions at most.** Most users see fewer: people with a booking skip Q4–Q9b and Q11, and
 Q7, Q9b, Q15 and Q20 show only when they apply. Q9b is only for people sleeping in a
 vehicle or trailer, so tent campers see 21 at most.
 
@@ -148,10 +148,17 @@ until sections 2 and 3 are done.
 - If "Over 35 ft": tell the user "Only a few sites fit vehicles this long, so openings may
   be rare."
 
-**Q10. What's your mobile number? We'll text you when we find a campsite opening.**
-- Ask when: Q3 = No
+**Q10. What's your mobile number?**
+- Ask when: **always** (everyone, booked or not). The Check-in Monitor texts the hiker a
+  reminder when they're due back, so people with a booking need to give their number too
+  (Supriya, #29). It also turns on the "not your own number" check for their contacts.
+- Wording:
+  - Watch users: "What's your mobile number? We'll text you when we find a campsite opening,
+    and remind you to check in after each hike."
+  - People with a booking: "What's your mobile number? We'll text you a reminder to check in
+    after each hike."
 - Choices: *(phone number)*
-- Saves to: `Contact.phone` with `role = "self"` (the Watch keeps only its ID,
+- Saves to: `Contact.phone` with `role = "self"` (a Watch keeps only its ID,
   `Watch.contact_ref`)
 - Check: valid US mobile number, stored as `+12075551234`.
 
@@ -196,7 +203,10 @@ Guard use (see [Fitness mapping](#fitness-mapping)).
 **Q14. What's the longest hike you've done in the last 6 months?**
 - Choices: Under 2 miles · 2–5 miles · 5–8 miles · 8–12 miles · More than 12 miles ·
   I haven't hiked in the last 6 months
-- Saves to: `UserProfile.recent_longest_miles` (top of the range; `null` if none)
+- Saves to: `UserProfile.recent_longest_miles`, the **middle** of the range: Under 2 → 1 ·
+  2–5 → 3.5 · 5–8 → 6.5 · 8–12 → 10 · More than 12 → 12 (open-ended: its lower bound) ·
+  none → `null`. Not the top of the range: that overrated fitness, e.g. 2 flat miles picked
+  as "2–5 miles" counted as 5 and could move a beginner up to harder hikes (Supriya, #29).
 
 **Q15. About how much uphill did that hike have?**
 - Ask when: Q14 is not "I haven't hiked in the last 6 months"
@@ -206,7 +216,9 @@ Guard use (see [Fitness mapping](#fitness-mapping)).
   - A long climb (about 1,000–2,000 ft)
   - A big climb (more than 2,000 ft)
   - I'm not sure
-- Saves to: `UserProfile.recent_climb_ft` (`null` if "I'm not sure")
+- Saves to: `UserProfile.recent_climb_ft`: Mostly flat → 300 · Some small hills → 800 · A
+  long climb → 1,500 (middle of 1,000–2,000) · A big climb → 2,000 (open-ended: its lower
+  bound) · I'm not sure → `null`
 
 ## 3. Emergency contacts
 
