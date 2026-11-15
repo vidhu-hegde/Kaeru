@@ -250,8 +250,9 @@ Pines → an Acadia trail) is rejected with a plain error.
 
 - The Planner calls it once per leg (camp → hike 1 → hike 2 …), and the Reviewer re-runs the same
   legs. There's no return-to-camp leg unless the Planner asks for one.
-- Happy Isles (the Mist Trail trailheads) is closed to private cars; the drive goes to the
-  nearest road, about 0.5 mi away, so the time is the drive to that point.
+- Happy Isles (the Mist Trail trailheads) is closed to private cars, so the drive goes to the
+  nearest road point. The walk from there (0.94 mi each way, measured with OpenRouteService
+  foot-hiking) is added by `hike_times` all year, through `access_extra` (Sahana, #42).
 
 ### How the real tools were checked (known correct answers)
 

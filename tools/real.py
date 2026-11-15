@@ -118,6 +118,20 @@ def _round_up_5(minutes: float) -> int:
     return math.ceil(minutes / 5) * 5
 
 
+def trail_only_minutes(trail_id: str, pace_factor: float = 1.0) -> int:
+    """Hike time from trailhead to trailhead, without any access walk.
+
+    This is what NPS published times measure, so it is what the trail factor is calibrated on.
+    """
+    row = trail(trail_id)
+    path = list(profile(trail_id))
+    minutes = tobler.minutes_for(path)
+    if row["route_type"] == "out_and_back":
+        minutes += tobler.minutes_for(tobler.reversed_profile(path))
+    moving = math.ceil(minutes * HIKE_TRAIL_FACTOR * pace_factor)
+    return _round_up_5(moving + math.ceil(moving * REST_MINUTES_PER_HOUR / 60))
+
+
 def hike_times(
     trail_id: str, start_time: datetime, pace_factor: float = 1.0
 ) -> HikeTimes:

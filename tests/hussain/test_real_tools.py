@@ -107,10 +107,8 @@ NPS_HOURS = {
 
 
 def _hours(trail_id: str) -> float:
-    tz = TZ[trail_id[:4]]
-    start = datetime(2027, 7, 10, 8, 0, tzinfo=tz)  # summer: no winter access walk
-    out = real.hike_times(trail_id, start)
-    return out.est_duration_minutes / 60
+    # NPS times are trailhead to trailhead, so compare without any access walk.
+    return real.trail_only_minutes(trail_id) / 60
 
 
 def test_hike_times_match_nps_published_times() -> None:
@@ -197,3 +195,29 @@ def test_driving_is_real_and_says_where_it_came_from() -> None:
     assert 5 <= near["minutes"] < far["minutes"] <= 60
     out = near
     assert out["provenance"]["source"].startswith("mcp:driving_time (openrouteservice")
+
+
+# ---------- Happy Isles: closed to cars (Sahana on #42) ----------
+
+
+@pytest.mark.parametrize(
+    "trail_id", ["yose-vernal-footbridge", "yose-mist-vernal", "yose-mist-nevada"]
+)
+def test_happy_isles_hikes_include_the_walk_from_the_road_all_year(
+    trail_id: str,
+) -> None:
+    base = float(trails()[trail_id]["distance_miles"])
+    for month in (1, 7):  # winter and summer alike
+        start = datetime(2027, month, 10, 8, 0, tzinfo=TZ["yose"])
+        out = real.hike_times(trail_id, start)
+        assert out.access_extra_included is True
+        assert out.distance_miles == pytest.approx(base + 1.88)
+
+
+def test_the_walk_makes_the_footbridge_hike_longer_than_the_trail_alone() -> None:
+    # Trail alone (1.73 mi) at the calibrated pace is about 75 min; with 1.88 mi of road
+    # walk it must be noticeably longer, never the too-fast direction.
+    out = real.hike_times(
+        "yose-vernal-footbridge", datetime(2027, 7, 10, 8, 0, tzinfo=TZ["yose"])
+    )
+    assert out.est_duration_minutes >= 120
