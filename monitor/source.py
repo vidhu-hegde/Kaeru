@@ -20,6 +20,10 @@ from .snapshot import Snapshot
 
 @runtime_checkable
 class AvailabilitySource(Protocol):
+    def fetch_snapshot(self, campground_id: int, month: date) -> Snapshot:
+        """The answer for one campground-month, with when it was taken and whether it is real."""
+        ...
+
     def fetch_month(self, campground_id: int, month: date) -> CampgroundMonth: ...
 
 
