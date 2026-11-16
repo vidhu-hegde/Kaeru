@@ -15,6 +15,7 @@ One line per phase per workstream: date, phase, state, evidence.
 | 2026-11-12 | 1f Schema 2.1.0 (issues #19, #32, #33): hourly weather, ConfirmationResult, Alert kinds | ready for review on feat/contracts-2-1 | `pytest -m "not live"` → 585 passed, 1 failing = Reviewer test fixed by #26; ruff clean; 13 schema files |
 | 2026-11-13 | 2 Probe Recreation.gov availability | done; ADR 006 accepted (replay + ask Recreation.gov) | 4 live requests, all HTTP 200; format, statuses and caching recorded; `robots.txt` disallows `/api` (Crawl-delay 10); `pytest -m "not live"` → 653 passed; ruff clean |
 | 2026-11-13 | 2b Daily snapshot recorder | not started (by decision) | ADR 006: no automated polling of /api; replay instead |
+| 2026-11-14 | 3 Snapshots and replay source (on feat/snapshots, stacked on #38) | ready for review | snapshot file format, `SnapshotRepository` (idempotent save, `latest`, `iter_range`), `ReplaySource` driven by the clock, `python -m monitor.import_raw`; the 4 real answers of 13 Nov committed in `data/snapshots/` (7.4 KB); `pytest -m "not live"` → 998 passed; ruff clean; no live call made |
 
 ## Data and tools (Hussain)
 
