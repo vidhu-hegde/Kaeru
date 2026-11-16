@@ -171,7 +171,9 @@ def test_numbers_are_compared_one_standard_way() -> None:
 def test_prompt_files_state_the_key_rules(name: str) -> None:
     text = (PROMPTS / name).read_text(encoding="utf-8").lower()
     assert "## system" in text and "## user (template)" in text
-    assert "temperature 0" in text
+    assert (
+        "llm/policy.py" in text
+    )  # model settings come from the shared runner's policy
     assert "text_guard" in text or "guard" in text
     # Tells the model to ignore instructions hidden inside the data.
     assert "instruction" in text

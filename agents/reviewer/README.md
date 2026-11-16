@@ -71,11 +71,18 @@ read by field name. Tested with the real Pydantic objects: the safety result mus
 for every check, plus "never changes the plan", rounds, the user summary and the shared
 formats.
 
+## AI review (`ai_check.py`)
+
+`review_with_ai(plan, reservation, safety, trails, round, runner=..., notes=...)` runs the
+code checks above first. Only if they all pass, and only in round 1, it asks the shared LLM
+runner (`llm/`, agent `reviewer`, prompt `prompts/reviewer_check_v1.md`) for problems code
+can't see, such as gear that doesn't fit the weather. Each problem becomes an `ai_review`
+issue. The AI can only **add** reasons to send a plan back: it never passes a plan the code
+sent back, and problems that quote a number not in the plan, or a bad answer format, are
+ignored. Asking only in round 1 means an AI note can use at most one send-back.
+
 ## Not done yet
 
-- **AI review.** The proposal says the Reviewer uses AI to look for problems (for example, an
-  explanation that doesn't match the numbers, or a missing gear list). That needs the shared
-  AI wrapper (`llm/`). The code checks above run first either way.
 - **Drive time between trailheads.** `hikes_overlap` only checks that hikes don't overlap; it
   doesn't add driving time yet (Hussain's driving-time tool).
 - **Placeholder tool data.** `mcp:placeholder` also starts with `mcp:`. Vidhatri will make the

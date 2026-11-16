@@ -14,13 +14,15 @@ Every prompt the app sends to the language model lives here as its own file (CLA
 
 ## Files
 
-| File | Used by | Owner | Code check |
-|---|---|---|---|
-| `safety_explanation_v1.md` | Safety Checker: explains a flag in plain words | Supriya | `agents/safety/text_guard.py` `check_text` |
-| `late_hiker_alert_v1.md` | Check-in Monitor: the text to an emergency contact | Supriya | `check_text` with required facts |
-| `reviewer_check_v1.md` | Reviewer: problems code can't see | Supriya | `parse_reviewer_problems` |
+| File | Used by (code) | Runner agent | Owner | Code check |
+|---|---|---|---|---|
+| `safety_explanation_v1.md` | `agents/safety/ai_text.py` `explain_with_ai` | `safety_explainer` | Supriya | `check_text` |
+| `late_hiker_alert_v1.md` | `agents/checkin/ai_alert.py` `AIAlertWriter` | `checkin_messenger` | Supriya | `check_text` with required facts |
+| `reviewer_check_v1.md` | `agents/reviewer/ai_check.py` `review_with_ai` | `reviewer` | Supriya | `parse_reviewer_problems` |
 
-All three are waiting for the shared LLM runner (`llm/`). Until then the fixed templates are used.
+All three go through the shared LLM runner (`llm/runner.py`). Load a system prompt with
+`agents.safety.text_guard.load_prompt("<file name without .md>")`: it returns the `## System`
+section. Without a runner (or when the model fails), the fixed templates are used.
 
 ## The code check (`agents/safety/text_guard.py`)
 

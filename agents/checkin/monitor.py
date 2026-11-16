@@ -20,7 +20,7 @@ Rules from CLAUDE.md that apply here:
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from typing import Literal, Protocol
@@ -175,10 +175,21 @@ def _aware(t: datetime, name: str) -> None:
         raise CheckInError(f"{name} must include a time zone")
 
 
+# Writes the late-hiker alert: `messages.late_hiker` (fixed template) or, with the shared LLM
+# runner, `ai_alert.AIAlertWriter(runner)`, which falls back to the template on any problem.
+AlertWriter = Callable[..., str]
+
+
 class CheckInMonitor:
-    def __init__(self, notifier: Notifier, store: Store | None = None) -> None:
+    def __init__(
+        self,
+        notifier: Notifier,
+        store: Store | None = None,
+        alert_writer: AlertWriter | None = None,
+    ) -> None:
         self.notifier = notifier
         self.store: Store = store or MemoryStore()
+        self.alert_writer: AlertWriter = alert_writer or messages.late_hiker
 
     # ---- what the hiker does ---------------------------------------------------------
     def start_hike(
@@ -305,7 +316,7 @@ class CheckInMonitor:
                 record,
                 "late_hiker",
                 contact.contact_ref,
-                messages.late_hiker(
+                self._alert_text(
                     record.details,
                     contact.name,
                     record.expected_return_at,
@@ -368,6 +379,21 @@ class CheckInMonitor:
         if record is None:
             raise CheckInError(f"no hike started with reference {hike_ref!r}")
         return record
+
+    def _alert_text(
+        self,
+        details: HikeDetails,
+        contact_name: str,
+        expected: datetime,
+        off_route_since: datetime | None,
+        off_route_until: datetime | None,
+    ) -> str:
+        """The alert text. If the writer fails in any way, the fixed template goes out."""
+        args = (details, contact_name, expected, off_route_since, off_route_until)
+        try:
+            return self.alert_writer(*args)
+        except Exception:  # noqa: BLE001 - an alert is never skipped because of the writer
+            return messages.late_hiker(*args)
 
     def _send(
         self,

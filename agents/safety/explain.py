@@ -2,8 +2,8 @@
 
 These are fixed templates filled with the numbers each rule recorded, so every number in the
 explanation came from code. They are the fallback for the LLM explanation (RULES.md: the LLM
-only explains a flag) and what the app shows if the LLM call fails. The LLM version will go
-through the shared runner in llm/ once it exists, with its prompt in prompts/.
+only explains a flag) and what the app shows if the LLM call fails. The LLM version is
+ai_text.explain_with_ai (shared runner in llm/, prompt prompts/safety_explanation_v1.md).
 """
 
 from __future__ import annotations

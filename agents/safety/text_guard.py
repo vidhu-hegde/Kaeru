@@ -15,6 +15,21 @@ import json
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field
+from functools import cache
+from pathlib import Path
+
+PROMPTS = Path(__file__).resolve().parents[2] / "prompts"
+
+
+@cache
+def load_prompt(name: str) -> str:
+    """The '## System' section of prompts/<name>.md: the system prompt sent to the model."""
+    text = (PROMPTS / f"{name}.md").read_text(encoding="utf-8")
+    match = re.search(r"^## System\s*$(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
+    if not match or not match.group(1).strip():
+        raise ValueError(f"prompts/{name}.md has no '## System' section")
+    return match.group(1).strip()
+
 
 # Times like 3:00 or 12:05 (am/pm dropped), ISO dates, and numbers like 1,186 / 2.96 / 45.
 _TOKEN = re.compile(r"\d{4}-\d{2}-\d{2}|\d{1,2}:\d{2}|\d[\d,]*(?:\.\d+)?")

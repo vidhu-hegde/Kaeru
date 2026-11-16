@@ -1,12 +1,13 @@
 # Prompt: late-hiker alert (v1)
 
-**Owner:** Supriya Patil · **Used by:** Check-in Monitor (`agents/checkin/messages.py`) · **Status:**
-ready, waiting for the shared LLM runner (`llm/`)
+**Owner:** Supriya Patil · **Used by:** `agents/checkin/ai_alert.py` `AIAlertWriter` (Check-in
+Monitor, `alert_writer=`) · **Status:** in use through the shared LLM runner (`llm/`, agent
+`checkin_messenger`: Haiku, 400 tokens, no tools)
 
 **Job:** write the text message sent to an emergency contact when the hiker hasn't checked in.
 The timer has **already decided** to send it. The model only words it.
 
-**Settings:** temperature 0. Max 480 characters (about 3 SMS segments).
+**Settings:** from `llm/policy.py`. Max 480 characters (about 3 SMS segments).
 
 **Guard (code, after the call):** `agents/safety/text_guard.py` checks the answer. Every number and
 time must appear in the input; the hiker's name, trail, planned return time and trailhead must all

@@ -5,8 +5,9 @@ It finds problems and sends the plan back with reasons. It NEVER fixes the plan 
 the plan back to the Planner at most 3 times, then shows the user what is still wrong
 (`unresolved_summary`).
 
-These are code checks: exact, repeatable and testable. An LLM check (for example, "does the
-explanation match the numbers?") will be added once the shared runner in llm/ exists.
+These are code checks: exact, repeatable and testable. The optional LLM check (problems code
+can't see, e.g. gear that doesn't fit the weather) is in ai_check.py: `review_with_ai` runs
+these checks first and can only add reasons to send the plan back.
 
 Inputs are read by field name, using the shared formats in schemas/ (HikePlan, Reservation,
 SafetyResult), so the real Pydantic objects work directly.
