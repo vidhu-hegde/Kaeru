@@ -98,7 +98,9 @@ class StubNotifier:
             body=f"{opening.site_name} is open {opening.start_date}-{opening.end_date}. Book: {link}",
             link=link,
             related_id=opening.opening_id,
-            idempotency_key=opening.opening_id,
+            # An opening that was taken and then freed again has the same opening_id but a new
+            # first_seen_at: it is a new opening and alerts again (Francesca, #44).
+            idempotency_key=f"{opening.opening_id}|{opening.first_seen_at.isoformat()}",
             created_at=now,
             provenance=fakes.prov("stub notifier", now),
         )
