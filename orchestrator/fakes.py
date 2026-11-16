@@ -219,4 +219,4 @@ def make_safety(plan: HikePlan, flag: tuple[str, ...] = ()) -> SafetyResult:
     )
 
 
-assert SCHEMA_VERSION == "2.1.0", "fakes.py was written for schema 2.1.0; update it"
+assert SCHEMA_VERSION == "2.2.0", "fakes.py was written for schema 2.2.0; update it"
