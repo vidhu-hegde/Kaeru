@@ -35,6 +35,13 @@ def load_prompt(name: str) -> str:
 # Times like 3:00 or 12:05 (am/pm dropped), ISO dates, and numbers like 1,186 / 2.96 / 45.
 _TOKEN = re.compile(r"\d{4}-\d{2}-\d{2}|\d{1,2}:\d{2}|\d[\d,]*(?:\.\d+)?")
 _LINK = re.compile(r"https?://|www\.", re.IGNORECASE)
+# Rescue talk with no "contacted" verb ("The rangers know.", "Search and rescue is on the way.")
+# is allowed only if the facts already say it (Francesca, #51).
+_RESCUE = re.compile(
+    r"\b(rescue\w*|rangers?|sheriff|police|on the way|on their way|help is coming|"
+    r"help is on|search party|searching for|looking for them)\b",
+    re.IGNORECASE,
+)
 _CONTACTED = r"(contacted|notified|informed|alerted|told|called|dispatched|reached)"
 _CLAIMS_CONTACT = (
     # "Rescue was contacted", "rangers have been notified", "the park is informed".
@@ -161,6 +168,9 @@ def check_text(
         problems.append("contains a link")
     if any(p.search(text) for p in _CLAIMS_CONTACT):
         problems.append("claims someone was contacted")
+    allowed = {m.lower() for m in _RESCUE.findall(facts)}
+    if new := sorted({m.lower() for m in _RESCUE.findall(text)} - allowed):
+        problems.append(f"rescue words not in the facts: {', '.join(new)}")
     missing = [r for r in required if r.lower() not in text.lower()]
     if missing:
         problems.append(f"missing: {', '.join(missing)}")

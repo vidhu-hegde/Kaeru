@@ -320,6 +320,9 @@ def test_gear_from_schema_2_2_is_shown_when_present() -> None:
         GOOD_ALERT + " We have called 911.",
         GOOD_ALERT + " The trailhead is twelve miles away.",  # number word
         GOOD_ALERT.replace("12:00 pm", "noon"),  # number word for a time
+        GOOD_ALERT + " The rangers know.",  # rescue talk with no verb (Francesca)
+        GOOD_ALERT + " Search and rescue is on the way.",
+        GOOD_ALERT + " Help is coming.",
     ],
 )
 def test_review_cases_fall_back_to_the_template(bad: str) -> None:
@@ -330,7 +333,7 @@ def test_review_cases_fall_back_to_the_template(bad: str) -> None:
 def test_saying_nobody_was_contacted_is_still_fine() -> None:
     ok = GOOD_ALERT.replace(
         "TrailMate has not contacted anyone else.",
-        "TrailMate has not contacted anyone else, and rangers have not been told.",
+        "TrailMate has not contacted anyone else, not even the park.",
     )
     r, _ = runner(text_response(ok))
     assert write(r) == ok

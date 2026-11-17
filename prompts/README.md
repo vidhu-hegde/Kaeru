@@ -31,6 +31,8 @@ It rejects an answer that:
   Times are compared with their am/pm, and number words ("twelve", "noon") count too;
 - **claims someone was contacted, notified or informed** ("we've notified", "rescue was
   contacted"); saying nobody was contacted is fine;
+- talks about **rescue** that the facts don't mention ("The rangers know", "Search and rescue is
+  on the way", "Help is coming");
 - contains a **link** (links are built by code from IDs);
 - is **too long**, or leaves out a **required fact** (e.g. the planned return time in an alert).
 
