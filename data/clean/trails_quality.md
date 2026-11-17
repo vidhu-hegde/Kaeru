@@ -71,7 +71,7 @@ the NPS recommended seasons. Overlaps are found from the route shapes (at least 
 | Ocean Path (Sand Beach to Otter Point) | 1;2;3;4;5;6;7;8;9;10;11;12 | - | - | yes |  | acad-gorham-mountain |
 | Great Head Trail | 1;2;3;4;5;6;7;8;9;10;11;12 | - | - | yes |  | - |
 | Bar Island Trail | 1;2;3;4;5;6;7;8;9;10;11;12 | - | - |  |  | - |
-| Flying Mountain Loop | 3;4;5;6;7;8;9;10;11 | - | - | yes |  | - |
+| Flying Mountain Loop | 8;9;10;11 | 3;4;5;6;7 | - | yes |  | - |
 | Beech Mountain Loop | 1;2;3;4;5;6;7;8;9;10;11;12 | - | - |  |  | - |
 | St. Sauveur and Acadia Mountain Loop | 1;2;3;4;5;6;7;8;9;10;11;12 | - | - | yes |  | - |
 | The Bubbles (North and South Bubble) | 3;4;5;6;7;8;9;10;11 | - | - | yes | yes | - |
@@ -79,6 +79,6 @@ the NPS recommended seasons. Overlaps are found from the route shapes (at least 
 | Cadillac North Ridge Trail | 1;2;3;4;5;6;7;8;9;10;11;12 | - | - |  | yes | - |
 | Cadillac South Ridge Trail | 1;2;3;4;5;6;7;8;9;10;11;12 | - | - |  | yes | - |
 | Beehive Loop | 3;4;5;6;7;8;9;10;11 | - | - | yes | yes | acad-gorham-mountain |
-| Precipice Loop | 3;4;5;9;10;11 | - | - | yes | yes | - |
+| Precipice Loop | 9;10;11 | 3;4;5;6;7 | - | yes | yes | - |
 
 Route data (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright). Elevation: USGS 3D Elevation Program (public domain).

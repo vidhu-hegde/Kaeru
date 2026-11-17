@@ -131,8 +131,12 @@ def test_seasons_are_month_lists_and_demo_day_closures_hold() -> None:
         "yose-mist-vernal",
     ):
         assert "12" in rows[tid]["closed_months"].split(";"), tid
-    # Precipice: NPS recommends Spring and Fall only (falcon nesting closure).
-    assert rows["acad-precipice"]["season_ok_months"] == "3;4;5;9;10;11"
+    # Falcon nesting (NPS news releases): Precipice and Valley Cove closed March-July,
+    # reopening announced around August. Only fall is both open and recommended.
+    for tid in ("acad-precipice", "acad-flying-mountain"):
+        assert rows[tid]["closed_months"] == "3;4;5;6;7", tid
+        assert rows[tid]["uncertain_months"] == "8", tid
+    assert rows["acad-precipice"]["season_ok_months"] == "9;10;11"
 
 
 @needs_trails
