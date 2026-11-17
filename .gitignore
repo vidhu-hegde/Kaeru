@@ -20,3 +20,6 @@ data/snapshots/probe/
 # Test and lint caches
 .pytest_cache/
 .ruff_cache/
+
+# Test results (made by `python -m eval.run_all`; regenerate at report time)
+eval/results/

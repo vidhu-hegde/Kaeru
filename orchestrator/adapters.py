@@ -20,7 +20,7 @@ from agents.reviewer import TrailFacts, load_trail_facts, review
 from schemas import CheckIn, HikePlan, Reservation, ReviewResult, SafetyResult
 from schemas.base import Provenance
 
-from .models import Contact
+from .models import ContactRef
 
 
 class ReviewerAdapter:
@@ -62,7 +62,7 @@ class CheckInAdapter:
         hike_ref: str,
         hiker_ref: str,
         expected_return_at: datetime,
-        contacts: Sequence[Contact],
+        contacts: Sequence[ContactRef],
         hiker_name: str,
         trail_name: str,
         park_name: str,
@@ -76,7 +76,7 @@ class CheckInAdapter:
             hike_ref=hike_ref,
             hiker_ref=hiker_ref,
             expected_return_at=expected_return_at,
-            contacts=[CheckInContact(c.contact_ref, c.name) for c in contacts],
+            contacts=[CheckInContact(c.contact_id, c.name) for c in contacts],
             details=HikeDetails(
                 hiker_name, trail_name, park_name, trailhead, start_time
             ),

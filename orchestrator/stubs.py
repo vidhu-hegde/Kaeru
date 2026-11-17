@@ -14,40 +14,56 @@ from collections.abc import Callable, Sequence
 from datetime import date, datetime
 from typing import Any
 
+from agents.intake.models import IntakeResult
 from schemas import (
     Alert,
     CheckIn,
     Conditions,
     ConfirmationResult,
     ConfirmedFields,
+    Contact,
     HikePlan,
     Opening,
     Provenance,
     Reservation,
     ReviewResult,
     SafetyResult,
+    UserProfile,
     Watch,
 )
 
 from . import fakes
 from .agents import Agents, DataUnavailable, PlannerRequest
-from .models import Contact, IntakeResult, Profile
+from .models import ContactRef
 
 
 class StubIntake:
     def __init__(
-        self, profile: Profile | None = None, watch: Watch | None = None
+        self,
+        profile: UserProfile | None = None,
+        watch: Watch | None = None,
+        contacts: Sequence[Contact] | None = None,
     ) -> None:
         self.profile = profile or fakes.make_profile()
         self.watch = watch or fakes.make_watch()
+        self.contacts = tuple(fakes.make_contacts(1) if contacts is None else contacts)
         self.messages: list[str] = []
+        self.user_ids: list[str | None] = []
+        self.forgotten: list[str] = []
 
-    def handle(self, trip_id: str, message: str) -> IntakeResult:
+    def forget(self, trip_id: str) -> None:
+        self.forgotten.append(trip_id)
+
+    def handle(
+        self, trip_id: str, message: str, user_id: str | None = None
+    ) -> IntakeResult:
         self.messages.append(message)
+        self.user_ids.append(user_id)
         return IntakeResult(
             reply="Thanks! Your profile and campsite watch are saved.",
             complete=True,
             profile=self.profile,
+            contacts=self.contacts,
             watch=self.watch,
         )
 
@@ -82,7 +98,9 @@ class StubNotifier:
             body=f"{opening.site_name} is open {opening.start_date}-{opening.end_date}. Book: {link}",
             link=link,
             related_id=opening.opening_id,
-            idempotency_key=opening.opening_id,
+            # An opening that was taken and then freed again has the same opening_id but a new
+            # first_seen_at: it is a new opening and alerts again (Francesca, #44).
+            idempotency_key=f"{opening.opening_id}|{opening.first_seen_at.isoformat()}",
             created_at=now,
             provenance=fakes.prov("stub notifier", now),
         )
@@ -174,7 +192,7 @@ class StubSafety:
         self,
         plan: HikePlan,
         conditions: Sequence[Conditions],
-        profile: Profile,
+        profile: UserProfile,
         now: datetime,
     ) -> SafetyResult:
         self.calls += 1
@@ -246,7 +264,7 @@ class StubCheckIn:
         hike_ref: str,
         hiker_ref: str,
         expected_return_at: datetime,
-        contacts: Sequence[Contact],
+        contacts: Sequence[ContactRef],
         hiker_name: str,
         trail_name: str,
         park_name: str,

@@ -283,13 +283,10 @@ def test_start_hike_starts_the_timer_and_the_trip_goes_active(make):
     assert orch.events.types("t-1")[-1] == "HikeStarted"
 
 
-@pytest.mark.parametrize("contacts", [0])
-def test_no_emergency_contact_no_start_hike(make, contacts):
+def test_no_emergency_contact_no_start_hike(make):
     from orchestrator.stubs import StubIntake
 
-    orch, agents = make(
-        intake=StubIntake(profile=fakes.make_profile(contacts=contacts))
-    )
+    orch, agents = make(intake=StubIntake(contacts=fakes.make_contacts(0)))
     to_plan_ready(orch)
     with pytest.raises(WrongStatus, match="emergency contact"):
         orch.start_hike("t-1", REF)
