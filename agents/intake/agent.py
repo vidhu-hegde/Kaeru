@@ -43,9 +43,15 @@ DONE_BOOKED = (
 
 
 class SessionStore(Protocol):
+    """Where Intake keeps each trip's conversation (the answers so far). Plain JSON."""
+
     def get(self, trip_id: str) -> dict[str, Any] | None: ...
 
     def put(self, trip_id: str, state: dict[str, Any]) -> None: ...
+
+    def delete(self, trip_id: str) -> bool:
+        """Remove the trip's conversation. True if there was one."""
+        ...
 
 
 class InMemoryStore:
@@ -60,6 +66,9 @@ class InMemoryStore:
 
     def put(self, trip_id: str, state: dict[str, Any]) -> None:
         self._data[trip_id] = json.dumps(state)
+
+    def delete(self, trip_id: str) -> bool:
+        return self._data.pop(trip_id, None) is not None
 
 
 class IntakeAgent:
@@ -102,6 +111,15 @@ class IntakeAgent:
         session = self._load(trip_id, user_id)
         step = session.change(question_id)
         return self._save(session, self._reply(session, step))
+
+    def forget(self, trip_id: str) -> bool:
+        """Delete everything Intake saved for this trip: every answer, including names, phone
+        numbers and emails. Called when the user deletes their account or the trip is over
+        (CLAUDE.md: store as little as possible and delete it after the trip).
+
+        Safe to call twice. Returns True if there was something to delete.
+        """
+        return self.store.delete(trip_id)
 
     # ---- helpers -----------------------------------------------------------------------
     def _load(self, trip_id: str, user_id: str | None) -> IntakeSession:

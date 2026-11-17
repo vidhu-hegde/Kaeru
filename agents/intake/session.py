@@ -394,7 +394,10 @@ class IntakeSession:
     def contacts(self) -> tuple[Contact, ...]:
         a, uid = self.state.answers, self.state.user_id
         out: list[Contact] = []
-        if watching(self.ctx) and "self_phone" in a and "self_email" in a:
+        # The user's own contact: everyone gives a phone (check-in reminders); only people with
+        # a campsite watch give an email (opening alerts), so a hidden email is never used.
+        email_needed = watching(self.ctx)
+        if "self_phone" in a and (not email_needed or "self_email" in a):
             out.append(
                 Contact(
                     contact_id=f"{uid}-self",
@@ -402,7 +405,7 @@ class IntakeSession:
                     role="self",
                     name=a.get("name", "me"),
                     phone=a["self_phone"],
-                    email=a["self_email"],
+                    email=a["self_email"] if email_needed else None,
                     provenance=self._prov(),
                 )
             )
