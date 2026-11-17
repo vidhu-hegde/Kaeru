@@ -14,12 +14,13 @@ import pytest
 from agents.planner import TEN_ESSENTIALS, NoSafeHikes, TripPlanner, pace_factor
 from agents.planner.planner import ARRIVAL_START, DAYLIGHT_BUFFER, safety_profile
 from agents.safety.checker import check_plan
-from agents.safety.rules import NOT_FIXABLE, hike_step
+from agents.safety.rules import DAYLIGHT_BUFFER_MIN, NOT_FIXABLE, hike_step
 from agents.safety.trails import difficulty_score, load_trails
 from orchestrator import Orchestrator, fakes, make_stub_agents
 from orchestrator.adapters import ReviewerAdapter
 from orchestrator.agents import PlannerRequest
 from orchestrator.status import TripStatus
+from tools import call_tool
 
 TRAILS = load_trails()
 LADDER = (50.0, 100.0, 150.0, 200.0, float("inf"))
@@ -263,14 +264,12 @@ def test_no_forecast_yet_is_left_for_the_orchestrator():
 
 
 # ---- gear ----------------------------------------------------------------------------------
-def test_gear_list_starts_with_the_ten_essentials_and_adds_what_the_day_needs():
-    p = planner()
-    req = request(profile("moderate"))
-    plan = p.plan(req)
-    gear = p.gear(plan, req.conditions)
-    for day_gear in gear.values():
-        assert day_gear[: len(TEN_ESSENTIALS)] == TEN_ESSENTIALS
-    dec = gear[plan.days[0].date]
+def test_every_day_of_the_plan_carries_its_gear_list():
+    """Schema 2.2.0 (#49): the gear list travels with the plan in `HikeDay.gear`."""
+    plan = planner().plan(request(profile("moderate")))
+    for day in plan.days:
+        assert day.gear[: len(TEN_ESSENTIALS)] == TEN_ESSENTIALS
+    dec = plan.days[0].gear
     assert any("traction" in g for g in dec)  # icy December trails
     assert any("Warm hat" in g for g in dec)  # the fake forecast's low is 30°F
 
@@ -284,6 +283,69 @@ def test_gear_without_a_forecast_says_so():
 
     items = gear_for_day(date(2027, 6, 1), [], NoForecast(), TRAILS)
     assert any("no detailed forecast" in g for g in items)
+
+
+# ---- review follow-ups (#48) ---------------------------------------------------------------
+def test_the_daylight_buffer_is_safetys_own_number():
+    """Supriya: read Safety's buffer so the two never drift apart."""
+    assert DAYLIGHT_BUFFER == timedelta(minutes=DAYLIGHT_BUFFER_MIN)
+
+
+def not_recommended(trail_ids):
+    """call_tool, except `list_trails` says these trails are outside their NPS season."""
+
+    def call(name, args):
+        out = call_tool(name, args)
+        if name == "list_trails":
+            out = [
+                {**t, "recommended_on_date": False} if t["trail_id"] in trail_ids else t
+                for t in out
+            ]
+        return out
+
+    return call
+
+
+def test_trails_outside_their_recommended_season_go_last():
+    """Hussain: a trail NPS doesn't recommend that month is only used when nothing
+    recommended fits."""
+    req = request(profile("moderate"))
+    first = planner().plan(req).days[0].hikes[0].trail_id
+    p = TripPlanner(call=not_recommended({first}), clock=lambda: fakes.NOW)
+    plan = p.plan(req)
+    assert first not in {h.trail_id for h in plan.days[0].hikes}
+    assert safety(plan, req).status == "pass"
+
+
+def test_trails_outside_their_season_are_ranked_last_not_skipped():
+    """If every trail is outside its recommended season, the hiker still gets hikes."""
+    req = request(profile("moderate"))
+    usual = planner().plan(req)
+    p = TripPlanner(call=not_recommended(set(TRAILS)), clock=lambda: fakes.NOW)
+
+    def shape(plan):
+        return [[(h.trail_id, h.start_time) for h in d.hikes] for d in plan.days]
+
+    assert shape(p.plan(req)) == shape(usual)  # same hikes and start times
+
+
+def test_acadia_in_december_starts_with_trails_nps_recommends():
+    """Real data: Beehive, the Bubbles and Gorham are open in December but not
+    recommended, so the first days use recommended trails."""
+    days = [DEMO[0] + timedelta(days=i) for i in range(3)]
+    req = request(
+        profile("moderate"),
+        campground=234674,
+        park="acad",
+        conds=conditions(days, "acad"),
+    )
+    plan = planner().plan(req)
+    for day in plan.days[:2]:
+        listed = call_tool(
+            "list_trails", {"park_code": "acad", "date": day.date.isoformat()}
+        )
+        off = {t["trail_id"] for t in listed if t["recommended_on_date"] is False}
+        assert not off & {h.trail_id for h in day.hikes}, day.date
 
 
 # ---- the orchestrator ----------------------------------------------------------------------

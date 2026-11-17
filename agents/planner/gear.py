@@ -4,8 +4,7 @@ Code, not an LLM: the base is the National Park Service's "Ten Essentials"
 (https://www.nps.gov/articles/10essentials.htm), plus items that the day's weather and trails
 call for. No numbers are invented (no "carry 3 liters"); amounts are for the hiker to judge.
 
-`HikePlan` has no field for gear yet, so the app gets it from `gear_for_day()`; a field in the
-shared format is requested on the Planner PR.
+The Planner puts the list in each day's `HikeDay.gear` (schema 2.2.0, #49).
 """
 
 from __future__ import annotations

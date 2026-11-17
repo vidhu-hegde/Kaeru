@@ -1,0 +1,27 @@
+{
+  "schema_version": "2.2.0",
+  "provenance": {
+    "source": "demo watch file (monitor/demo_watch.json)",
+    "fetched_at": "2026-11-14T00:00:00Z"
+  },
+  "watch_id": "demo-watch",
+  "trip_id": null,
+  "nickname": "Demo: Upper Pines, 20-25 Nov",
+  "campground_ids": [
+    232447
+  ],
+  "start_date": "2026-11-20",
+  "end_date": "2026-11-25",
+  "min_nights": 2,
+  "filters": {
+    "site_types": [],
+    "min_people": null,
+    "accessible": null,
+    "loops": [],
+    "equipment": [],
+    "vehicle_length_ft": null
+  },
+  "contact_ref": "demo-user",
+  "quiet_hours": null,
+  "active": true
+}

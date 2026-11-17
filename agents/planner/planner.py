@@ -6,14 +6,14 @@ How a plan is made (all numbers come from the MCP tools, never from an LLM, CLAU
 2. Drop trails that Safety's single-trail rules would flag anyway (fitness, season, ice next to
    a cliff, iron rungs, altitude, tide, wind), using Supriya's own rule functions, so the two
    can never disagree.
-3. Fill the day greedily: never the same trail twice in a trip (the Reviewer's
-   `repeated_trail` rule), no two
-   overlapping trails on one day, the day's total within Safety's day limit, and every hike
+3. Fill the day greedily, trails NPS recommends for that month first: never the same trail
+   twice in a trip (the Reviewer's `repeated_trail` rule), no two overlapping trails on one day, the day's total within Safety's day limit, and every hike
    back at least an hour before sunset. Drive times and hike times come from `driving_time`
    and `hike_times`.
 4. Run Safety's whole `check_plan` on the result. Any hike it flags is dropped and the plan is
    made again (a few rounds at most). Only flags no hike choice can fix (e.g. no forecast yet,
    `NOT_FIXABLE`) are left for the Orchestrator.
+5. Add each day's gear list (`HikeDay.gear`, schema 2.2.0).
 
 v1 uses no LLM: choosing is code, so the plan is easy to test and explain. An LLM could later
 pick among the safe options or write the "why" text through the shared runner.
@@ -50,8 +50,9 @@ DAY_START = time(8, 0)  # earliest start on a full day (never before sunrise)
 ARRIVAL_START = time(12, 30)  # arrival day: campsite check-in is at noon
 HOT_START_F = 85  # on a hot day, start at sunrise to hike in the cool
 GAP = timedelta(minutes=15)  # between hikes, on top of the drive
-# Safety's daylight_buffer rule: back by sunset minus 60 minutes.
-DAYLIGHT_BUFFER = timedelta(minutes=60)
+# Safety's daylight_buffer rule: back by sunset minus Safety's buffer (read from Safety's
+# rules, so the two never drift apart, Supriya on #48).
+DAYLIGHT_BUFFER = timedelta(minutes=rules.DAYLIGHT_BUFFER_MIN)
 MIN_HIKES = 2  # the task: 2 to 3 hikes a day, when daylight and Safety allow
 MAX_HIKES = 3
 MAX_ROUNDS = 6  # plan, check, drop flagged hikes, plan again
@@ -165,7 +166,7 @@ class TripPlanner:
                 return HikePlan(
                     trip_id=request.trip_id,
                     revision=request.revision,
-                    days=tuple(plan_days),
+                    days=tuple(self._with_gear(d, conditions) for d in plan_days),
                     provenance=Provenance(
                         source="trip planner", fetched_at=self.clock()
                     ),
@@ -173,16 +174,6 @@ class TripPlanner:
         raise NoSafeHikes(
             "We couldn't make a plan that passes every safety check for these dates."
         )
-
-    def gear(
-        self, plan: HikePlan, conditions: Iterable[ConditionsLike]
-    ) -> dict[date, tuple[str, ...]]:
-        """What to pack for each day of the plan (the gear list)."""
-        by_day = {c.date: c for c in conditions}
-        return {
-            d.date: gear_for_day(d.date, d.hikes, by_day.get(d.date), self.trails)
-            for d in plan.days
-        }
 
     # ---- one round ---------------------------------------------------------------------
     def _plan_days(self, days: Sequence[date], ctx: _Ctx) -> list[HikeDay]:
@@ -193,7 +184,7 @@ class TripPlanner:
         pool = {
             t.trail_id
             for d in days
-            for t in self._candidates(d, ctx, ctx.conditions.get(d))
+            for t in self._candidates(d, ctx, ctx.conditions.get(d))[0]
         }
         if len(pool) < MAX_HIKES * len(days):
             ctx = replace(ctx, caps={d: min(c, MIN_HIKES) for d, c in ctx.caps.items()})
@@ -215,17 +206,20 @@ class TripPlanner:
 
         # A trail is never planned twice in one trip: the Reviewer sends that back
         # (`repeated_trail`), so a repeat could only loop.
-        candidates = [
-            t for t in self._candidates(day, ctx, cond) if t.trail_id not in used
-        ]
+        safe, off = self._candidates(day, ctx, cond)
+        candidates = [t for t in safe if t.trail_id not in used]
+        # Trails open but outside NPS's recommended season that month (e.g. Beehive in
+        # December) go last: used only when nothing recommended fits (Hussain, #48).
         # First try: the most rewarding trails that still fit.
-        richest = sorted(candidates, key=lambda t: -_score(t, day))
+        richest = sorted(candidates, key=lambda t: (t.trail_id in off, -_score(t, day)))
         chosen = self._fill(richest, day, ctx, cap, clock, latest)
         if len(chosen) < min(MIN_HIKES, cap):
             # Not enough for the day (often the short arrival afternoon): try again with the
             # shortest trails first, and keep whichever gives more hikes. Safety and daylight
             # still win: if two hikes can't fit before dark, the day gets one.
-            shortest = sorted(candidates, key=lambda t: _score(t, day))
+            shortest = sorted(
+                candidates, key=lambda t: (t.trail_id in off, _score(t, day))
+            )
             again = self._fill(shortest, day, ctx, cap, clock, latest)
             if len(again) > len(chosen):
                 chosen = again
@@ -273,15 +267,22 @@ class TripPlanner:
             here = {"from_trail_id": trail.trail_id}
         return chosen
 
-    def _candidates(self, day: date, ctx: _Ctx, cond: Any) -> list[Trail]:
+    def _candidates(
+        self, day: date, ctx: _Ctx, cond: Any
+    ) -> tuple[list[Trail], frozenset[str]]:
+        """The trails that are open and pass Safety's single-trail rules that day, and the
+        IDs of those NPS doesn't recommend that month (`recommended_on_date` is False)."""
         listed = self.call(
             "list_trails", {"park_code": ctx.park, "date": day.isoformat()}
         )
         out: list[Trail] = []
+        off: set[str] = set()
         for info in listed:
             trail = self.trails.get(info["trail_id"])
             if trail is None or not info.get("open_on_date"):
                 continue
+            if info.get("recommended_on_date") is False:
+                off.add(trail.trail_id)
             if (day, trail.trail_id) in ctx.blocked or (
                 None,
                 trail.trail_id,
@@ -289,7 +290,14 @@ class TripPlanner:
                 continue
             if _single_trail_ok(trail, day, cond, ctx.profile):
                 out.append(trail)
-        return out
+        return out, frozenset(off)
+
+    def _with_gear(self, day: HikeDay, conditions: Mapping[date, Any]) -> HikeDay:
+        """The day with its gear list. Added after Safety's checks: gear never changes which
+        hikes are planned, and the Orchestrator's loop guard ignores it."""
+        gear = gear_for_day(day.date, day.hikes, conditions.get(day.date), self.trails)
+        # Built again (not model_copy) so the shared format's checks run on the gear list.
+        return HikeDay(date=day.date, hikes=day.hikes, gear=gear)
 
     def _sun(self, day: date, park: str, cond: Any) -> tuple[datetime, datetime]:
         """Sunrise and sunset: from Conditions when we have them (what Safety checks

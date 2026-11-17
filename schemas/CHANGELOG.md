@@ -4,6 +4,17 @@ Rule (CLAUDE.md): any change to a format needs a PR approved by the contracts ow
 affected owners, a bump of `SCHEMA_VERSION` in `schemas/base.py`, a re-run of
 `python -m schemas.export`, and a line here. Newest first.
 
+## 2.2.0 — 2026-11-15
+Asked for on PR #45 (Supriya: wind gusts) and PR #48 (Sahana: gear list). Old 2.1.0 data is
+rejected (`schema_version` changed), so re-create examples with `"schema_version": "2.2.0"`.
+- **`HourlyWeather.gust_mph`** (optional, default `None`, `>= 0`): the strongest gust that hour,
+  from NWS `windGust`. Leave it empty when NWS has no value; never write 0 (that reads as calm).
+  A gust below `wind_mph` is rejected as a data mistake (usually a units mix-up).
+- **`HikeDay.gear`** (optional, default `()`, at most 40 items, each non-empty): what to pack that
+  day, in plain words, made by code from the Ten Essentials and the day's weather and trails.
+  Not part of the Orchestrator's plan fingerprint, so a plan that differs only in gear is not a
+  "different plan" for the loop guard.
+
 ## 2.1.0 — 2026-11-12
 Asked for in issues #19, #32 and #33. Old 2.0.0 data is rejected (`schema_version` changed), so
 re-create examples with `"schema_version": "2.1.0"`.

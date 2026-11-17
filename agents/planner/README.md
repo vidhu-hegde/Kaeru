@@ -12,8 +12,8 @@ from agents.planner import TripPlanner
 
 planner = TripPlanner()
 plan = planner.plan(request)  # PlannerRequest from the Orchestrator
-# {date: ("Map or offline trail map", ...)}
-gear = planner.gear(plan, request.conditions)
+# Each day carries its gear list: ("Map or offline trail map", ...)
+plan.days[0].gear
 ```
 
 ## How a plan is made
@@ -64,8 +64,8 @@ water and shade (high of 80°F or more), traction spikes (icy month), a note nea
 edges, and a packed lunch for 4+ hours of hiking. No forecast yet: a rain jacket and warm
 layer, and it says why. No amounts are invented.
 
-`HikePlan` has no gear field, so the app calls `planner.gear(...)` for now. A field in the
-shared format would let the gear list travel with the plan (asked on the PR).
+The list is in each day's `HikeDay.gear` (schema 2.2.0, #49), so it travels with the plan.
+It's added after Safety's checks, so it never changes which hikes are planned.
 
 ## Decisions
 
@@ -73,15 +73,21 @@ shared format would let the gear list travel with the plan (asked on the PR).
   later pick among the safe options or write the "why" through the shared runner.
 - **Safety's rules are the single source** of what "fits". The Planner never has its own copy
   of a limit, so the two can't disagree.
+- **Recommended seasons first.** Trails `list_trails` marks open but not recommended that
+  month (`recommended_on_date` is False, e.g. Beehive or the Bubbles in December) are only
+  used when nothing recommended fits that day (Hussain, #48). Ranked last, not skipped, so a
+  beginner in winter isn't left with no hikes.
+- **Daylight buffer** is Safety's own `DAYLIGHT_BUFFER_MIN`, not a copy (Supriya, #48).
 - **Sunrise and sunset** come from `Conditions` when given (what Safety checks), otherwise
   from `sun_times`.
 
 ## Tests
 
-`tests/sahana/test_trip_planner.py` (33 tests): every plan passes Safety for 5 fitness
+`tests/sahana/test_trip_planner.py` (37 tests): every plan passes Safety for 5 fitness
 levels; every hike is within the hiker's band; a beginner gets easy hikes on Dec 3; 2–3 hikes
 a day, shared out when trails run short; no repeats; no overlaps; start times and daylight; numbers from the tools; pace;
-technical trails; feedback; no safe hikes; no forecast; gear; and the Planner running through
+technical trails; feedback; no safe hikes; no forecast; gear on every day; Safety's daylight
+buffer; recommended seasons first; and the Planner running through
 the Orchestrator with the real Reviewer (approved at revision 1).
 
 ```bash
