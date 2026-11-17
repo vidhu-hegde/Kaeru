@@ -92,6 +92,30 @@ def hike_refs(plan: HikePlan) -> list[str]:
     return [f"{d.date.isoformat()}|{h.trail_id}" for d in plan.days for h in d.hikes]
 
 
+class _Serialised:
+    """Wraps the Check-in agent so only one call into it runs at a time.
+
+    The Check-in Monitor changes its own records (start, check in, alert), and a tick can be slow
+    (it writes and sends the late-hiker alerts, perhaps with an AI call). That is why it has its
+    own lock and does NOT run under the Orchestrator's lock: a slow tick must never freeze every
+    other request. It also keeps "I'm back" and the tick from changing one record at once.
+    """
+
+    def __init__(self, target: Any, lock: threading.RLock) -> None:
+        self._target, self._lock = target, lock
+
+    def __getattr__(self, name: str) -> Any:
+        attr = getattr(self._target, name)
+        if not callable(attr):
+            return attr
+
+        def call(*args: Any, **kwargs: Any) -> Any:
+            with self._lock:
+                return attr(*args, **kwargs)
+
+        return call
+
+
 class Orchestrator:
     def __init__(
         self,
@@ -113,6 +137,10 @@ class Orchestrator:
         }
         self.graph = PlanningGraph(agents, clock=clock, checkpointer=checkpointer)
         self._lock = threading.RLock()
+        # Lock order: the Orchestrator's lock first, then this one. `tick_checkins` takes only this
+        # one while it runs, then the Orchestrator's to apply the result, never both the wrong way.
+        self._checkin_lock = threading.RLock()
+        self._checkin = _Serialised(agents.checkin, self._checkin_lock)
 
     # ---- trips -----------------------------------------------------------------------
     def create_trip(
@@ -341,10 +369,13 @@ class Orchestrator:
         """One tick of the Check-in timer (a scheduler calls this every minute). Each check-in
         that went overdue becomes a CheckInOverdue event. The monitor alerts contacts by itself;
         the Orchestrator only keeps the trip's status in step, and never waits for the user."""
+        now = self.clock()
+        # The slow part (alerting contacts) runs WITHOUT the Orchestrator's lock, so the API keeps
+        # answering while an alert is being written and sent.
+        overdue = self._checkin.tick(now)
         with self._lock:
-            now = self.clock()
             out = []
-            for check_in in self.agents.checkin.tick(now):
+            for check_in in overdue:
                 if check_in.status not in ("overdue", "escalated"):
                     continue
                 # The monitor moves to "escalated" once contacts are alerted. The event
@@ -466,7 +497,7 @@ class Orchestrator:
         ):  # sunset sets the latest time contacts are alerted (Check-in rule)
             raise WrongStatus("there are no sun times for that day; plan again first")
         now = self.clock()
-        check_in = self.agents.checkin.start_hike(
+        check_in = self._checkin.start_hike(
             trip_id=trip.trip_id,
             hike_ref=hike_ref,
             hiker_ref=trip.profile.user_id,
@@ -500,7 +531,7 @@ class Orchestrator:
             trip = self.get(trip_id)
             self._require(trip, S.HIKE_ACTIVE, S.OVERDUE)
             now = self.clock()
-            trip.check_ins[hike_ref] = self.agents.checkin.check_in(hike_ref, now)
+            trip.check_ins[hike_ref] = self._checkin.check_in(hike_ref, now)
             done = trip.plan is not None and all(
                 (ci := trip.check_ins.get(ref)) is not None
                 and ci.status == "checked_in"
@@ -522,7 +553,7 @@ class Orchestrator:
         with self._lock:
             trip = self.get(trip_id)
             self._require(trip, S.HIKE_ACTIVE, S.OVERDUE)
-            trip.check_ins[hike_ref] = self.agents.checkin.extend(
+            trip.check_ins[hike_ref] = self._checkin.extend(
                 hike_ref, new_return, self.clock()
             )
             self._set(trip, S.HIKE_ACTIVE)
@@ -728,7 +759,7 @@ class Orchestrator:
 
     def _cleanup(self, trip: TripRecord) -> None:
         """Privacy: delete what we no longer need once a trip ends (CLAUDE.md)."""
-        self.agents.checkin.forget_trip(trip.trip_id)
+        self._checkin.forget_trip(trip.trip_id)
         # Intake keeps the chat (name, phone, email) until told to forget it. The real agent
         # gets `forget` in Sahana's memory task, so call it only if the agent has it.
         forget = getattr(self.agents.intake, "forget", None)
