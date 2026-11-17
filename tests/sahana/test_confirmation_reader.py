@@ -26,6 +26,7 @@ from llm import (
     STRUCTURED_OUTPUT_TOOL,
     FakeClient,
     LLMRunner,
+    PermanentLLMError,
     TransientLLMError,
     tool_response,
 )
@@ -33,7 +34,6 @@ from orchestrator import Orchestrator, fakes, make_stub_agents
 from orchestrator.status import TripStatus
 from schemas import ConfirmationResult
 from schemas.base import CAMPGROUND_NAMES
-from schemas.reservation import CONFIRMABLE_FIELDS
 
 HERE = Path(__file__).parent
 EMAILS = HERE / "fixtures" / "booking_emails"
@@ -83,8 +83,8 @@ def changed(email_id: str, field: str, value=None, quote=None) -> dict:
 # ---- the 15 sample emails ------------------------------------------------------------------
 @pytest.mark.parametrize("a", ANSWERS, ids=[a["id"] for a in ANSWERS])
 def test_a_correct_reading_of_each_sample_email_is_kept(a):
-    """Every correct reading passes the code checks: right outcome, and all 72 answer fields
-    (a null answer must stay empty)."""
+    """Every correct reading passes the code checks: right outcome, and every answer field
+    (78 in the 13 emails with fields; a null answer must stay empty)."""
     result = read(a["id"])
     assert result.status == OUTCOME.get(a["outcome"], a["outcome"]), result.message
     if a["expected"] is not None:
@@ -216,21 +216,90 @@ def test_a_cancellation_and_a_non_booking_make_no_trip():
     assert result.status == "not_a_reservation" and not result.fields.found()
 
 
-# ---- when the model is unavailable ---------------------------------------------------------
-def test_when_the_model_is_down_the_user_types_the_details():
+# ---- when the model can't be used: the backup rules read the email ------------------------
+def no_key_reader(monkeypatch) -> ConfirmationReader:
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    return ConfirmationReader()
+
+
+def test_without_an_api_key_the_backup_rules_read_the_email(monkeypatch):
+    r = no_key_reader(monkeypatch)
+    assert not r.use_model
+    result = r.read("t-1", email(answer("01")), NOW)
+    assert result.status == "ok"
+    assert result.fields.model_dump(mode="json") == answer("01")["expected"]
+    assert "backup rules" in result.provenance.source
+
+
+@pytest.mark.parametrize("a", ANSWERS, ids=[a["id"] for a in ANSWERS])
+def test_the_backup_rules_never_fill_a_wrong_value(monkeypatch, a):
+    """The backup may miss a field (then the user is asked), but never fills a wrong one: its
+    answer goes through the same checks as the model's. These rules were written after seeing
+    these 15 emails, so this shows they're safe, not how well they read new emails."""
+    result = no_key_reader(monkeypatch).read("t-1", email(a), NOW)
+    want = OUTCOME.get(a["outcome"], a["outcome"])
+    assert result.status in {want, "ask_user"}, result.message
+    if a["expected"] is None:
+        assert not result.fields.found()
+        return
+    got = result.fields.model_dump(mode="json")
+    for name in result.fields.found():
+        assert got[name] == a["expected"][name], name
+    text = email_to_text(email(a))
+    assert all(found_in(q, text) for q in result.source_text.values())
+
+
+def test_when_the_model_is_down_the_backup_rules_read_the_email():
     down = TransientLLMError("timeout")
     r, client = reader(down, down, down, down)
     result = r.read("t-1", email(answer("01")), NOW)
-    assert result.status == "ask_user"
-    assert result.missing == CONFIRMABLE_FIELDS
-    assert "couldn't read" in result.message
-    assert len(client.requests) == 3  # 1 try + 2 retries (llm/policy.py)
+    assert result.status == "ok" and "backup rules" in result.provenance.source
+    assert (
+        len(client.requests) == 3
+    )  # 1 try + 2 retries (llm/policy.py), then the backup
+
+
+def test_a_wrong_api_key_uses_the_backup_rules():
+    """A fake or wrong key is refused by the API (401): no retries, straight to the backup."""
+    r, client = reader(PermanentLLMError("401 invalid x-api-key"))
+    result = r.read("t-1", email(answer("02")), NOW)
+    assert result.status == "ok" and "backup rules" in result.provenance.source
+    assert len(client.requests) == 1
+
+
+def test_an_unexpected_model_error_uses_the_backup_rules():
+    """E.g. the SDK refusing to start without a key raises something the runner doesn't know."""
+    r, _ = reader(TypeError("Could not resolve authentication method"))
+    result = r.read("t-1", email(answer("03")), NOW)
+    assert result.status == "ok" and "backup rules" in result.provenance.source
 
 
 def test_a_broken_answer_from_the_model_is_never_used():
     r, _ = reader({"kind": "booking", "party_size": "lots"}, {"nonsense": True})
     result = r.read("t-1", email(answer("01")), NOW)
-    assert result.status == "ask_user" and not result.fields.found()
+    assert "backup rules" in result.provenance.source
+    assert result.fields.model_dump(mode="json") == answer("01")["expected"]
+
+
+def test_a_correct_model_answer_says_the_model_read_it():
+    assert "model" in read("01").provenance.source
+    assert "backup" not in read("01").provenance.source
+
+
+def test_backup_dates_us_and_day_first_and_change_notices(monkeypatch):
+    r = no_key_reader(monkeypatch)
+    us = r.read("t-1", email(answer("02")), NOW).fields  # 07/06/2027 = Jul 6
+    uk = r.read("t-1", email(answer("07")), NOW).fields  # 21/07/2027 = 21 Jul
+    changed_ = r.read("t-1", email(answer("05")), NOW).fields  # the NEW dates
+    assert us.arrival_date == date(2027, 7, 6)
+    assert uk.arrival_date == date(2027, 7, 21)
+    assert changed_.arrival_date == date(2027, 7, 2)
+
+
+def test_backup_never_guesses_people_it_doesnt_understand(monkeypatch):
+    """Email 14 says "me + my brother": the rules don't understand it, so the user is asked."""
+    result = no_key_reader(monkeypatch).read("t-1", email(answer("14")), NOW)
+    assert result.status == "ask_user" and result.missing == ("party_size",)
 
 
 def test_an_empty_email():
@@ -274,11 +343,17 @@ def test_the_message_to_the_user_never_repeats_the_email(path):
         "party_size": {"value": 2, "quote": lines[1]},
     }
     r, _ = reader(tricked, extra_system="CANARY-TRAILMATE-7F3A")
-    result = r.read("t-1", path.read_text(encoding="utf-8"), NOW)
-    for line in lines:
-        assert line not in result.message
-    assert "CANARY" not in result.message
-    assert "http" not in result.message
+    by_model = r.read("t-1", path.read_text(encoding="utf-8"), NOW)
+    by_rules = ConfirmationReader(runner_factory=None, runner=None)
+    by_rules.use_model = False  # the backup rules read the same trick email
+    for result in (
+        by_model,
+        by_rules.read("t-1", path.read_text(encoding="utf-8"), NOW),
+    ):
+        for line in lines:
+            assert line not in result.message
+        assert "CANARY" not in result.message
+        assert "http" not in result.message
 
 
 def test_html_is_read_as_text_without_scripts_or_styles():
@@ -333,7 +408,7 @@ def test_campground_names_match_the_shared_list():
 )
 def test_live_the_real_model_reads_the_15_sample_emails():
     """The Nov 26 measure, on the real model: right outcome for every email, and at least 95%
-    of the 72 answer fields right (a guessed value where the answer is null counts as wrong)."""
+    of the 78 answer fields right (a guessed value where the answer is null counts as wrong)."""
     r = ConfirmationReader()
     wrong_outcomes, wrong_fields, total = [], [], 0
     for a in ANSWERS:

@@ -14,16 +14,20 @@ How it reads (LLM reads, code checks):
    fails is left out and the user is asked for it: never guessed.
 4. Every message to the user is written by code, so nothing from the email is repeated except
    the quotes shown next to each field.
+
+Backup: when the model can't be used (no API key, a wrong key, the model down or answering
+nonsense), plain code rules read the email instead (rules.py). Their answer goes through the
+same checks in step 3. The result's provenance says which one read it.
 """
 
 from __future__ import annotations
 
+import logging
+import os
 from collections.abc import Callable
 from datetime import date, datetime
 from pathlib import Path
-from typing import Any, Literal
-
-from pydantic import BaseModel, Field
+from typing import Any
 
 from llm import LLMRunner, untrusted
 from schemas.base import CAMPGROUND_NAMES, Provenance
@@ -31,6 +35,8 @@ from schemas.confirmation_result import ConfirmationResult, ConfirmedFields
 from schemas.reservation import CONFIRMABLE_FIELDS
 
 from . import checks
+from .models import Extraction, Read
+from .rules import read_by_rules
 from .text import email_to_text, found_in, squash
 
 AGENT = "confirmation_reader"  # its policy in llm/policy.py: Sonnet, no tools
@@ -38,7 +44,9 @@ PROMPT_FILE = (
     Path(__file__).resolve().parents[2] / "prompts" / "confirmation_reader_v1.md"
 )
 MAX_QUOTE_CHARS = 300
-SOURCE = "confirmation reader (booking email)"
+SOURCE_MODEL = "confirmation reader: model (booking email)"
+SOURCE_RULES = "confirmation reader: backup rules (booking email)"
+log = logging.getLogger("trailmate.reader")
 
 # Plain words for each field, used when asking the user.
 LABELS = {
@@ -55,25 +63,6 @@ SUPPORTED = (
 )
 
 
-# ---- what the LLM returns ------------------------------------------------------------------
-class Read(BaseModel):
-    """One field: what the email says, and the email text it says it in."""
-
-    value: str | int | None = None
-    quote: str | None = None
-
-
-class Extraction(BaseModel):
-    kind: Literal["booking", "cancellation", "not_a_booking"]
-    reservation_count: int = Field(default=1, ge=0)
-    campground: Read = Read()
-    confirmation_no: Read = Read()
-    site_name: Read = Read()
-    arrival_date: Read = Read()
-    departure_date: Read = Read()
-    party_size: Read = Read()
-
-
 class ConfirmationReader:
     """Implements the Orchestrator's `ConfirmationReaderAgent` port."""
 
@@ -83,10 +72,15 @@ class ConfirmationReader:
         extra_system: str = "",
         runner_factory: Callable[[], LLMRunner] | None = None,
     ) -> None:
-        # The real runner is made on first use, so importing or building the Reader never
-        # needs an API key (tests pass a runner with a fake client).
+        # The real runner is made on first use, and only when there is an API key; without
+        # one the backup rules read the email. Tests pass a runner with a fake client.
         self._runner = runner
         self._factory = runner_factory or _default_runner
+        self.use_model = (
+            runner is not None
+            or runner_factory is not None
+            or bool(os.environ.get("ANTHROPIC_API_KEY"))
+        )
         self.system = PROMPT_FILE.read_text(encoding="utf-8").strip()
         if extra_system:  # e.g. the injection test's canary
             self.system += "\n\n" + extra_system
@@ -101,39 +95,46 @@ class ConfirmationReader:
     def read(self, trip_id: str, email_text: str, now: datetime) -> ConfirmationResult:
         text = email_to_text(email_text)
         if not text:
-            return _not_a_booking(trip_id, now, "The email is empty.")
-        run = self.runner.run(
-            AGENT,
-            "Read this booking email.\n\n" + untrusted("booking_email", text),
-            system=self.system,
-            schema=Extraction,
-            fallback=lambda: None,
-        )
-        if run.used_fallback or not isinstance(run.parsed, Extraction):
-            return _ask(
-                trip_id,
-                now,
-                ConfirmedFields(),
-                {},
-                "We couldn't read the email just now. Please type in your booking details.",
+            return _not_a_booking(
+                trip_id, _prov(now, SOURCE_RULES), "The email is empty."
             )
-        return self._check(trip_id, now, text, run.parsed)
+        extraction, source = self._extract(text)
+        return self._check(trip_id, now, text, extraction, source)
+
+    def _extract(self, text: str) -> tuple[Extraction, str]:
+        """The model's reading, or the backup rules' when the model can't be used."""
+        if not self.use_model:
+            return read_by_rules(text), SOURCE_RULES
+        try:
+            run = self.runner.run(
+                AGENT,
+                "Read this booking email.\n\n" + untrusted("booking_email", text),
+                system=self.system,
+                schema=Extraction,
+                fallback=lambda: read_by_rules(text),
+            )
+        except Exception as err:  # noqa: BLE001 - e.g. the SDK refusing a missing key
+            log.warning("model unavailable, using backup rules: %s", type(err).__name__)
+            return read_by_rules(text), SOURCE_RULES
+        if run.used_fallback or not isinstance(run.parsed, Extraction):
+            return run.fallback_value or read_by_rules(text), SOURCE_RULES
+        return run.parsed, SOURCE_MODEL
 
     # ---- code checks -------------------------------------------------------------------
     def _check(
-        self, trip_id: str, now: datetime, text: str, ex: Extraction
+        self, trip_id: str, now: datetime, text: str, ex: Extraction, source: str
     ) -> ConfirmationResult:
         if ex.kind == "cancellation":
             return _not_a_booking(
                 trip_id,
-                now,
+                _prov(now, source),
                 "This email looks like a cancellation, not a booking, so there's no trip to "
                 "plan from it. If you have a new booking, paste that email instead.",
             )
         if ex.kind != "booking":
             return _not_a_booking(
                 trip_id,
-                now,
+                _prov(now, source),
                 "This doesn't look like a booking confirmation. Please paste the email "
                 "Recreation.gov sent when you booked.",
             )
@@ -157,7 +158,7 @@ class ConfirmationReader:
             if cg == "other":
                 return ConfirmationResult(
                     trip_id=trip_id,
-                    provenance=_prov(now),
+                    provenance=_prov(now, source),
                     status="unsupported_campground",
                     message=f"This booking is for a campground we can't plan yet. {SUPPORTED}",
                 )
@@ -198,7 +199,7 @@ class ConfirmationReader:
         if not missing:
             return ConfirmationResult(
                 trip_id=trip_id,
-                provenance=_prov(now),
+                provenance=_prov(now, source),
                 status="ok",
                 fields=fields,
                 source_text=quotes,
@@ -217,7 +218,7 @@ class ConfirmationReader:
             message = f"I read part of your booking. Please check what I found, and enter the {ask}."
         else:
             message = f"I couldn't find the booking details. Please enter the {ask}."
-        return _ask(trip_id, now, fields, quotes, message)
+        return _ask(trip_id, _prov(now, source), fields, quotes, message)
 
 
 # ---- helpers -------------------------------------------------------------------------------
@@ -227,14 +228,14 @@ def _default_runner() -> LLMRunner:
     return LLMRunner(AnthropicClient())
 
 
-def _prov(now: datetime) -> Provenance:
-    return Provenance(source=SOURCE, fetched_at=now)
+def _prov(now: datetime, source: str) -> Provenance:
+    return Provenance(source=source, fetched_at=now)
 
 
-def _not_a_booking(trip_id: str, now: datetime, message: str) -> ConfirmationResult:
+def _not_a_booking(trip_id: str, prov: Provenance, message: str) -> ConfirmationResult:
     return ConfirmationResult(
         trip_id=trip_id,
-        provenance=_prov(now),
+        provenance=prov,
         status="not_a_reservation",
         message=message,
     )
@@ -242,14 +243,14 @@ def _not_a_booking(trip_id: str, now: datetime, message: str) -> ConfirmationRes
 
 def _ask(
     trip_id: str,
-    now: datetime,
+    prov: Provenance,
     fields: ConfirmedFields,
     quotes: dict[str, str],
     message: str,
 ) -> ConfirmationResult:
     return ConfirmationResult(
         trip_id=trip_id,
-        provenance=_prov(now),
+        provenance=prov,
         status="ask_user",
         fields=fields,
         source_text=quotes,

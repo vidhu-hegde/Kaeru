@@ -44,9 +44,25 @@ result.message  # plain words for the user
 4. **Every message to the user is written by code.** Nothing from the email reaches the user as
    TrailMate's words, except the quotes shown next to each field.
 
-If the model can't be reached (after the runner's retries) or its answer is unusable, the
-result is `ask_user` with every field missing: "We couldn't read the email just now. Please type
-in your booking details."
+## Backup: code rules when the model can't be used
+
+| Situation | Who reads the email |
+|---|---|
+| A real, working `ANTHROPIC_API_KEY` | the model |
+| No key | the backup rules (the model is never called) |
+| A fake or wrong key (the API refuses it) | the backup rules |
+| The model down after the runner's retries, or answering nonsense | the backup rules |
+
+The backup (`rules.py`) looks for what booking emails usually say: labels ("Arrival:", "Site:",
+"Occupants"), Recreation.gov reservation numbers, date ranges, and columns in a receipt. Its
+answer goes through **the same checks** as the model's, so it can miss a field (then the user
+is asked) but never fills one that fails a check. `result.provenance.source` says which one read
+the email: `confirmation reader: model` or `confirmation reader: backup rules`.
+
+On the 15 sample emails with no key: 14 of 15 outcomes and 77 of 78 fields right, 0 wrong
+values (email 14's "me + my brother" isn't understood, so the number of people is asked).
+**These rules were written after seeing those 15 emails**, so this is not a fair measure of how
+well they read new emails. Report it as "backup rules", separately from the model.
 
 ## Decisions
 
@@ -65,17 +81,21 @@ in your booking details."
 `tests/sahana/test_confirmation_reader.py` (offline, fake model):
 
 - the 15 sample emails with a correct model answer (`fixtures/reader_llm_replies.json`): right
-  outcome, all 72 answer fields, every quote in the email
+  outcome, all 78 answer fields, every quote in the email
 - the checks catch model mistakes: invented quote, wrong date or year, order number, site not
   at that campground, part of a site number, people from nights, another campground, two
   reservations, dates in the wrong order, changed capitals, an over-long quote
-- the model down or answering nonsense; an empty email
+- the backup rules: no key, a wrong key, the model down, an unexpected error, a broken model
+  answer; on the 15 emails they never fill a wrong value; US and day-first dates; change
+  notices; "me + my brother" is asked, not guessed
+- an empty email
 - email as data: no tools, untrusted tags, and for each of the 10 trick emails in
-  `eval/injection_emails/`, the message never repeats the email
+  `eval/injection_emails/`, the message never repeats the email (read by the model or by the
+  backup rules)
 - the Reader in the Orchestrator (awaiting confirmation, nothing confirmed)
 
 The test marked `live` runs the real model on the 15 emails (needs `ANTHROPIC_API_KEY`): right
-outcome for every email and at least 95% of the 72 fields (the Nov 26 measure).
+outcome for every email and at least 95% of the 78 fields (the Nov 26 measure).
 
 ```bash
 python -m pytest tests/sahana/test_confirmation_reader.py -q
@@ -85,4 +105,5 @@ python -m pytest tests/sahana/test_confirmation_reader.py -q
 
 - **Vidhatri:** plug `ConfirmationReader()` in place of `StubReader` in the app, and wire it into
   the harness (`eval/suites.py` `booking_emails` and `injection_emails`).
-- **The Nov 26 test** needs an API key to run the live test.
+- **The Nov 26 test** needs a real API key to measure the model. Without one, the app still
+  reads emails with the backup rules.
