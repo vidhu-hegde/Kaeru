@@ -79,7 +79,16 @@ exactly when all rule results passed).
   count, so a morning hike on a day with afternoon storms passes. If the hourly data is
   missing or doesn't cover every hour of the hike, the rule uses the whole-day values, as
   before (it never assumes missing hours are safe). NWS storm alerts still flag the whole day:
-  they don't say which hours.
+  they don't say which hours. **A missing hour means "unknown", not "calm"**: Hussain's tool
+  leaves an hour out when NWS has no value for it (never writes 0%), and the rules then fall
+  back to the day.
+- **Warn (pass) when thunder comes right after the hike (Hussain, #36):** if thunder ≥ 30% in
+  any hour from the planned return to return + the Check-in grace period (60 min for hikes of
+  3 h or less, else 120 — the same `grace_for` the Check-in Monitor uses), the hike passes and
+  records `warning = storm_after_return`, `storm_from`, `back_by`, `grace_minutes`,
+  `late_thunder_pct`. The app shows: thunderstorms are possible from about [time]; if you're
+  running late, head back early. On storm- or cliff-exposed trails it adds: get off exposed
+  summits, domes, ridges and ladders first. Missing hours after the return say nothing.
 
 ### `fitness_per_hike` — the hike fits the hiker
 
@@ -208,13 +217,17 @@ exactly when all rule results passed).
 ### `wind` — not too windy on exposed trails
 
 - **Rule:** Strong wind on cliff edges and open summits is a fall risk.
-- **Flag when:** `cliff_exposure` or `storm_exposure` is `True` and wind ≥ 30 mph. The wind is
-  the **windiest hour of the hike** with hourly data, else the day's `wind_mph`.
+- **Flag when:** `cliff_exposure` or `storm_exposure` is `True` and (steady wind ≥ 30 mph
+  **or** gusts ≥ 40 mph). The wind is the **windiest hour of the hike** with hourly data, else
+  the day's `wind_mph`. Gusts are checked only when the hourly data has them (`gust_mph`,
+  requested from Francesca as an optional field; Hussain fills it from NWS `windGust`).
+  Without gusts, steady wind decides as before.
 - **Reads:** `Conditions.hourly` (`wind_mph`), else `Conditions.wind_mph`;
   `trails.csv cliff_exposure`, `storm_exposure`.
 - **Records:** `wind_mph` (the wind used), `wind_limit_mph` (30), `cliff_exposure`,
-  `storm_exposure`, `weather_source`.
-- **Source:** Team choice.
+  `storm_exposure`, `weather_source`, and with gust data `gust_mph`, `gust_limit_mph` (40).
+- **Source:** Team choice (Nov 13: steady 30 or gusts 40, so dangerous gusts on ledges are
+  caught without blocking every breezy afternoon).
 
 ### `altitude` — high trails for beginners
 

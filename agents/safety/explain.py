@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import calendar
 from collections.abc import Callable, Mapping
-from datetime import date
+from datetime import date, datetime
 from functools import cache
 
 from .checker import SafetyCheck
@@ -92,7 +92,11 @@ TEMPLATES: dict[str, Callable[[dict[str, Value]], str]] = {
         f"{v['est_duration_minutes']} minutes."
     ),
     "wind": lambda v: (
-        f"Wind of {v['wind_mph']} mph{_during(v)} on an exposed part of {_trail(v)} "
+        f"Gusts of up to {v['gust_mph']} mph{_during(v)} on an exposed part of {_trail(v)} "
+        f"(we stop at {v['gust_limit_mph']} mph gusts or {v['wind_limit_mph']} mph wind)."
+        if _num(v.get("gust_mph")) >= _num(v.get("gust_limit_mph"), 999)
+        and _num(v.get("wind_mph")) < _num(v.get("wind_limit_mph"), 999)
+        else f"Wind of {v['wind_mph']} mph{_during(v)} on an exposed part of {_trail(v)} "
         f"(we stop at {v['wind_limit_mph']} mph)."
     ),
     "altitude": lambda v: (
@@ -170,9 +174,36 @@ def _icy_note(group: list[dict[str, Value]]) -> str:
     return text
 
 
+def _clock(iso: Value) -> str:
+    """'11 am', '10:30 am', '1 pm' from an ISO time."""
+    t = datetime.fromisoformat(str(iso))
+    hour = t.hour % 12 or 12
+    minutes = f":{t.minute:02d}" if t.minute else ""
+    return f"{hour}{minutes} {'am' if t.hour < 12 else 'pm'}"
+
+
+def _storm_after_note(group: list[dict[str, Value]]) -> str:
+    notes = []
+    for v in group:
+        text = (
+            f"Thunderstorms are possible from about {_clock(v['storm_from'])} on "
+            f"{v.get('date', 'this day')} ({v['late_thunder_pct']}% chance), and your plan has "
+            f"you back from {v.get('trail_id', 'this hike')} by {_clock(v['back_by'])}. "
+            "If you're running late, head back early rather than push on."
+        )
+        if v.get("exposed"):
+            text += (
+                " Get off exposed summits, domes, ridges and ladders before the storm: "
+                "lightning is most dangerous there."
+            )
+        notes.append(text)
+    return " ".join(notes)
+
+
 # One note per warning kind per day, so a 3-hike day says it once (Sahana's review on #35).
 WARNINGS: dict[str, Callable[[list[dict[str, Value]]], str]] = {
     "icy_footing": _icy_note,
+    "storm_after_return": _storm_after_note,
 }
 
 
