@@ -135,6 +135,17 @@ can never delay a late-hiker tick. A tick that fails is logged and the loop goes
 
 Quiet hours never apply to late-hiker alerts, so `tick/checkins` must not be paused or delayed by them.
 
+**Deploying (Render, Railway):**
+- **Run one worker only.** The scheduler and the log-in lockout counter live inside the app process.
+  With two workers, check-in ticks would run twice and the lockout count would be split.
+- **The five-minute availability tick is a ceiling, not a promise.** The real Monitor keeps its own
+  minimum interval and back-off. For the demo it uses replay. Live Recreation.gov polling stays off
+  (ADR 006) until the team has read the Terms of Use and agreed.
+- **Slow ticks do not freeze the app.** Neither tick holds the Orchestrator's lock while it waits on
+  the Monitor or on the alert writer; the lock is taken again only to apply the result.
+- Locally over plain http, set `COOKIE_SECURE=false` in `.env` if the log-in cookie does not stick
+  (Safari).
+
 ## TripView
 
 ```

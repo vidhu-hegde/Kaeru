@@ -140,6 +140,7 @@ class Orchestrator:
         # Lock order: the Orchestrator's lock first, then this one. `tick_checkins` takes only this
         # one while it runs, then the Orchestrator's to apply the result, never both the wrong way.
         self._checkin_lock = threading.RLock()
+        self._monitor_lock = threading.Lock()
         self._checkin = _Serialised(agents.checkin, self._checkin_lock)
 
     # ---- trips -----------------------------------------------------------------------
@@ -281,26 +282,36 @@ class Orchestrator:
         """One tick of the Availability Monitor (a scheduler calls this every few minutes).
         Each new opening becomes an OpeningFound event. If Recreation.gov blocks us, every
         watching trip pauses and the user is told (CLAUDE.md escalation rule)."""
+        # Copy what the Monitor needs under the lock, poll WITHOUT it, then take the lock again to
+        # apply the result. The real Monitor waits between requests and retries after errors, so
+        # a poll must never hold up every other API call (same rule as `tick_checkins`).
         with self._lock:
-            watching = [
-                t for t in self.trips.values() if t.status == S.WATCHING and t.watch
+            watches = [
+                t.watch
+                for t in self.trips.values()
+                if t.status == S.WATCHING and t.watch
             ]
-            if not watching:
-                return []
-            now = self.clock()
+        if not watches:
+            return []
+        now = self.clock()
+        with self._monitor_lock:  # one poll at a time: the Monitor keeps its own state
             try:
-                openings = self.agents.monitor.poll(
-                    [t.watch for t in watching if t.watch], now
-                )
+                openings = self.agents.monitor.poll(watches, now)
             except AvailabilityBlocked:
-                for t in watching:
-                    self._escalate(t, EscalationReason.AVAILABILITY_BLOCKED)
+                openings = None
+        with self._lock:
+            if openings is None:
+                for t in self.trips.values():
+                    if (
+                        t.status == S.WATCHING and t.watch
+                    ):  # still watching, not changed meanwhile
+                        self._escalate(t, EscalationReason.AVAILABILITY_BLOCKED)
                 return []
             results = []
             for opening in openings:
                 trip = self.trip_for_watch(opening.watch_id)
-                if trip is None:
-                    continue
+                if trip is None or trip.status != S.WATCHING:
+                    continue  # the trip moved on or was deleted while the poll ran
                 event = opening_found_event(opening, trip.trip_id, now)
                 results.append(self.handle_event(event))
             return results

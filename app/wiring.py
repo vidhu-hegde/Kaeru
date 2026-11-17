@@ -42,8 +42,13 @@ class ConsoleNotifier:
         self.messages: list[Any] = []
 
     def send(self, message: Any) -> None:
-        self.messages.append(message)
-        log.warning("ALERT NOT SENT (console only, no Notifier yet): %s", message)
+        self.messages.append(message)  # the full text stays in memory, for tests
+        # Never log the text: it holds the hiker's name, trail and times.
+        log.warning(
+            "ALERT NOT SENT (console only, no Notifier yet): kind=%s hike_ref=%s",
+            getattr(message, "kind", "?"),
+            getattr(message, "related_id", "?"),
+        )
 
 
 @dataclass
