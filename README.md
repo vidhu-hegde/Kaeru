@@ -73,4 +73,20 @@ python -m pytest tests/vidhatri -q    # the orchestration tests
 ```
 
 ## How to run
-_To be added (Dec 1)._
+Full instructions come on Dec 1. For now:
+
+```bash
+cp .env.example .env          # then fill in your own keys
+docker compose up --build     # database, API on :8000, screens on http://localhost:8501
+```
+
+Without Docker (Python 3.13, in two terminals, from the repo root):
+
+```bash
+pip install -r requirements.txt
+uvicorn app.main:app --reload                                # the API (memory, no database)
+streamlit run app/web/streamlit_app.py                       # the screens, http://localhost:8501
+```
+
+The screens only talk to the API (`API_URL`, default `http://localhost:8000`), never to the
+database or the agents.
