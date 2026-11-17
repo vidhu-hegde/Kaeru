@@ -29,7 +29,8 @@ One line per phase per workstream: date, phase, state, evidence.
 | 2026-11-12 | 5 30 curated trails | done | #7 and #8 merged: `trails.csv`, `trails.geojson`, `trails_quality.md`; `python -m pytest tests/hussain` green (52) |
 | 2026-11-12 | 6 MCP server with stub tools | done | spec #17, placeholders #25 and #30, MCP server #31 merged (`python -m tools.server`) |
 | 2026-11-13 | 4 Campground IDs with Monitor | checked; done when #38 merges | Francesca's probe: all 4 IDs answer; 24/24 sample sites match `campsites.csv`; Upper Pines 235 sites both |
-| 2026-11-14 | 7 Real math tools | done (in review) | `tools/real.py`: Tobler, NOAA sun, driving table; `python -m pytest tests/hussain` green (100); sun = USNO on 10/10 dates |
+| 2026-11-14 | 7 Real math tools | done (#42 merged) | `tools/real.py`: Tobler, NOAA sun, driving table; `python -m pytest tests/hussain` green (100); sun = USNO on 10/10 dates |
+| 2026-11-17 | 8 Conditions agent + tools 5-6 | in review | `agents/conditions`, `tools/weather.py` (NWS hourly), `tools/closures.py` (NPS alerts, campgrounds, roads), `tools/conditions.py`; 24 tests on saved real NWS/NPS answers + 1 live test passed; full offline suite 1208 passed; ruff clean |
 
 ## Safety and ethics (Supriya)
 

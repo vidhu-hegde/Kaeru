@@ -188,23 +188,23 @@ It only measures; Safety's `daylight_buffer` rule decides what is too little.
 
 ### 5. `get_conditions(park_code, date) -> Conditions`
 
-One **`Conditions`** object exactly as in `schemas/conditions.py` (schema 2.0.0, #4): temperatures,
-rain chance, wind, NWS alerts, sun times and closures, each with its own source and time
-(`field_provenance`).
+One **`Conditions`** object exactly as in `schemas/conditions.py`: temperatures, rain chance, wind,
+hourly values, NWS alerts, sun times and closures, each with its own source and time
+(`field_provenance`). Code: `tools/conditions.py`; decisions: `docs/decisions/007-conditions-and-closures.md`.
 
-- **Beyond the forecast** (NWS reaches about 7 days): `forecast_available = false` and the four
-  weather values are `None`, as decided on #4. Sun times and alerts are always filled. No forecast
-  is ever invented.
-- **Closures:** campground closure dates (with `campground_id`), NPS alerts, and seasonal trail
-  closures. Trail closures are matched to `trail_id` **by code**, one `Closure` per affected trail.
-  An alert that isn't clearly about one of our trails stays park-wide (`trail_id = None`).
-- **Hourly values (Safety request D2):** Safety checks the raw hourly values for the hike window
-  (thunder %, rain %, temperature, wind) against fixed limits, e.g. "thunder ≥ 30% in any hour of
-  the hike". The NWS gridpoint forecast has all four, including `probabilityOfThunder` (checked
-  2026-11-12). NWS gives each value for a time range (e.g. "0% for 15 hours"), which the tool
-  splits into hours.
-  They go into `Conditions` once Francesca adds an hourly field on #4. Proposed shape: a list of
-  `{time, temp_f, precip_chance_pct, thunder_chance_pct, wind_mph}`, one per hour.
+- **Weather:** NWS gridpoint forecast (`tools/weather.py`), split into hours in the park's time zone.
+  `forecast_available` is true only when every hour still ahead on that day has temperature, rain
+  chance, thunder chance and wind. Otherwise (beyond ~7 days, or a partly covered last day) the
+  four weather values are `None` and `hourly` is empty. No forecast is ever invented.
+- **Day values:** high/low = max/min hourly temperature; `precip_chance_pct` and `wind_mph` = the
+  highest hourly value. `hourly[].gust_mph` is `None` when NWS has no gust (or one below the wind).
+- **NWS alerts:** event names of active alerts that overlap the day, e.g. `"Winter Storm Warning"`.
+- **Closures:** campground season dates (with `campground_id`), seasonal trail closures
+  (`trails.csv`), and NPS alerts matched **by code** with `data/manual/closure_matching.json`: one
+  `Closure` per affected trail; a closed access road (Glacier Point Road) closes its trails;
+  anything unclear stays park-wide (`trail_id = None`).
+- **Errors:** an unknown park is a `ToolError`. When NWS or NPS does not answer, the Conditions
+  agent raises `DataUnavailable`.
 
 ### 6. `weather_window_score(park_code, date, start_time, end_time) -> WeatherWindow`
 
@@ -216,15 +216,27 @@ If the score is high but Safety flags the hike, Safety wins.
 ```json
 {
   "score": 72,
-  "reasons": ["40% chance of thunderstorms after 14:00", "High 91°F at 15:00"],
+  "reasons": ["40% chance of thunderstorms at 14:00", "Hot: 91°F at 15:00"],
   "worst_hour": "2027-06-12T14:00:00-07:00",
   "provenance": {"source": "mcp:weather_window_score (nws hourly)", "fetched_at": "2026-11-12T16:00:00Z"}
 }
 ```
 
-- Uses the same hourly values as tool 5 (rain and thunder chance, temperature, wind). The exact
-  formula will be written here before Nov 20.
-- Beyond the forecast: `"score": null`, with the reason "no forecast yet".
+**Formula.** Look at every hour from `start_time` to `end_time`. For each kind of discomfort, take
+the **worst hour** only (so a long hike isn't punished for being long):
+
+| Kind | Penalty |
+|---|---|
+| Thunder | 0.8 points per % chance |
+| Rain | 0.4 points per % chance |
+| Heat | 2 points per °F above 80°F |
+| Cold | 1.5 points per °F below 35°F |
+| Wind | 2 points per mph above 15 mph |
+| Gusts | 1 point per mph above 25 mph |
+
+`score = 100 - (sum of the worst penalties)`, rounded, never below 0. `reasons` lists each penalty
+of 1 point or more, biggest first. `worst_hour` is the hour with the biggest total penalty (null if
+none). If **any** hour of the window has no forecast: `"score": null`, `"reasons": ["no forecast yet"]`.
 
 ### 7. `driving_time(trail_id, campground_id=None, from_trail_id=None) -> DrivingTime`
 

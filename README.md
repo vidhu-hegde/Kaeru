@@ -24,6 +24,8 @@ TrailMate is an app that helps people plan a safe camping and hiking trip in a n
 - Trail routes: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under the Open Database License (ODbL 1.0), routed with [OpenRouteService](https://openrouteservice.org/); driving times from OpenRouteService, with [OSRM](https://project-osrm.org/) for the Glacier Point Road trailheads.
 - Sun times: calculated with the NOAA solar position method, checked against the [US Naval Observatory](https://aa.usno.navy.mil/data/RS_OneDay).
 - Elevation: [USGS 3D Elevation Program](https://www.usgs.gov/3d-elevation-program) (public domain).
+- Weather and weather alerts: [National Weather Service API](https://www.weather.gov/documentation/services-web-api) (public domain).
+- Park alerts and closures: [NPS API](https://www.nps.gov/subjects/developer/) alerts.
 - Hike descriptions, hazards and seasons: National Park Service pages for Yosemite and Acadia (links in `data/manual/trails.json`).
 
 ## Routing table

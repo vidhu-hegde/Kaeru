@@ -85,6 +85,20 @@ class DaylightLeftInput(Part):
     )
 
 
+class GetConditionsInput(Part):
+    park_code: ParkCode
+    date: Date = Field(description="The local date in the park.")
+
+
+class WeatherWindowScoreInput(Part):
+    park_code: ParkCode
+    date: Date
+    start_time: AwareDatetime = Field(description="Hike start, with a timezone offset.")
+    end_time: AwareDatetime = Field(
+        description="Expected return, with a timezone offset."
+    )
+
+
 class DrivingTimeInput(Part):
     trail_id: TrailId = Field(description="Trail whose trailhead you drive TO.")
     campground_id: CampgroundId | None = Field(
@@ -185,6 +199,17 @@ class SunTimes(ToolOutput):
         ):
             raise ValueError("daylight_minutes does not match sunrise and sunset")
         return self
+
+
+class WeatherWindow(ToolOutput):
+    """Comfort score for a hike window (tool 6). Comfort only: Safety never reads it."""
+
+    score: int | None = Field(
+        ge=0, le=100
+    )  # None = no forecast for some hour of the window
+    reasons: tuple[str, ...]
+    worst_hour: AwareDatetime | None
+    provenance: Provenance
 
 
 class DaylightLeft(ToolOutput):
