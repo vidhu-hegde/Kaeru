@@ -66,7 +66,8 @@ def test_intake_is_told_who_the_user_is_and_a_profile_for_someone_else_is_refuse
     assert intake.user_ids == ["user-1"]
 
     stranger = StubIntake(
-        profile=fakes.make_profile().model_copy(update={"user_id": "user-9"})
+        profile=fakes.make_profile().model_copy(update={"user_id": "user-9"}),
+        adopt_user=False,
     )
     orch2, _ = _orch(agents={"intake": stranger})
     orch2.create_trip("t-1", user_id="user-1")

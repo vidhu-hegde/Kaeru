@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from . import fakes
+from .plan_notes import plan_notes
 from .service import Orchestrator, hike_refs
 from .state import TripRecord
 from .status import TripStatus
@@ -54,7 +55,7 @@ def can_start_hike(trip: TripRecord) -> bool:
         and trip.reservation is not None
         and trip.reservation.is_fully_confirmed
         and trip.profile is not None
-        and trip.profile.contacts  # no emergency contact, no "Start hike"
+        and trip.contacts  # no emergency contact, no "Start hike"
         and trip.review is not None
         and trip.review.verdict == "approved"
         and trip.review.plan_revision == trip.plan.revision
@@ -82,12 +83,14 @@ def trip_view(trip: TripRecord) -> dict[str, Any]:
         "updated_at": trip.updated_at.isoformat() if trip.updated_at else None,
         "allowed_actions": allowed_actions(trip),
         "profile": _dump(trip.profile),
+        "emergency_contacts": [c.model_dump(mode="json") for c in trip.contacts],
         "watch": _dump(trip.watch),
         "opening": _dump(trip.opening),
         "pending_confirmation": _dump(trip.pending),
         "reservation": _dump(trip.reservation),
         "plan": _dump(trip.plan),
         "safety": _dump(trip.safety),
+        "plan_notes": plan_notes(trip.safety, trip.plan),
         "review": _dump(trip.review),
         "escalation": _dump(trip.escalation),
         "check_ins": {ref: _dump(c) for ref, c in trip.check_ins.items()},

@@ -43,7 +43,9 @@ class StubIntake:
         profile: UserProfile | None = None,
         watch: Watch | None = None,
         contacts: Sequence[Contact] | None = None,
+        adopt_user: bool = True,  # False: answer for the fixed fake user, whoever asks
     ) -> None:
+        self.adopt_user = adopt_user
         self.profile = profile or fakes.make_profile()
         self.watch = watch or fakes.make_watch()
         self.contacts = tuple(fakes.make_contacts(1) if contacts is None else contacts)
@@ -59,11 +61,25 @@ class StubIntake:
     ) -> IntakeResult:
         self.messages.append(message)
         self.user_ids.append(user_id)
+        profile, contacts = self.profile, self.contacts
+        if self.adopt_user and user_id is not None and user_id != profile.user_id:
+            # Make the fake answers belong to whoever is talking, as the real Intake does. Contact
+            # IDs get the user's ID in front, so two users never share one.
+            profile = profile.model_copy(update={"user_id": user_id})
+            contacts = tuple(
+                c.model_copy(
+                    update={
+                        "user_id": user_id,
+                        "contact_id": f"{user_id}-{c.contact_id}",
+                    }
+                )
+                for c in contacts
+            )
         return IntakeResult(
             reply="Thanks! Your profile and campsite watch are saved.",
             complete=True,
-            profile=self.profile,
-            contacts=self.contacts,
+            profile=profile,
+            contacts=contacts,
             watch=self.watch,
         )
 

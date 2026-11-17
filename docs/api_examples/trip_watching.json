@@ -7,19 +7,24 @@
     "cancel"
   ],
   "profile": {
-    "user_ref": "user-1",
+    "schema_version": "2.1.0",
+    "provenance": {
+      "source": "fake intake",
+      "fetched_at": "2026-12-01T15:00:00Z"
+    },
+    "user_id": "user-1",
     "display_name": "Alex",
-    "fitness_level": "moderate",
     "experience": "monthly",
+    "fitness_level": "moderate",
     "recent_longest_miles": 5.0,
-    "recent_climb_ft": 800.0,
-    "contacts": [
-      {
-        "contact_ref": "contact-1",
-        "name": "Mom"
-      }
-    ]
+    "recent_climb_ft": 800
   },
+  "emergency_contacts": [
+    {
+      "contact_id": "contact-1",
+      "name": "Mom"
+    }
+  ],
   "watch": {
     "schema_version": "2.1.0",
     "provenance": {
@@ -52,6 +57,7 @@
   "reservation": null,
   "plan": null,
   "safety": null,
+  "plan_notes": null,
   "review": null,
   "escalation": null,
   "check_ins": {}

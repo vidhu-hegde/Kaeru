@@ -7,7 +7,6 @@ from orch_helpers import REF, to_awaiting_confirmation, to_plan_ready
 
 from orchestrator import TripStatus, WrongStatus
 from orchestrator.api_view import _ACTIONS, allowed_actions, trip_view
-from orchestrator.models import Profile
 
 S = TripStatus
 
@@ -31,7 +30,7 @@ def test_an_approved_plan_offers_start_hike(make):
 def test_no_emergency_contact_means_no_start_hike(make):
     orch, _ = make()
     trip = to_plan_ready(orch)
-    trip.profile = Profile(**{**trip.profile.model_dump(), "contacts": ()})
+    trip.contacts = ()
     assert "start_hike" not in allowed_actions(trip)
     with pytest.raises(WrongStatus):
         orch.start_hike("t-1", REF)  # the service agrees with the view

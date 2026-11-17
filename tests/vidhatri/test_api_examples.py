@@ -16,11 +16,13 @@ from schemas import (
     Reservation,
     ReviewResult,
     SafetyResult,
+    UserProfile,
     Watch,
 )
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "docs" / "api_examples"
 SHARED = {
+    "profile": UserProfile,
     "watch": Watch,
     "opening": Opening,
     "reservation": Reservation,
@@ -34,12 +36,14 @@ VIEW_KEYS = {
     "updated_at",
     "allowed_actions",
     "profile",
+    "emergency_contacts",
     "watch",
     "opening",
     "pending_confirmation",
     "reservation",
     "plan",
     "safety",
+    "plan_notes",
     "review",
     "escalation",
     "check_ins",

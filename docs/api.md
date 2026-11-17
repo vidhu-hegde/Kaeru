@@ -1,7 +1,7 @@
-# Web API: endpoint list (v1 draft)
+# Web API: endpoint list (v1)
 
-Owner: Vidhatri (orchestration). Consumer: Rodrigo (web app, DevOps). Status: **Rodrigo said yes (Nov 14)**, with the
-additions below. Changes from here go through a PR like a schema.
+Owner: Vidhatri (orchestration). Consumer: Rodrigo (web app, DevOps). Status: **built** in `app/api.py`
+(Rodrigo said yes on Nov 14, with the additions below). Changes from here go through a PR like a schema.
 
 The API is a thin layer over `orchestrator.service.Orchestrator`: one endpoint per method, no
 logic of its own. The web app can build against the fake responses in `docs/api_examples/` today;
@@ -32,23 +32,40 @@ they are real output of the orchestrator running on fakes (`python -m orchestrat
 | 422 | `invalid_input` | the body failed validation (for example a bad date) |
 | 503 | `source_down` | a data source is down; show "data may be out of date" |
 
-- **Auth (Rodrigo's):** email and password, with a session cookie. The API takes `user_id` from the
-  session only, never from the request body or the URL, and answers 404 (not 403) for another
-  user's trip, so nobody can tell whether a trip exists. Passwords are hashed. The cookie is
-  `HttpOnly`, `Secure` and `SameSite=Lax`, and every POST, PUT and DELETE has CSRF protection because
-  the login is a cookie. The sign-up, log-in and log-out endpoints are Rodrigo's and not specified
-  here.
+- **Auth:** email and password, with a session cookie. The API takes `user_id` from the session only,
+  never from the request body or the URL (a body with an extra field such as `user_id` is a 422), and
+  answers 404 (not 403) for another user's trip, so nobody can tell whether a trip exists. Passwords
+  are hashed with scrypt. The cookie `trailmate_session` is `HttpOnly`, `Secure` and `SameSite=Lax`,
+  holds a random token, and the server stores only its hash. Every POST, PUT and DELETE must send the
+  session's CSRF token in the `X-CSRF-Token` header (sign-up, log-in and `GET /auth/session` return it).
+  Five wrong passwords lock the account for five minutes (429), and a wrong email and a wrong password
+  give the same answer. Every response is `Cache-Control: no-store`.
+- The web app must not put the CSRF token or any user data in a URL.
+
+| HTTP | `code` | When |
+|---|---|---|
+| 401 | `not_signed_in`, `bad_login`, `bad_key` | no session, wrong email or password, wrong service key |
+| 403 | `bad_csrf`, `bad_password` | the CSRF token is missing or wrong; the password for `DELETE /me` is wrong |
+| 409 | `email_taken` | sign-up with an email that already has an account |
+| 429 | `too_many_attempts` | too many wrong passwords |
+| 500 | `internal_error` | a crash; the message is always the same and shows nothing from inside |
+| 503 | `internal_off` | the `/internal` endpoints are switched off (no `INTERNAL_API_KEY`) |
 
 ## Endpoints for the web app
 
 | Method and path | Does | Body | Allowed when status is |
 |---|---|---|---|
-| `GET /health` | liveness | none | any |
+| `GET /health` | liveness (outside `/api/v1`) | none | any |
+| `GET /status` | which agents are real and which are stubs, and whether alerts reach people (no user data) | none | any |
+| `POST /auth/signup` | create an account and sign in (201) | `{"email", "password", "display_name"}` | none |
+| `POST /auth/login` | sign in | `{"email", "password"}` | none |
+| `POST /auth/logout` | end the session (204) | none | signed in |
+| `GET /auth/session` | who am I, plus the CSRF token | none | signed in |
 | `GET /trips` | the user's trips, newest first (the trip list screen) | none | any |
 | `POST /trips` | start a trip | none | none yet |
 | `GET /trips/{id}` | the TripView | none | any |
-| `GET /trips/{id}/events` | the event trail (why the app did what it did) | none | any |
-| `POST /trips/{id}/messages` | one chat message to Intake | `{"message": str}` | `intake` |
+| `GET /trips/{id}/events` | the event trail (why the app did what it did): `event_id`, `type`, `producer`, `created_at`, never the payloads | none | any |
+| `POST /trips/{id}/messages` | one chat message to Intake. The response is the TripView plus `intake`: `{reply, question, complete, has_booking, warnings}` | `{"message": str}` | `intake` |
 | `POST /trips/{id}/booking-email` | paste the booking email | `{"email_text": str}` | `intake`, `watching`, `awaiting_booking` |
 | `POST /trips/{id}/confirm` | the human-approval step | `{"confirmed_fields": [str], "corrections": {field: value}, "cancel": bool}` | `awaiting_confirmation` |
 | `POST /trips/{id}/replan` | plan again with fresh data | `{"reason": str}` (optional) | `plan_ready`, `escalated` |
@@ -89,9 +106,9 @@ where it lives). Never phone numbers or email addresses.
 
 | Method and path | Does | Body | Rules |
 |---|---|---|---|
-| `GET /me/profile` | name, fitness, experience, and up to 2 contacts | none | Contacts are `contact_ref`, `name` and a masked number (`***-**42`). The full number never leaves the server. |
-| `PUT /me/profile` | change the profile, including contacts | profile and contacts | This is the only place contacts change. An email or a chat message can never change them. Removing the last contact while a hike is `hike_active` or `overdue` is a 409. |
-| `DELETE /me` | delete the account and all its data | `{"password": str}` | See below. |
+| `GET /me/profile` | account, profile, and contacts | none | Each contact is `contact_id`, `role`, `name`, `relationship`, a masked `phone` (`***-**42`), a masked `email` (`s***@example.com`) and `informed`. The full number never leaves the server. |
+| `PUT /me/profile` | change the profile, including contacts | `{display_name, experience, fitness_level, recent_longest_miles, recent_climb_ft, contacts:[{contact_id?, role, name, relationship, phone, email, informed}]}` | A contact sent with its `contact_id` and no phone or email keeps the stored ones (the page only ever saw the masked version). A `contact_id` that is not the user's is a 422. At most 2 emergency contacts. This is the only place contacts change. An email or a chat message can never change them. Removing the last contact while a hike is `hike_active` or `overdue` is a 409. |
+| `DELETE /me` | delete the account and all its data (204) | `{"password": str}` | See below. |
 
 `DELETE /me` removes the user's trips, saved trip progress, watches, contacts, location data and
 alert history. It is a 409 while any of the user's trips is `hike_active` or `overdue`, because
@@ -104,14 +121,17 @@ orchestrator").
 
 ## Endpoints for the backend only (not for the web app)
 
-A scheduler or the monitor calls these. They need the service key in the `X-Internal-Key` header (Rodrigo adds `INTERNAL_API_KEY` to
-`.env.example`). Compare it in constant time and never log it. A user session cookie never works here.
+A scheduler or the monitor calls these. They need the service key in the `X-Internal-Key` header (`INTERNAL_API_KEY` in `.env.example`; without it these endpoints answer 503). Compare it in constant time and never log it. A user session cookie never works here.
 
 | Method and path | Does | Called by |
 |---|---|---|
 | `POST /internal/tick/availability` | one poll of the Availability Monitor; new openings reach the Notifier | scheduler, every few minutes |
 | `POST /internal/tick/checkins` | one tick of the Check-in timer; overdue hikes alert contacts | scheduler, every minute |
 | `POST /internal/events` | an `Event` envelope from a monitor running outside the graph | monitor |
+
+When the app runs with `SCHEDULER=on` (the default), it calls the first two itself, every minute for
+check-ins and every five minutes for availability, in two separate loops, so a slow availability poll
+can never delay a late-hiker tick. A tick that fails is logged and the loop goes on.
 
 Quiet hours never apply to late-hiker alerts, so `tick/checkins` must not be paused or delayed by them.
 
@@ -122,13 +142,15 @@ trip_id                 string
 status                  one of the 16 statuses (list below)
 updated_at              datetime
 allowed_actions         [string]   what the web app may offer now (table below)
-profile                 {user_ref, display_name, fitness_level, experience, contacts:[{contact_ref, name}]} | null
+profile                 UserProfile | null        (schemas/user_profile.py; no numbers, no contacts)
+emergency_contacts      [{contact_id, name}]       an ID and a name, never a number
 watch                   Watch | null              (schemas/watch.py)
 opening                 Opening | null            (schemas/opening.py, includes the booking link)
 pending_confirmation    {fields, source_text, unconfirmed, missing} | null
 reservation             Reservation | null        (schemas/reservation.py)
 plan                    HikePlan | null           (schemas/hike_plan.py)
-safety                  SafetyResult | null       (schemas/safety_result.py, includes warnings such as icy footing)
+safety                  SafetyResult | null       (schemas/safety_result.py)
+plan_notes              string | null             warnings for a plan that passed, in plain words (icy footing, storms after the hike). Show them beside the plan.
 review                  ReviewResult | null       (schemas/review_result.py)
 escalation              {reason, message, details, resume_to:[status], created_at} | null
 check_ins               {hike_ref: CheckIn}       (schemas/check_in.py)
@@ -148,7 +170,7 @@ per entry in `escalation.resume_to`.
 | `reading_email` | spinner (short) | `cancel` |
 | `awaiting_confirmation` | each field, its source text, tick boxes, inputs for `missing` | `confirm`, `cancel` |
 | `confirmed`, `planning`, `safety_check`, `review` | "planning your trip" progress (short) | `cancel` |
-| `plan_ready` | the plan, `safety.warnings`, the booking details | `start_hike`, `replan`, `finish`, `cancel` |
+| `plan_ready` | the plan, `plan_notes`, the booking details | `start_hike`, `replan`, `finish`, `cancel` |
 | `hike_active` | countdown to the planned return, "I'm back" | `check_in`, `extend_return` |
 | `overdue` | "you are overdue; your contacts will be told" (the app does not wait for the user) | `check_in`, `extend_return` |
 | `escalated` | `escalation.message` and its choices | `resolve_escalation`, `cancel` |
@@ -182,19 +204,11 @@ so a change cannot silently break the fake responses.
 3. **Updates:** polling `GET /trips/{id}` is enough for the demo.
 4. **Auth:** email and password, session cookie, `user_id` from the session only (see Conventions).
 
-## What changes in the orchestrator (Vidhatri, next PR)
+## What was built on the orchestrator side
 
-These are not built yet. The API cannot be built before them.
-
-- **Trips get an owner.** `TripRecord` and `create_trip` take a `user_id`; every lookup is "this
-  user's trip" and anything else is `unknown_trip`.
-- **Trips survive a restart.** Today they live in memory and only the graph state is in Postgres.
-  `GET /trips` needs a Postgres trip store.
-- **`delete_user(user_id)`** for `DELETE /me`: stops the watches, forgets the check-ins, deletes the
-  saved progress and the trips. It refuses while a hike is running.
-- **The profile is per user** (the store behind `/me/profile`), and Intake's port gets `user_id`.
-- Profile and Watch still use the orchestrator's own `Profile` until Intake (#29) maps onto the
-  shared `UserProfile`. The `profile` shape in the TripView will change then.
+Built in #41 and this PR: trips have an owner, trips are saved (memory and Postgres) and survive a
+restart, `delete_user`, and a per-user profile with contacts in a user store. The TripView `profile`
+is the shared `UserProfile`.
 
 ## Open questions
 
