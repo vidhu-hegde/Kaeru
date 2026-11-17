@@ -66,11 +66,12 @@ contact required, two at most · the trip name has no names, phone numbers or em
 - **Shared formats.** The profile, contacts and Watch are the shared `UserProfile`,
   `Contact` and `Watch` from `schemas/` (#4, schema 2.0.0), so every agent gets them exactly
   as defined there. Only `Question`, `Choice` and `IntakeResult` are Intake's own.
-- **Answers to numbers** for `UserProfile`: bounded ranges use the top of the range
-  (QUESTIONS.md Q14). Open-ended answers use the lower bound, the cautious side:
-  "More than 12 miles" → 12, "a big climb (more than 2,000 ft)" → 2,000. "Mostly flat" →
-  300 ft and "some small hills" → 800 ft. These only decide whether Safety's fitness band
-  steps up one place.
+- **Answers to numbers** for `UserProfile`: each range uses its **middle** ("2–5 miles" →
+  3.5, "a long climb" → 1,500 ft), and open-ended answers their lower bound ("More than 12
+  miles" → 12, "a big climb" → 2,000 ft). The top of the range overrated fitness (Supriya,
+  #29). The full list is in QUESTIONS.md Q14–Q15. These only decide whether Safety's fitness
+  band steps up one place; the review screen's band text matches Safety's `hike_step` for all
+  480 answer combinations.
 - **Data refresh:** the campground tables are read once and cached. After Hussain's weekly
   data refresh, restart the server or call `agents.intake.data.refresh()`, or new season
   dates won't be seen. Peak-season dates only cover one year (2027 now), so a date in
@@ -97,8 +98,6 @@ intake.forget("t-1")  # e.g. from delete_user
 - **User ID (#23):** the port is `handle(trip_id, message)`, but a profile belongs to a user and
   is reused across trips. Until the port has a user ID, Intake makes one from the trip
   (`u-<trip_id>`). `handle()` already accepts `user_id=` for when it does.
-- **Q15 numbers:** the climb values above should be added to QUESTIONS.md (Q15) so the doc
-  and the code match.
 
 ## Tests
 
