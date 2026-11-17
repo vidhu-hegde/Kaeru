@@ -79,6 +79,11 @@ class IntakeAgent(Protocol):
         when a trip ends and on `delete_user`. The return value is ignored."""
         ...
 
+    def forget_unfinished(self) -> int:
+        """Delete conversations the user started but never finished and has not touched for 30
+        days. The Orchestrator's daily housekeeping calls it. Returns how many were deleted."""
+        ...
+
 
 class AvailabilityMonitor(Protocol):
     def poll(self, watches: Sequence[Watch], now: datetime) -> list[Opening]: ...

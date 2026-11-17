@@ -16,7 +16,7 @@ from __future__ import annotations
 import threading
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import uuid4
 
@@ -403,6 +403,37 @@ class Orchestrator:
                 )
                 out.append(self.handle_event(event))
             return out
+
+    # ---- daily housekeeping (a scheduler calls this once a day) -------------------------
+    def expire_watches(self) -> list[str]:
+        """End the trips whose watch can never match any more: the last day wanted has passed and
+        nothing opened up. The trip becomes `cancelled`, which also deletes what Intake saved
+        about it (CLAUDE.md: delete personal data after the trip). One day of margin, because the
+        campground's date can be a day behind UTC. Returns the ended trip IDs."""
+        with self._lock:
+            today = self.clock().date() - timedelta(days=1)
+            ended = []
+            for trip in list(self.trips.values()):
+                if (
+                    trip.status == S.WATCHING
+                    and trip.watch is not None
+                    and trip.watch.end_date < today
+                ):
+                    self._set(trip, S.CANCELLED)
+                    self._cleanup(trip)
+                    self._touch(trip)
+                    ended.append(trip.trip_id)
+            return ended
+
+    def housekeeping(self) -> dict[str, int]:
+        """Once a day: end expired watches, and delete Intake chats nobody finished in 30 days.
+        One failing step never stops the other."""
+        done = {"watches_ended": 0, "chats_deleted": 0}
+        try:
+            done["watches_ended"] = len(self.expire_watches())
+        finally:
+            done["chats_deleted"] = int(self.agents.intake.forget_unfinished() or 0)
+        return done
 
     # ---- booking email -> plan (orchestrated half) -----------------------------------
     def submit_booking_email(self, trip_id: str, email_text: str) -> TripRecord:

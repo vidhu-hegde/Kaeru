@@ -23,7 +23,14 @@ STRUCTURED_OUTPUT_TOOL = "emit_result"
 # MCP tools from tools/TOOLS.md that the Planner may call. The numbers come from these, never
 # from the LLM. get_conditions and weather_window_score are the Conditions agent's.
 PLANNER_TOOLS = frozenset(
-    {"list_trails", "hike_times", "sun_times", "daylight_left", "driving_time"}
+    {
+        "list_trails",
+        "hike_times",
+        "sun_times",
+        "daylight_left",
+        "driving_time",
+        "weather_window_score",
+    }
 )
 
 

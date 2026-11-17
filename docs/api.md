@@ -133,6 +133,11 @@ When the app runs with `SCHEDULER=on` (the default), it calls the first two itse
 check-ins and every five minutes for availability, in two separate loops, so a slow availability poll
 can never delay a late-hiker tick. A tick that fails is logged and the loop goes on.
 
+A third loop runs **once a day** (housekeeping, no web endpoint): it ends the trips whose watch has run
+out (the last day wanted passed, with a day of margin; the trip becomes `cancelled`) and asks Intake
+to delete chats nobody finished in 30 days. Both exist so that personal data does not stay when no
+trip end ever comes (CLAUDE.md: delete it after the trip).
+
 Quiet hours never apply to late-hiker alerts, so `tick/checkins` must not be paused or delayed by them.
 
 **Deploying (Render, Railway):**
