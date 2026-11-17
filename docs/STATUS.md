@@ -27,8 +27,9 @@ One line per phase per workstream: date, phase, state, evidence.
 | 2026-11-11 | 2 Campground data | done | #2 merged: 4 campgrounds, 841 campsites, `data/clean/data_quality.md` |
 | 2026-11-12 | 3 Clean data and gaps | done | #2 and #8 merged: NPS fees, booking links, closures, stay limits with 2027 peak dates; `sources.csv` |
 | 2026-11-12 | 5 30 curated trails | done | #7 and #8 merged: `trails.csv`, `trails.geojson`, `trails_quality.md`; `python -m pytest tests/hussain` green (52) |
-| 2026-11-12 | 6 MCP server with stub tools | done (server in review) | spec #17 and placeholders #25 merged; real trail data in placeholders #30; MCP server `python -m tools.server` with stdio test |
-| 2026-11-12 | 4 Campground IDs with Monitor | waiting | needs Francesca's availability check |
+| 2026-11-12 | 6 MCP server with stub tools | done | spec #17, placeholders #25 and #30, MCP server #31 merged (`python -m tools.server`) |
+| 2026-11-13 | 4 Campground IDs with Monitor | checked; done when #38 merges | Francesca's probe: all 4 IDs answer; 24/24 sample sites match `campsites.csv`; Upper Pines 235 sites both |
+| 2026-11-14 | 7 Real math tools | done (in review) | `tools/real.py`: Tobler, NOAA sun, driving table; `python -m pytest tests/hussain` green (100); sun = USNO on 10/10 dates |
 
 ## Safety and ethics (Supriya)
 
