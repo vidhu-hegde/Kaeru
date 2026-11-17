@@ -191,3 +191,14 @@ def plain(text: Any) -> str:
 
 def nights(n: Any) -> str:
     return f"{n} night" if str(n) == "1" else f"{n} nights"
+
+
+def us_phone(text: str) -> str | None:
+    """'(607) 555-0123' or '6075550123' -> '+16075550123', the form the API stores (US mobile
+    numbers only in v1, same rule as Intake). None when it isn't a US number."""
+    digits = "".join(ch for ch in str(text) if ch.isdigit())
+    if len(digits) == 11 and digits.startswith("1"):
+        digits = digits[1:]
+    if len(digits) != 10 or digits[0] in "01" or digits[3] in "01":
+        return None
+    return "+1" + digits

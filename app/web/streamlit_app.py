@@ -47,6 +47,7 @@ from app.web.format import (
     plain,
     status_label,
     trip_title,
+    us_phone,
 )
 
 API_URL = os.environ.get("API_URL", "http://localhost:8000")
@@ -554,6 +555,7 @@ def profile_page() -> None:
             "server and are only shown masked. Leave a number empty to keep the saved one."
         )
         new_contacts = []
+        bad_phones: list[str] = []
         rel_keys = list(RELATIONSHIPS)
         for i in range(2):
             old = emergency[i] if i < len(emergency) else {}
@@ -582,6 +584,9 @@ def profile_page() -> None:
                     value=bool(old.get("informed")),
                     key=f"c{i}_inf",
                 )
+                typed_phone = phone.strip()
+                if typed_phone and us_phone(typed_phone) is None:
+                    bad_phones.append(f"Contact {i + 1}")
                 if c_name.strip():
                     new_contacts.append(
                         {
@@ -589,7 +594,7 @@ def profile_page() -> None:
                             "role": "emergency",
                             "name": c_name.strip(),
                             "relationship": rel,
-                            "phone": phone.strip() or None,
+                            "phone": us_phone(typed_phone) if typed_phone else None,
                             "email": email.strip() or None,
                             "informed": informed,
                         }
@@ -600,7 +605,13 @@ def profile_page() -> None:
                 new_contacts.append(
                     {"contact_id": c["contact_id"], "role": "self", "name": c["name"]}
                 )
-        if st.form_submit_button("Save", type="primary"):
+        saved = st.form_submit_button("Save", type="primary")
+        if saved and bad_phones:
+            st.error(
+                f"{', '.join(bad_phones)}: that doesn't look like a US mobile number. "
+                "Please type 10 digits, like 607 555 0123."
+            )
+        elif saved:
             body = {
                 "display_name": name.strip() or "Hiker",
                 "experience": experience,

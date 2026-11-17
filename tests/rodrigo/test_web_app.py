@@ -23,6 +23,7 @@ from app.web.format import (
     open_check_in,
     plain,
     status_label,
+    us_phone,
 )
 from orchestrator import Orchestrator, fakes, make_stub_agents
 from orchestrator.stubs import StubMonitor
@@ -283,3 +284,11 @@ def test_intake_page_picks_up_the_current_question():
     at = page(c, page="trip", trip_id=tid)
     assert "Which park" in at.chat_message[0].markdown[0].value
     assert "can't be changed" not in at.chat_message[0].markdown[0].value
+
+
+def test_phone_numbers_are_sent_the_way_the_api_stores_them():
+    assert us_phone("6073316034") == "+16073316034"
+    assert us_phone("(607) 331-6034") == "+16073316034"
+    assert us_phone("+1 607 331 6034") == "+16073316034"
+    assert us_phone("12345") is None
+    assert us_phone("044 20 7946 0958") is None
