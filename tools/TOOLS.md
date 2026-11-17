@@ -1,7 +1,7 @@
 # MCP tools
 
 **Owner:** Hussain Al Shabib · **Workstream:** Data and tools
-**Status:** Reviewed by Vidhatri and Supriya on #17; updated with their answers (see [What changed](#what-changed)).
+**Status:** Tools 1–4 and 7 are **real** (Nov 14, `tools/real.py`). Tools 5–6 come with the Conditions agent (Nov 20).
 
 The Trip Planner, Safety checker and Conditions agent get every number from these tools,
 never from an LLM (CLAUDE.md). This file is the agreement on **tool names, inputs and outputs**.
@@ -9,7 +9,7 @@ never from an LLM (CLAUDE.md). This file is the agreement on **tool names, input
 | When | What |
 |---|---|
 | **Fri Nov 13** | **Placeholder versions**: same names, inputs and output models, returning fixed sample answers, so the Planner can be built now. |
-| **Tue Nov 17** | **Real versions** of tools 1–4 and 7 (trails, hike time, sun times, daylight, driving time), with tests. |
+| **Tue Nov 17** | **Real versions** of tools 1–4 and 7 (trails, hike time, sun times, daylight, driving time), with tests. **Done Nov 14.** |
 | **Fri Nov 20** | **Real versions** of tools 5–6 (conditions, weather window), with the Conditions agent. |
 
 Switching from placeholder to real needs **no change** in the code that calls the tools.
@@ -135,7 +135,12 @@ Planner copies its numbers from this one tool and the Reviewer can re-run it wit
 1. **Moving time:** Tobler's hiking function, `speed (km/h) = 6 × exp(−3.5 × |slope + 0.05|)`,
    on every 30 m step of the trail's USGS elevation profile. Steep steps count as slower, and
    gentle downhill as slightly faster. For out-and-back trails, the profile is walked out and back.
-   The total is multiplied by `pace_factor`.
+   The total is multiplied by the **trail factor 1.4** and by `pace_factor`.
+   - **Why 1.4:** Tobler's speeds are for steady walking; real trails add stairs, rough footing,
+     crowds and stops. Calibrated on the NPS published times for 24 of our trails: with 1.4,
+     21 of 24 fall within the NPS range (±10%), versus 13 of 24 with no factor. All the misses
+     without it were **too fast**, the unsafe direction for the daylight rule and check-in. The
+     test `test_hike_times_match_nps_published_times` fails if a change breaks this.
 2. **Winter access walk:** if `start_time` falls in the trail's `access_extra_months`, the access
    walk (e.g. Mariposa Grove, 2 mi each way, 500 ft up on the way in) is added to the distance,
    climb and moving time, also with Tobler.
@@ -172,7 +177,9 @@ Planner copies its numbers from this one tool and the Reviewer can re-run it wit
 ### 3. `sun_times(park_code, date) -> SunTimes`
 
 `sunrise`, `sunset` (timezone-aware) and `daylight_minutes`, calculated by code (solar position,
-NOAA method; no web call). Source: `mcp:sun_times (solar position)`.
+NOAA method; no web call). Source: `mcp:sun_times (solar position)`. Matches the US Naval
+Observatory to the minute on all 10 test dates. It's the astronomical sunset: in Yosemite
+Valley the sun goes behind the walls earlier.
 
 ### 4. `daylight_left(park_code, date, time) -> DaylightLeft`
 
@@ -222,7 +229,10 @@ If the score is high but Safety flags the hike, Safety wins.
 ### 7. `driving_time(trail_id, campground_id=None, from_trail_id=None) -> DrivingTime`
 
 `minutes` and `miles` of driving to the trailhead of `trail_id`, from OpenRouteService
-`driving-car`. Give **exactly one** starting point:
+`driving-car` (read from `data/clean/driving_times.csv`, built by `scripts/build_driving_times.py`).
+**Fallback:** OpenRouteService's road graph leaves out Glacier Point Road (closed for winter when
+the graph was built), so the 84 legs to or from Sentinel Dome, Taft Point and Dewey Point come
+from **OSRM** (same OpenStreetMap roads). Each answer's `source` says which. Give **exactly one** starting point:
 
 - `campground_id`: the **booked campground** (first hike of the day), or
 - `from_trail_id`: the **previous hike's trailhead** (2nd and 3rd hikes of the day; Sahana, #17).
@@ -240,8 +250,17 @@ Pines → an Acadia trail) is rejected with a plain error.
 
 - The Planner calls it once per leg (camp → hike 1 → hike 2 …), and the Reviewer re-runs the same
   legs. There's no return-to-camp leg unless the Planner asks for one.
-- **Placeholder (until Nov 17):** covers **campground → trailhead and trailhead → trailhead** with
-  the same fixed sample numbers (15 min, 6.0 mi; 0 for the same trailhead).
+- Happy Isles (the Mist Trail trailheads) is closed to private cars, so the drive goes to the
+  nearest road point. The walk from there (0.94 mi each way, measured with OpenRouteService
+  foot-hiking) is added by `hike_times` all year, through `access_extra` (Sahana, #42).
+
+### How the real tools were checked (known correct answers)
+
+| Tool | Checked against | Result |
+|---|---|---|
+| `hike_times` | Tobler's formula on slopes with exact answers; NPS published hike times for 24 trails | exact; 21 of 24 within the NPS range |
+| `sun_times`, `daylight_left` | US Naval Observatory sunrise and sunset, both parks, 5 dates incl. solstice, equinoxes and the DST change (`tests/hussain/fixtures/usno_sun_times.json`) | all 10 within 0 minutes |
+| `driving_time` | every leg present (480); Glacier Point Road trailheads about an hour from the Valley (NPS) | all pairs present; 68 min Upper Pines → Sentinel Dome |
 
 ## Open questions
 

@@ -38,11 +38,19 @@ class HourlyWeather(Part):
     precip_chance_pct: int = Field(ge=0, le=100)
     thunder_chance_pct: int = Field(ge=0, le=100)
     wind_mph: float = Field(ge=0)
+    # Strongest gust that hour (NWS `windGust`). Optional: NWS often has no value, and then it
+    # stays None (never 0, which would read as "calm"). Safety's wind rule uses it when present.
+    gust_mph: float | None = Field(default=None, ge=0)
 
     @model_validator(mode="after")
     def _on_the_hour(self) -> HourlyWeather:
         if (self.time.minute, self.time.second, self.time.microsecond) != (0, 0, 0):
             raise ValueError("hourly time must be the start of an hour")
+        if self.gust_mph is not None and self.gust_mph < self.wind_mph:
+            raise ValueError(
+                "gust_mph is below wind_mph: a gust is at least the steady wind "
+                "(check the units); leave gust_mph empty if the source has no gust"
+            )
         return self
 
 
