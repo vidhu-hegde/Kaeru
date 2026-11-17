@@ -7,8 +7,8 @@ contacted anyone else" said, no links, no claim that anyone was contacted, at mo
 characters. Otherwise the fixed template from messages.py goes out.
 
 The alert is never skipped and never waits long for the model: the call gets at most
-`deadline_s` seconds (default 10), then the template is sent (CLAUDE.md: the late-hiker alert
-does not wait).
+`deadline_s` seconds (default 5, since contacts are written one after another), then the
+template is sent (CLAUDE.md: the late-hiker alert does not wait).
 
 Prompt: prompts/late_hiker_alert_v1.md. The model sees the plan details below, never the
 contact's phone number or any location.
@@ -22,6 +22,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Any, Protocol
 
 from agents.safety.text_guard import check_text, choose, load_prompt
+from llm.untrusted import untrusted
 
 from . import messages
 
@@ -56,8 +57,9 @@ def user_message(
             f"to {messages.clock(off_route_until.astimezone(tz))}"
         )
     return (
-        f"Contact's first name: {contact_name}\n"
-        f"Hiker's name: {details.hiker_name}\n"
+        # Names are typed by users: wrapped as data so they can't act as instructions.
+        f"Contact's first name: {untrusted('contact_name', contact_name, 100)}\n"
+        f"Hiker's name: {untrusted('hiker_name', details.hiker_name, 100)}\n"
         f"Trail: {details.trail_name}, {details.park_name}\n"
         f"Started: {messages.clock(details.start_time)} from {details.trailhead}\n"
         f"Planned to be back by: {messages.clock(expected)} on {messages.day(expected)}\n"
@@ -71,7 +73,7 @@ class AIAlertWriter:
     `CheckInMonitor(notifier, store, alert_writer=AIAlertWriter(runner))`
     """
 
-    def __init__(self, runner: RunnerLike | None, deadline_s: float = 10.0) -> None:
+    def __init__(self, runner: RunnerLike | None, deadline_s: float = 5.0) -> None:
         self.runner = runner
         self.deadline_s = deadline_s
 

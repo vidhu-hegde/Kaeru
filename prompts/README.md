@@ -27,8 +27,10 @@ section. Without a runner (or when the model fails), the fixed templates are use
 ## The code check (`agents/safety/text_guard.py`)
 
 It rejects an answer that:
-- uses a **number or time not in the facts** it was given (CLAUDE.md: numbers come from code);
-- **claims someone was contacted or notified** (the app never contacts rescue);
+- uses a **number or time not in the facts** it was given (CLAUDE.md: numbers come from code).
+  Times are compared with their am/pm, and number words ("twelve", "noon") count too;
+- **claims someone was contacted, notified or informed** ("we've notified", "rescue was
+  contacted"); saying nobody was contacted is fine;
 - contains a **link** (links are built by code from IDs);
 - is **too long**, or leaves out a **required fact** (e.g. the planned return time in an alert).
 

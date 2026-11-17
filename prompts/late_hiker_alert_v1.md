@@ -43,8 +43,8 @@ Rules you must follow:
 ## User (template)
 
 ```
-Contact's first name: {contact_name}
-Hiker's name: {hiker_name}
+Contact's first name: <untrusted_contact_name>{contact_name}</untrusted_contact_name>
+Hiker's name: <untrusted_hiker_name>{hiker_name}</untrusted_hiker_name>
 Trail: {trail_name}, {park_name}
 Started: {start_time} from {trailhead}
 Planned to be back by: {expected_return} on {day}

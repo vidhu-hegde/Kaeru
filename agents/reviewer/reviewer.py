@@ -7,7 +7,8 @@ the plan back to the Planner at most 3 times, then shows the user what is still 
 
 These are code checks: exact, repeatable and testable. The optional LLM check (problems code
 can't see, e.g. gear that doesn't fit the weather) is in ai_check.py: `review_with_ai` runs
-these checks first and can only add reasons to send the plan back.
+these checks first; the AI's points become `Review.notes` beside the plan and never send it
+back.
 
 Inputs are read by field name, using the shared formats in schemas/ (HikePlan, Reservation,
 SafetyResult), so the real Pydantic objects work directly.
@@ -152,6 +153,8 @@ class Review:
     verdict: Literal["pass", "send_back"]
     issues: tuple[Issue, ...] = field(default_factory=tuple)
     round: int = 1
+    # Points from the AI check (ai_check.py), shown beside the plan. Never change the verdict.
+    notes: tuple[str, ...] = field(default_factory=tuple)
 
     @property
     def check_ids(self) -> list[str]:

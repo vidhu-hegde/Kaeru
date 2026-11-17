@@ -131,7 +131,8 @@ Result: **10 of 10 correct, 0 false alerts.**
 - **AI-written alert:** `CheckInMonitor(notifier, store, alert_writer=AIAlertWriter(runner))`
   lets the shared LLM runner word the alert (`ai_alert.py`, prompt
   `prompts/late_hiker_alert_v1.md`). The answer is used only if it passes the text guard
-  (same times, all key facts, "has not contacted anyone else", no links, at most 480
-  characters). On any failure, or after 10 seconds, the fixed template in `messages.py` goes
-  out, so the alert is never skipped or held up by the model. The default is still the
-  template.
+  (same times with the same am/pm, no number words that aren't in the facts, all key facts,
+  "has not contacted anyone else", no claim that anyone was contacted, no links, at most 480
+  characters). The names people type are wrapped as data (`llm.untrusted`). On any failure,
+  or after 5 seconds per contact, the fixed template in `messages.py` goes out, so the alert
+  is never skipped or held up long by the model. The default is still the template.

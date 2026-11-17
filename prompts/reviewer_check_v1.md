@@ -7,15 +7,17 @@ the answer comes back through the runner's structured-output tool, then `parse_r
 **Job:** after the Reviewer's code checks pass, read the plan as a person would and point out
 problems code can't see: a reason that contradicts the numbers, a gear list that doesn't match the
 weather, a confusing order of hikes. The model **only lists problems**. It never rewrites the plan
-(proposal: "sends work back; never fixes it itself").
+(proposal: "never fixes it itself"). Its points are shown to the hiker as **notes beside the
+plan**; they never send the plan back (the Planner couldn't act on them, #51 review).
 
 **Settings:** from `llm/policy.py`. The answer must match the format below (sent through the
 runner's result tool).
 
 **Guard (code, after the call):** the JSON is parsed and checked. Anything that isn't valid JSON in
 this format is ignored, and the code-check result stands. Every number quoted in a problem must
-appear in the plan. The model can only **add** reasons to send a plan back; it can never turn a
-"send back" into a "pass", and it can never override a safety flag.
+appear in the plan, and each point must pass `check_text` (no links, no made-up times, no "someone
+was contacted"). The verdict always comes from the code checks: the model can never pass a plan,
+send one back, or override a safety flag.
 
 **Context:** the plan (trail names, times, distances, reasons, gear) and the conditions summary.
 Never the user's contacts or location.

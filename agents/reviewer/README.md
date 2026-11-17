@@ -74,12 +74,14 @@ formats.
 ## AI review (`ai_check.py`)
 
 `review_with_ai(plan, reservation, safety, trails, round, runner=..., notes=...)` runs the
-code checks above first. Only if they all pass, and only in round 1, it asks the shared LLM
-runner (`llm/`, agent `reviewer`, prompt `prompts/reviewer_check_v1.md`) for problems code
-can't see, such as gear that doesn't fit the weather. Each problem becomes an `ai_review`
-issue. The AI can only **add** reasons to send a plan back: it never passes a plan the code
-sent back, and problems that quote a number not in the plan, or a bad answer format, are
-ignored. Asking only in round 1 means an AI note can use at most one send-back.
+code checks above first. Only if they all pass, it asks the shared LLM runner (`llm/`, agent
+`reviewer`, prompt `prompts/reviewer_check_v1.md`) for problems code can't see, such as gear
+that doesn't fit the weather. Its points go into `Review.notes`, shown **beside** the plan.
+They **never send the plan back**: the Planner's gear and times come from code, so it couldn't
+act on them, and the Orchestrator's loop guard would stop the trip as "no progress" (#51
+review). The verdict always comes from the code checks. Points that quote a number not in the
+plan, contain a link or a made-up time, or claim someone was contacted are dropped, and so is
+a badly formatted answer.
 
 ## Not done yet
 

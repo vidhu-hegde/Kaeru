@@ -1,16 +1,15 @@
 """The Reviewer's AI check, through the shared LLM runner (llm/).
 
 After the code checks pass, the model reads the plan as a person would and lists problems code
-can't see (gear that doesn't fit the weather, a confusing order of hikes). It can only ADD
-reasons to send the plan back: it never passes a plan the code sent back, never fixes the plan,
-and never overrides a safety flag.
+can't see (gear that doesn't fit the weather, a confusing order of hikes). Its points become
+NOTES shown beside the plan (`Review.notes`). They never send the plan back: the Planner's gear
+and times come from code, so it couldn't act on them, and the Orchestrator's loop guard would
+stop the trip as "no progress" (Francesca and Vidhatri, #51). The AI never passes a plan the
+code sent back, never fixes the plan and never overrides a safety flag.
 
-Guard (code): the answer must match the format, and every number in a problem must appear in
-the plan (agents/safety/text_guard.py `parse_reviewer_problems`). Anything else is ignored and
-the code result stands.
-
-The AI is asked only in round 1. If its point can't be fixed, round 2 is code-only, so an AI
-note can use at most one send-back and can never trap a plan in the loop.
+Guard (code): the answer must match the format, every number in a point must appear in the plan
+(`parse_reviewer_problems`), and each point must pass `check_text` (no links, no made-up times,
+no "someone was contacted"). Anything else is dropped and the code result stands.
 
 Prompt: prompts/reviewer_check_v1.md. The model sees trail names, times, distances, gear and the
 notes the user will see; never contacts, phone numbers or location.
@@ -20,15 +19,15 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from typing import Any, Protocol
 
 from pydantic import BaseModel, Field
 
-from agents.safety.text_guard import load_prompt, parse_reviewer_problems
+from agents.safety.text_guard import check_text, load_prompt, parse_reviewer_problems
 
 from .reviewer import (
     HikePlanLike,
-    Issue,
     ReservationLike,
     Review,
     SafetyResultLike,
@@ -38,8 +37,8 @@ from .reviewer import (
 
 AGENT = "reviewer"  # llm/policy.py: Sonnet, no tools
 PROMPT = "reviewer_check_v1"
-CHECK_ID = "ai_review"
-MAX_AI_ISSUES = 5
+MAX_AI_NOTES = 5
+MAX_NOTE_CHARS = 300
 
 
 class RunnerLike(Protocol):
@@ -84,13 +83,13 @@ def user_message(plan: HikePlanLike, reservation: ReservationLike, notes: str) -
     )
 
 
-def ai_issues(
+def ai_notes(
     plan: HikePlanLike,
     reservation: ReservationLike,
     runner: RunnerLike,
     notes: str = "",
-) -> tuple[Issue, ...]:
-    """Problems from the model that passed the guard. Empty on any model problem."""
+) -> tuple[str, ...]:
+    """Points from the model that passed the guard. Empty on any model problem."""
     user = user_message(plan, reservation, notes)
     try:
         result = runner.run(
@@ -107,10 +106,12 @@ def ai_issues(
     problems = parse_reviewer_problems(json.dumps(result.parsed.model_dump()), user)
     if not problems:
         return ()
-    return tuple(
-        Issue(CHECK_ID, f"{p['what']} ({p['where']})" if p["where"] else p["what"])
-        for p in problems[:MAX_AI_ISSUES]
-    )
+    out = []
+    for p in problems:
+        note = f"{p['what']} ({p['where']})" if p["where"] else p["what"]
+        if check_text(note, user, max_chars=MAX_NOTE_CHARS).ok:
+            out.append(note)
+    return tuple(out[:MAX_AI_NOTES])
 
 
 def review_with_ai(
@@ -123,15 +124,14 @@ def review_with_ai(
     runner: RunnerLike | None = None,
     notes: str | Sequence[str] = "",
 ) -> Review:
-    """`review()`, plus the AI check when the code checks pass in round 1.
+    """`review()`, plus the AI's points as notes when the code checks pass.
 
-    `notes` is what the hiker will see next to the plan (conditions summary, safety warnings).
+    The verdict always comes from the code checks. `notes` is what the hiker will see next to
+    the plan (conditions summary, safety warnings), so the AI doesn't repeat it.
     """
     result = review(plan, reservation, safety, trails, round)
-    if runner is None or result.verdict != "pass" or round != 1:
+    if runner is None or result.verdict != "pass":
         return result
     text = notes if isinstance(notes, str) else "\n".join(notes)
-    issues = ai_issues(plan, reservation, runner, text)
-    if not issues:
-        return result
-    return Review("send_back", issues, round)
+    found = ai_notes(plan, reservation, runner, text)
+    return replace(result, notes=found) if found else result
