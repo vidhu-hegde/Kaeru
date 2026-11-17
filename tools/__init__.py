@@ -11,9 +11,9 @@ How other code uses them:
 `call_tool` checks the arguments against the input model first (unknown fields, naive times,
 pace range, bad IDs all fail with a plain message) and returns the output model as JSON data.
 
-Right now these are the PLACEHOLDER versions (source "mcp:placeholder"): the trail data is real,
-times, sun and driving are samples (see tools/placeholders.py). The real versions replace them
-behind the same names, so nothing that calls `call_tool` has to change.
+These are the REAL tools (tools/real.py): every number is measured or calculated by code, and
+each answer's provenance says how (e.g. "mcp:hike_times (Tobler)"). They replaced the placeholders
+behind the same names, so nothing that calls `call_tool` had to change.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ from typing import Any
 
 from pydantic import BaseModel, ValidationError
 
-from . import placeholders as impl
+from . import real as impl
 from .models import (
     DaylightLeftInput,
     DrivingTimeInput,
@@ -31,10 +31,9 @@ from .models import (
     ListTrailsInput,
     SunTimesInput,
 )
-from .placeholders import ToolError
+from .trail_data import ToolError
 
-# Becomes "real" when the measured versions land (TOOLS.md timeline).
-MODE = "placeholder"
+MODE = "real"  # the placeholders (fixed sample numbers) were replaced on Nov 14
 
 _TOOLS: dict[str, tuple[type[BaseModel], Callable[..., Any], str]] = {
     "list_trails": (

@@ -33,8 +33,8 @@ def conditions(**changes):
 # ---- hourly weather ------------------------------------------------------
 
 
-def test_version_is_2_1_0():
-    assert schemas.SCHEMA_VERSION == "2.1.0"
+def test_version_is_at_least_2_1_0():
+    assert schemas.SCHEMA_VERSION >= "2.1.0"  # the 2.1.0 formats are still there
 
 
 def test_conditions_with_hourly_values_validates():

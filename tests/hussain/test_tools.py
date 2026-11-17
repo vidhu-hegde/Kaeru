@@ -1,4 +1,4 @@
-"""Placeholder tools (tools/TOOLS.md): right names, shapes, provenance and input checks. Offline."""
+"""The Planner tools (tools/TOOLS.md): names, shapes, provenance and input checks. Offline."""
 
 import json
 from datetime import datetime, timedelta
@@ -19,7 +19,7 @@ PLANNER_TOOLS = {
 def test_tool_names_match_the_planner_allow_list() -> None:
     # Same set as PLANNER_TOOLS in llm/policy.py (#23).
     assert set(TOOL_SPECS) == PLANNER_TOOLS
-    assert MODE == "placeholder"
+    assert MODE == "real"
 
 
 def test_specs_are_valid_json_schemas_for_the_runner() -> None:
@@ -30,7 +30,7 @@ def test_specs_are_valid_json_schemas_for_the_runner() -> None:
         json.dumps(schema)  # must be plain JSON
 
 
-def test_every_answer_is_marked_placeholder() -> None:
+def test_every_answer_says_which_tool_made_it() -> None:
     answers = [
         *call_tool("list_trails", {"park_code": "yose"}),
         call_tool(
@@ -51,7 +51,8 @@ def test_every_answer_is_marked_placeholder() -> None:
         ),
     ]
     for answer in answers:
-        assert answer["provenance"]["source"] == "mcp:placeholder"
+        assert answer["provenance"]["source"].startswith("mcp:")
+        assert "placeholder" not in answer["provenance"]["source"]
         assert answer["provenance"]["fetched_at"]
 
 
@@ -62,7 +63,9 @@ def test_list_trails_uses_the_real_trail_list() -> None:
     assert all(t["trail_id"].startswith("yose-") for t in yose)
     assert yose[0]["open_on_date"] is None  # no date given
     dated = call_tool("list_trails", {"park_code": "acad", "date": "2027-07-04"})
-    assert all(t["open_on_date"] is True and t["access_extra_on_date"] for t in dated)
+    falcon_closures = {"acad-precipice", "acad-flying-mountain"}
+    assert all(t["access_extra_on_date"] for t in dated)
+    assert {t["trail_id"] for t in dated if not t["open_on_date"]} == falcon_closures
 
 
 def test_hike_times_maps_onto_hike_and_adds_up() -> None:
@@ -121,9 +124,10 @@ def test_daylight_left_can_be_negative_after_sunset() -> None:
         {
             "park_code": "yose",
             "date": "2027-06-12",
-            "time": "2027-06-12T18:00:00-07:00",
+            "time": "2027-06-12T21:21:00-07:00",
         },
     )
+    # Yosemite sunset on Jun 12, 2027 is 20:21, so 21:21 is 60 min after.
     assert out["minutes_left"] == -60
 
 
@@ -176,7 +180,7 @@ def test_bad_input_fails_with_a_plain_message(
         call_tool(name, arguments)
 
 
-# ---------- real trail data in the placeholders (Sahana and Vidhatri on #25) ----------
+# ---------- real trail data (Sahana and Vidhatri on #25) ----------
 
 
 def _by_id(trails: list[dict]) -> dict[str, dict]:
@@ -219,10 +223,25 @@ def test_on_date_answers_use_safetys_season_rule() -> None:
     # May is an "uncertain" month for Glacier Point Road: counted as closed, like Safety does.
     may = _by_id(call_tool("list_trails", {"park_code": "yose", "date": "2027-05-15"}))
     assert may["yose-sentinel-dome"]["open_on_date"] is False
-    # Open but outside NPS's recommended seasons: Precipice in July.
+    # Falcon nesting closures: Precipice and the Valley Cove part of Flying Mountain are
+    # closed in July (and August counts as closed until NPS announces the reopening).
     july = _by_id(call_tool("list_trails", {"park_code": "acad", "date": "2027-07-04"}))
-    assert july["acad-precipice"]["open_on_date"] is True
-    assert july["acad-precipice"]["recommended_on_date"] is False
+    august = _by_id(
+        call_tool("list_trails", {"park_code": "acad", "date": "2027-08-10"})
+    )
+    september = _by_id(
+        call_tool("list_trails", {"park_code": "acad", "date": "2027-09-10"})
+    )
+    for tid in ("acad-precipice", "acad-flying-mountain"):
+        assert july[tid]["open_on_date"] is False, tid
+        assert august[tid]["open_on_date"] is False, tid
+        assert september[tid]["open_on_date"] is True, tid
+    # Open but outside NPS's recommended seasons: Beehive in January.
+    january = _by_id(
+        call_tool("list_trails", {"park_code": "acad", "date": "2027-01-10"})
+    )
+    assert january["acad-beehive"]["open_on_date"] is True
+    assert january["acad-beehive"]["recommended_on_date"] is False
 
 
 def test_hike_times_adds_the_winter_access_walk_and_name() -> None:

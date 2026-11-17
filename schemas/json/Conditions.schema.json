@@ -98,6 +98,19 @@
       "additionalProperties": false,
       "description": "Raw forecast values for one hour. Safety's storm, heat and wind rules check these.",
       "properties": {
+        "gust_mph": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gust Mph"
+        },
         "precip_chance_pct": {
           "maximum": 100,
           "minimum": 0,
@@ -231,8 +244,8 @@
       "$ref": "#/$defs/Provenance"
     },
     "schema_version": {
-      "const": "2.1.0",
-      "default": "2.1.0",
+      "const": "2.2.0",
+      "default": "2.2.0",
       "title": "Schema Version",
       "type": "string"
     },
