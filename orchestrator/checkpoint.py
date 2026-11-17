@@ -25,9 +25,7 @@ def _allowed() -> list[tuple[str, str]]:
     allowed += [
         (cls.__module__, cls.__name__)
         for cls in (
-            models.Contact,
-            models.Profile,
-            models.IntakeResult,
+            models.ContactRef,
             models.PendingConfirmation,
             models.Escalation,
             Step,

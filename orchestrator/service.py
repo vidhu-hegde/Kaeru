@@ -24,7 +24,8 @@ from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.errors import GraphRecursionError
 from langgraph.types import Command
 
-from schemas import Event, HikePlan, Opening
+from agents.intake.models import IntakeResult
+from schemas import Contact, Event, HikePlan, Opening, UserProfile
 
 from . import guard
 from .agents import Agents, AvailabilityBlocked
@@ -37,12 +38,16 @@ from .events import (
     plan_revision_of,
 )
 from .graph import PlanningGraph
-from .models import IntakeResult
+from .models import ContactRef
 from .state import PlanningState, TripRecord
 from .status import TERMINAL, TripStatus, assert_transition
+from .stores import InMemoryTripStore, InMemoryUserStore, TripStore, UserStore
 
 S = TripStatus
 Clock = Callable[[], datetime]
+
+MAX_EMERGENCY_CONTACTS = 2  # proposal; the Check-in Monitor enforces the same limit
+HIKING = (S.HIKE_ACTIVE, S.OVERDUE)  # a hike is running: the timer needs its contacts
 
 PARK_NAME = {"yose": "Yosemite National Park", "acad": "Acadia National Park"}
 
@@ -72,6 +77,15 @@ def _utcnow() -> datetime:
     return datetime.now(UTC)
 
 
+def _emergency_refs(contacts: Sequence[Contact]) -> tuple[ContactRef, ...]:
+    """Only an ID and a name: the phone number stays in the user store."""
+    return tuple(
+        ContactRef(contact_id=c.contact_id, name=c.name)
+        for c in contacts
+        if c.role == "emergency"
+    )
+
+
 def hike_refs(plan: HikePlan) -> list[str]:
     """The `hike_ref` of every hike in a plan, as used by CheckIn: 'YYYY-MM-DD|trail_id'."""
     return [f"{d.date.isoformat()}|{h.trail_id}" for d in plan.days for h in d.hikes]
@@ -84,20 +98,32 @@ class Orchestrator:
         *,
         clock: Clock = _utcnow,
         checkpointer: BaseCheckpointSaver | None = None,
+        users: UserStore | None = None,
+        store: TripStore | None = None,
     ) -> None:
         self.agents = agents
         self.clock = clock
         self.events = EventLog()
-        self.trips: dict[str, TripRecord] = {}
+        self.users: UserStore = users or InMemoryUserStore()
+        self.store: TripStore = store or InMemoryTripStore()
+        # Trips saved before a restart come back; each one is kept as it was.
+        self.trips: dict[str, TripRecord] = {
+            t.trip_id: t for t in self.store.load_all()
+        }
         self.graph = PlanningGraph(agents, clock=clock, checkpointer=checkpointer)
         self._lock = threading.RLock()
 
     # ---- trips -----------------------------------------------------------------------
-    def create_trip(self, trip_id: str | None = None) -> TripRecord:
+    def create_trip(
+        self, trip_id: str | None = None, *, user_id: str | None = None
+    ) -> TripRecord:
         with self._lock:
             now = self.clock()
             trip = TripRecord(
-                trip_id or f"t-{uuid4().hex[:8]}", S.INTAKE, created_at=now
+                trip_id or f"t-{uuid4().hex[:8]}",
+                S.INTAKE,
+                user_id=user_id,
+                created_at=now,
             )
             self._touch(trip, now)
             self.trips[trip.trip_id] = trip
@@ -108,6 +134,23 @@ class Orchestrator:
             return self.trips[trip_id]
         except KeyError:
             raise UnknownTrip(f"no trip {trip_id!r}") from None
+
+    def owned(self, trip_id: str, user_id: str) -> TripRecord:
+        """The trip, only if it belongs to this user. Anyone else gets `UnknownTrip`, the same answer
+        as for a trip that does not exist, so nobody can tell whether another user's trip is there."""
+        trip = self.get(trip_id)
+        if trip.user_id != user_id:
+            raise UnknownTrip(f"no trip {trip_id!r}")
+        return trip
+
+    def list_trips(self, user_id: str) -> list[TripRecord]:
+        """This user's trips, newest first."""
+        mine = [t for t in self.trips.values() if t.user_id == user_id]
+        return sorted(
+            mine,
+            key=lambda t: t.created_at or datetime.min.replace(tzinfo=UTC),
+            reverse=True,
+        )
 
     def trip_for_watch(self, watch_id: str) -> TripRecord | None:
         return next(
@@ -126,9 +169,23 @@ class Orchestrator:
         with self._lock:
             trip = self.get(trip_id)
             self._require(trip, S.INTAKE)
-            result = self.agents.intake.handle(trip_id, message)
+            result = self.agents.intake.handle(trip_id, message, trip.user_id)
             if result.profile is not None:
+                if trip.user_id is None:
+                    trip.user_id = result.profile.user_id
+                elif result.profile.user_id != trip.user_id:
+                    raise OrchestratorError(
+                        "Intake returned a profile for a different user; nothing was saved"
+                    )
                 trip.profile = result.profile
+            if result.contacts:
+                trip.contacts = _emergency_refs(result.contacts)
+            if trip.user_id is not None and (result.profile or result.contacts):
+                self.users.save(
+                    trip.user_id,
+                    result.profile or self.users.profile(trip.user_id),
+                    result.contacts or self.users.contacts(trip.user_id),
+                )
             if result.watch is not None:
                 trip.watch = result.watch
             if result.complete and trip.profile is not None and trip.watch is not None:
@@ -383,7 +440,7 @@ class Orchestrator:
             or trip.review.plan_revision != trip.plan.revision
         ):
             raise WrongStatus("the current plan has not been approved")
-        if not trip.profile.contacts:  # Intake O1: no contact, no "Start hike"
+        if not trip.contacts:  # Intake O1: no contact, no "Start hike"
             raise WrongStatus("add an emergency contact before starting a hike")
         found = next(
             (
@@ -406,9 +463,9 @@ class Orchestrator:
         check_in = self.agents.checkin.start_hike(
             trip_id=trip.trip_id,
             hike_ref=hike_ref,
-            hiker_ref=trip.profile.user_ref,
+            hiker_ref=trip.profile.user_id,
             expected_return_at=hike.expected_return,
-            contacts=trip.profile.contacts,
+            contacts=trip.contacts,
             hiker_name=trip.profile.display_name,
             trail_name=hike.name,
             park_name=PARK_NAME[_park_of(trip)],
@@ -484,6 +541,70 @@ class Orchestrator:
             self._cleanup(trip)
             self._touch(trip)
             return trip
+
+    # ---- the user's profile, and deleting the account -----------------------------------
+    def update_profile(
+        self, user_id: str, profile: UserProfile, contacts: Sequence[Contact]
+    ) -> list[TripRecord]:
+        """The profile screen: the one place contacts change. Returns the user's trips that
+        were updated. Rules:
+          - at most 2 emergency contacts
+          - while a hike is running, no emergency contact may be removed (the timer would lose
+            someone to alert); their details may change
+        """
+        with self._lock:
+            if profile.user_id != user_id or any(
+                c.user_id != user_id for c in contacts
+            ):
+                raise OrchestratorError(
+                    "the profile and contacts must belong to this user"
+                )
+            refs = _emergency_refs(contacts)
+            if len(refs) > MAX_EMERGENCY_CONTACTS:
+                raise OrchestratorError(
+                    f"at most {MAX_EMERGENCY_CONTACTS} emergency contacts"
+                )
+            mine = [t for t in self.trips.values() if t.user_id == user_id]
+            if any(t.status in HIKING for t in mine):
+                kept = {r.contact_id for r in refs}
+                dropped = {
+                    c.contact_id
+                    for c in self.users.contacts(user_id)
+                    if c.role == "emergency"
+                } - kept
+                if dropped:
+                    raise WrongStatus(
+                        "a hike is running: tap 'I'm back' before removing an emergency contact"
+                    )
+            self.users.save(user_id, profile, contacts)
+            changed = []
+            for trip in mine:
+                if trip.status in TERMINAL:
+                    continue
+                trip.profile, trip.contacts = profile, refs
+                self._touch(trip)
+                changed.append(trip)
+            return changed
+
+    def delete_user(self, user_id: str) -> int:
+        """Delete the account and everything stored for it: trips, saved planning progress,
+        check-ins, profile and contacts. Returns how many trips were deleted.
+
+        Refused while a hike is running: deleting would silently stop the late-hiker alert, so
+        the user checks in first. Watches stop with their trips.
+        """
+        with self._lock:
+            mine = [t for t in self.trips.values() if t.user_id == user_id]
+            if any(t.status in HIKING for t in mine):
+                raise WrongStatus(
+                    "a hike is running: tap 'I'm back' before deleting your account"
+                )
+            for trip in mine:
+                self._cleanup(trip)
+                del self.trips[trip.trip_id]
+                self.store.delete(trip.trip_id)
+            self.users.delete(user_id)
+            return len(mine)
 
     # ---- the graph runner ------------------------------------------------------------
     def _config(self, trip: TripRecord) -> dict[str, Any]:
@@ -580,6 +701,7 @@ class Orchestrator:
         trip.updated_at = now or self.clock()
         if not trip.history:
             trip.history.append((trip.updated_at, trip.status))
+        self.store.save(trip)
 
     def _escalate(
         self,
@@ -597,6 +719,8 @@ class Orchestrator:
     def _cleanup(self, trip: TripRecord) -> None:
         """Privacy: delete what we no longer need once a trip ends (CLAUDE.md)."""
         self.agents.checkin.forget_trip(trip.trip_id)
+        # Intake keeps the chat (name, phone, email) until told to forget it.
+        self.agents.intake.forget(trip.trip_id)
         trip.pending = None
         for run in range(1, trip.runs + 1):
             self.graph.checkpointer.delete_thread(f"{trip.trip_id}:{run}")
