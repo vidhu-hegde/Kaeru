@@ -50,6 +50,7 @@ One line per phase per workstream: date, phase, state, evidence.
 | Date | Phase | State | Evidence |
 |---|---|---|---|
 | 2026-11-12 | 1 Orchestration core | ready for review (branch `orchestration/core`) | `python -m pytest tests/vidhatri -q` passes (203 tests, 97% coverage of `orchestrator/` and `llm/`); `python -m orchestrator.demo` runs the whole flow on 10 stub agents; ruff clean. Needs #4 (schemas) merged first. |
+| 2026-11-14 | 3 Testing harness | ready for review (branch `orchestration/harness`) | `python -m eval.run_all` prints one table: 4 pass, 4 not ready (Reader twice, Planner, Monitor); results in `eval/results/` (not committed); `tests/vidhatri/test_eval_harness.py` |
 
 ## App and DevOps (Rodrigo)
 
