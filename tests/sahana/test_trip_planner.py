@@ -134,10 +134,11 @@ def test_two_to_three_hikes_every_day_including_the_arrival_afternoon(
 
 
 def test_when_there_arent_enough_trails_they_are_shared_out_across_the_days():
-    """A beginner in December has only 5 safe trails for a 3-day trip, and no trail is planned
-    twice. They get 2 + 2 + 1, not 3 + 2 and an empty last day."""
+    """A beginner in December has only 4 safe trails for a 3-day trip (the Happy Isles walk
+    makes Vernal Fall too long, #42), and no trail is planned twice. They get 2 + 1 + 1,
+    not 2 + 2 and an empty last day."""
     plan = planner().plan(request(profile("beginner", "rarely", None, None)))
-    assert [len(d.hikes) for d in plan.days] == [2, 2, 1]
+    assert [len(d.hikes) for d in plan.days] == [2, 1, 1]
 
 
 def test_a_one_night_trip_gets_two_to_three_hikes_both_days():
@@ -158,7 +159,8 @@ def test_daylight_still_wins_over_the_two_hike_target():
     )
     req = request(profile("moderate"), conds=early)
     plan = planner().plan(req)
-    arrival = next(d for d in plan.days if d.date == DEMO[0]) if plan.days else None
+    # No hike fits the arrival afternoon at all, so that day may be missing from the plan.
+    arrival = next((d for d in plan.days if d.date == DEMO[0]), None)
     for d in plan.days:
         for h in d.hikes:
             assert h.expected_return <= h.expected_return.replace(hour=13, minute=0)
@@ -317,16 +319,24 @@ def test_trails_outside_their_recommended_season_go_last():
     assert safety(plan, req).status == "pass"
 
 
+def test_an_off_season_trail_never_fills_a_third_place():
+    """Out-of-season trails only help a day reach 2 hikes."""
+    req = request(profile("very_good", "weekly", 12, 2000))
+    p = TripPlanner(call=not_recommended(set(TRAILS)), clock=lambda: fakes.NOW)
+    assert all(len(d.hikes) <= 2 for d in p.plan(req).days)
+
+
 def test_trails_outside_their_season_are_ranked_last_not_skipped():
-    """If every trail is outside its recommended season, the hiker still gets hikes."""
+    """If every trail is outside its recommended season, the hiker still gets hikes on
+    the same days, up to 2 a day."""
     req = request(profile("moderate"))
     usual = planner().plan(req)
     p = TripPlanner(call=not_recommended(set(TRAILS)), clock=lambda: fakes.NOW)
-
-    def shape(plan):
-        return [[(h.trail_id, h.start_time) for h in d.hikes] for d in plan.days]
-
-    assert shape(p.plan(req)) == shape(usual)  # same hikes and start times
+    plan = p.plan(req)
+    assert [d.date for d in plan.days] == [d.date for d in usual.days]
+    assert all(
+        min(2, len(u.hikes)) == len(d.hikes) for u, d in zip(usual.days, plan.days)
+    )
 
 
 def test_acadia_in_december_starts_with_trails_nps_recommends():

@@ -28,9 +28,9 @@ Every number comes from the MCP tools (`list_trails`, `driving_time`, `hike_time
    - **never the same trail twice in a trip** (the Reviewer's `repeated_trail` rule)
    - if the most rewarding trails leave room for fewer than 2 hikes (often the short arrival
      afternoon), try again with the shortest trails first and keep whichever fits more
-   - if there aren't enough different safe trails for 3 a day (e.g. a beginner in December
-     has 5 for a 3-day trip), every day is capped at 2 so they're shared out: 2 + 2 + 1, not
-     3 + 2 and an empty day
+   - if there aren't enough different safe trails for 3 a day, every day is capped at 2 so
+     they're shared out (5 trails: 2 + 2 + 1, not 3 + 2 and an empty day), and one trail is
+     kept for each later day (a beginner in December has 4: 2 + 1 + 1, not 2 + 2 + 0)
    - Safety and daylight always win: a day gets fewer than 2 rather than a late or unsafe hike
    - no two overlapping trails on one day (the Mist Trail routes; Columbia Rock and Upper
      Yosemite Fall)
@@ -75,15 +75,15 @@ It's added after Safety's checks, so it never changes which hikes are planned.
   of a limit, so the two can't disagree.
 - **Recommended seasons first.** Trails `list_trails` marks open but not recommended that
   month (`recommended_on_date` is False, e.g. Beehive or the Bubbles in December) are only
-  used when nothing recommended fits that day (Hussain, #48). Ranked last, not skipped, so a
-  beginner in winter isn't left with no hikes.
+  used to bring a day up to 2 hikes when nothing recommended fits, never as a 3rd hike
+  (Hussain, #48). Ranked last, not skipped, so a beginner in winter isn't left with no hikes.
 - **Daylight buffer** is Safety's own `DAYLIGHT_BUFFER_MIN`, not a copy (Supriya, #48).
 - **Sunrise and sunset** come from `Conditions` when given (what Safety checks), otherwise
   from `sun_times`.
 
 ## Tests
 
-`tests/sahana/test_trip_planner.py` (37 tests): every plan passes Safety for 5 fitness
+`tests/sahana/test_trip_planner.py` (38 tests): every plan passes Safety for 5 fitness
 levels; every hike is within the hiker's band; a beginner gets easy hikes on Dec 3; 2–3 hikes
 a day, shared out when trails run short; no repeats; no overlaps; start times and daylight; numbers from the tools; pace;
 technical trails; feedback; no safe hikes; no forecast; gear on every day; Safety's daylight

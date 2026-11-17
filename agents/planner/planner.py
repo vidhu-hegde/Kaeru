@@ -181,6 +181,8 @@ class TripPlanner:
         used: set[str] = set()
         # Not enough different safe trails for 3 a day (e.g. a beginner in December): cap
         # every day at 2 so they're shared out (2 + 2 + 1), not used up early (3 + 2 + 0).
+        # With fewer still, leave one trail for each later day (4 trails: 2 + 1 + 1, never an
+        # empty last day).
         pool = {
             t.trail_id
             for d in days
@@ -188,7 +190,12 @@ class TripPlanner:
         }
         if len(pool) < MAX_HIKES * len(days):
             ctx = replace(ctx, caps={d: min(c, MIN_HIKES) for d, c in ctx.caps.items()})
-        for day in days:
+        for i, day in enumerate(days):
+            later_days = len(days) - i - 1
+            left = len(pool - used)
+            if left - later_days < ctx.caps[day]:
+                cap = max(1, left - later_days) if ctx.caps[day] else 0
+                ctx = replace(ctx, caps={**ctx.caps, day: cap})
             hike_day = self._plan_day(day, ctx, used)
             if hike_day is not None:
                 out.append(hike_day)
@@ -209,10 +216,10 @@ class TripPlanner:
         safe, off = self._candidates(day, ctx, cond)
         candidates = [t for t in safe if t.trail_id not in used]
         # Trails open but outside NPS's recommended season that month (e.g. Beehive in
-        # December) go last: used only when nothing recommended fits (Hussain, #48).
+        # December) go last, and only to reach 2 hikes, never as a 3rd (Hussain, #48).
         # First try: the most rewarding trails that still fit.
         richest = sorted(candidates, key=lambda t: (t.trail_id in off, -_score(t, day)))
-        chosen = self._fill(richest, day, ctx, cap, clock, latest)
+        chosen = self._fill(richest, day, ctx, cap, clock, latest, off)
         if len(chosen) < min(MIN_HIKES, cap):
             # Not enough for the day (often the short arrival afternoon): try again with the
             # shortest trails first, and keep whichever gives more hikes. Safety and daylight
@@ -220,7 +227,7 @@ class TripPlanner:
             shortest = sorted(
                 candidates, key=lambda t: (t.trail_id in off, _score(t, day))
             )
-            again = self._fill(shortest, day, ctx, cap, clock, latest)
+            again = self._fill(shortest, day, ctx, cap, clock, latest, off)
             if len(again) > len(chosen):
                 chosen = again
         return HikeDay(date=day, hikes=tuple(chosen)) if chosen else None
@@ -233,9 +240,11 @@ class TripPlanner:
         cap: int,
         clock: datetime,
         latest: datetime,
+        off: frozenset[str] = frozenset(),
     ) -> list[Hike]:
         """Take trails in this order while they fit: no overlaps, within the day limit,
-        and back an hour before sunset."""
+        and back an hour before sunset. Trails in `off` (outside their recommended season)
+        only fill the first 2 places."""
         chosen: list[Hike] = []
         chosen_trails: list[Trail] = []
         here: dict[str, Any] = {"campground_id": ctx.campground_id}
@@ -243,6 +252,8 @@ class TripPlanner:
             if len(chosen) >= cap:
                 break
             if _overlaps(trail, chosen_trails):
+                continue
+            if trail.trail_id in off and len(chosen) >= MIN_HIKES:
                 continue
             if not rules.fitness_per_day(
                 [*chosen_trails, trail], day, ctx.profile
