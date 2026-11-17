@@ -469,10 +469,18 @@ QUESTIONS: list[Spec] = [
     Spec(
         "self_phone",
         "trip",
-        "What's your mobile number? We'll text you when we find a campsite opening.",
+        # Asked of everyone: the Check-in Monitor texts the hiker a reminder when they're due
+        # back, so people with a booking need to give their number too (Supriya, #29).
+        lambda c: (
+            "What's your mobile number? We'll text you when we find a campsite opening, "
+            "and remind you to check in after each hike."
+            if watching(c)
+            else "What's your mobile number? We'll text you a reminder to check in after "
+            "each hike."
+        ),
         "phone",
-        applies=watching,
         validate=_v_self_phone,
+        depends_on=("has_booking",),
     ),
     Spec(
         "self_email",
@@ -577,22 +585,23 @@ QUESTIONS: list[Spec] = [
 
 BY_ID: dict[str, Spec] = {q.id: q for q in QUESTIONS}
 
-# Numbers the planner and safety rules use (UserProfile). Bounded ranges use the top of the
-# range (QUESTIONS.md Q14). Open-ended answers use the lower bound, the cautious side: it can
-# only make the fitness band step up less, never more.
+# Numbers the planner and safety rules use (UserProfile). Each range uses its MIDDLE, not its
+# top: the top overrates fitness (2 flat miles picked as "2-5 miles" would count as 5) and could
+# move someone up to harder hikes (Supriya, #29). Open-ended answers use their lower bound, the
+# cautious side. These only decide whether Safety's fitness band steps up one place.
 RECENT_MILES = {
-    "under_2": 2.0,
-    "2_5": 5.0,
-    "5_8": 8.0,
-    "8_12": 12.0,
-    "over_12": 12.0,
+    "under_2": 1.0,  # middle of 0-2
+    "2_5": 3.5,
+    "5_8": 6.5,
+    "8_12": 10.0,
+    "over_12": 12.0,  # open-ended: lower bound
     "none": None,
 }
 RECENT_CLIMB = {
-    "flat": 300,
-    "small": 800,
-    "long": 2000,
-    "big": 2000,
+    "flat": 300,  # "mostly flat": a little up and down
+    "small": 800,  # "some small hills": below a 1,000-2,000 ft long climb
+    "long": 1500,  # middle of 1,000-2,000 ft
+    "big": 2000,  # open-ended "more than 2,000 ft": lower bound
     "not_sure": None,
 }
 VEHICLE_LENGTH = {

@@ -66,29 +66,44 @@ contact required, two at most · the trip name has no names, phone numbers or em
 - **Shared formats.** The profile, contacts and Watch are the shared `UserProfile`,
   `Contact` and `Watch` from `schemas/` (#4, schema 2.0.0), so every agent gets them exactly
   as defined there. Only `Question`, `Choice` and `IntakeResult` are Intake's own.
-- **Answers to numbers** for `UserProfile`: bounded ranges use the top of the range
-  (QUESTIONS.md Q14). Open-ended answers use the lower bound, the cautious side:
-  "More than 12 miles" → 12, "a big climb (more than 2,000 ft)" → 2,000. "Mostly flat" →
-  300 ft and "some small hills" → 800 ft. These only decide whether Safety's fitness band
-  steps up one place.
+- **Answers to numbers** for `UserProfile`: each range uses its **middle** ("2–5 miles" →
+  3.5, "a long climb" → 1,500 ft), and open-ended answers their lower bound ("More than 12
+  miles" → 12, "a big climb" → 2,000 ft). The top of the range overrated fitness (Supriya,
+  #29). The full list is in QUESTIONS.md Q14–Q15. These only decide whether Safety's fitness
+  band steps up one place; the review screen's band text matches Safety's `hike_step` for all
+  480 answer combinations.
 - **Data refresh:** the campground tables are read once and cached. After Hussain's weekly
   data refresh, restart the server or call `agents.intake.data.refresh()`, or new season
   dates won't be seen. Peak-season dates only cover one year (2027 now), so a date in
   another year is treated as possibly peak: the stricter stay limit applies.
-- **Saving:** sessions are plain JSON in a `SessionStore`. `InMemoryStore` is used for now;
-  the memory task (Tue Nov 17) adds one that survives a restart.
+- **Saving:** each trip's conversation is plain JSON in a `SessionStore`, so a restart picks
+  up at the next unanswered question. `InMemoryStore` for tests and local runs;
+  `PostgresSessionStore` (`agents/intake/postgres.py`) for the app, in the `orch_intake_sessions`
+  table, created on first use. Finished profiles and contacts move to the Orchestrator's user
+  store (#41); this table only holds the conversation.
+- **Forgetting:** `intake.forget(trip_id)` deletes every answer saved for that trip, including
+  names, phone numbers and emails. The Orchestrator calls it when an account is deleted or a
+  trip is over (CLAUDE.md: delete personal data after the trip). Safe to call twice.
+
+```python
+from agents.intake import IntakeAgent
+from agents.intake.postgres import PostgresSessionStore, connect
+
+intake = IntakeAgent(store=PostgresSessionStore(connect(DATABASE_URL)))
+intake.forget("t-1")  # e.g. from delete_user
+```
 
 ## Open questions
 
 - **User ID (#23):** the port is `handle(trip_id, message)`, but a profile belongs to a user and
   is reused across trips. Until the port has a user ID, Intake makes one from the trip
   (`u-<trip_id>`). `handle()` already accepts `user_id=` for when it does.
-- **Q15 numbers:** the climb values above should be added to QUESTIONS.md (Q15) so the doc
-  and the code match.
 
 ## Tests
 
-`tests/sahana/test_intake_agent.py`:
+`tests/sahana/test_intake_agent.py` and `test_intake_memory.py` (restart and forget, on both
+stores). The real-database test is marked `live`: start the Docker database and set
+`DATABASE_URL` (see `.env.example`) to run it.
 
 ```bash
 python -m pytest tests/sahana/test_intake_agent.py -q

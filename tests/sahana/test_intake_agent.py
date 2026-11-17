@@ -44,6 +44,7 @@ BOOKED_TRIP = [
     ("name", "Lee"),
     ("park", "acad"),
     ("has_booking", "Yes, I have a booking."),
+    ("self_phone", "207 555 0188"),  # asked of everyone: check-in reminders
     ("experience", "rarely"),
     ("fitness", "beginner"),
     ("recent_miles", "none"),
@@ -101,7 +102,8 @@ def test_a_watch_trip_produces_profile_contacts_and_watch():
         "few_per_year",
         "good",
     )
-    assert (p.recent_longest_miles, p.recent_climb_ft) == (12.0, 2000)
+    # Middle of each range, not the top (8-12 miles -> 10, a long climb 1,000-2,000 -> 1,500).
+    assert (p.recent_longest_miles, p.recent_climb_ft) == (10.0, 1500)
     assert isinstance(p.recent_climb_ft, int)  # whole feet, like the shared format
 
     roles = {c.role: c for c in r.contacts}
@@ -134,10 +136,52 @@ def test_the_saved_watch_message_is_honest_about_replay():
 def test_a_booked_trip_skips_the_watch_questions():
     r = run(make(), BOOKED_TRIP)
     assert r.complete and r.has_booking and r.watch is None
-    assert [c.role for c in r.contacts] == ["emergency"]  # no alert contact needed
-    assert r.contacts[0].informed is False
+    roles = {c.role: c for c in r.contacts}
+    # Their own number is asked too: the Check-in Monitor texts the hiker when they're due back.
+    assert roles["self"].phone == "+12075550188"
+    assert roles["self"].email is None  # email is only for campsite-opening alerts
+    assert roles["emergency"].informed is False
     assert r.profile.recent_longest_miles is None and r.profile.recent_climb_ft is None
     assert "booking email" in r.reply
+
+
+def test_q10_wording_fits_watch_and_booked_users():
+    agent = make()
+    r = agent.handle("t-1", "hello")
+    for _, value in WATCH_TRIP[:10]:  # up to self_phone on the watch path
+        r = agent.handle("t-1", value)
+    assert r.question.id == "self_phone" and "campsite opening" in r.question.text
+
+    booked = make()
+    r = booked.handle("t-2", "hello")
+    for _, value in BOOKED_TRIP[:3]:
+        r = booked.handle("t-2", value)
+    assert r.question.id == "self_phone"
+    assert "check in" in r.question.text and "campsite" not in r.question.text
+
+
+def test_a_contact_cannot_use_the_users_own_number_with_a_booking_too():
+    agent = make()
+    r = agent.handle("t-1", "hello")
+    for qid, value in BOOKED_TRIP:
+        if qid == "ec1_phone":
+            break
+        r = agent.handle("t-1", value)
+    r = agent.handle("t-1", "207 555 0188")  # the user's own number from BOOKED_TRIP
+    assert r.question.id == "ec1_phone" and "your own number" in r.reply
+
+
+@pytest.mark.parametrize(
+    "answer, miles",
+    [("under_2", 1.0), ("2_5", 3.5), ("5_8", 6.5), ("8_12", 10.0), ("over_12", 12.0)],
+)
+def test_recent_miles_use_the_middle_of_the_range(answer, miles):
+    """Supriya, #29: the top of the range overrated fitness. A beginner who walked 2 flat miles
+    and picked "2-5 miles" must not count as 5."""
+    from agents.intake.questions import RECENT_CLIMB, RECENT_MILES
+
+    assert RECENT_MILES[answer] == miles
+    assert RECENT_CLIMB["long"] == 1500 and RECENT_CLIMB["big"] == 2000
 
 
 def test_answers_use_the_shared_formats_and_their_values():

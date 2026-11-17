@@ -237,21 +237,6 @@ def test_a_trip_that_ends_tells_intake_to_forget_it():
     assert intake.forgotten == ["t-1"]
 
 
-def test_an_intake_that_cannot_forget_yet_does_not_break_cleanup():
-    class OldIntake:  # the real agent today: no `forget`
-        def handle(self, trip_id, message, user_id=None):
-            return StubIntake().handle(trip_id, message, user_id)
-
-    orch, _ = _orch(agents={"intake": OldIntake()})
-    to_plan_ready(orch)
-    assert orch.cancel("t-1").status == S.CANCELLED
-
-
-@pytest.mark.xfail(
-    strict=True,
-    reason="IntakeAgent.forget does not exist yet: Sahana adds it in her Nov 17 memory task. "
-    "When it does, this passes: remove the marker.",
-)
 def test_the_real_intake_keeps_nothing_after_the_account_is_deleted():
     from agents.intake import InMemoryStore, IntakeAgent
 

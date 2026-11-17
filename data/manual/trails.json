@@ -12,7 +12,9 @@
     "icy_months: months NPS warns of ice or snow on the trail. nps_seasons: NPS recommended seasons (Acadia 'Things To Do' API).",
     "cliff_exposure: NPS describes cliff edges, steep drops or exposed ledges on the route. storm_exposure: exposed summit, dome or ridge NPS warns about (lightning).",
     "access_extra: extra walking needed in some months to reach the trailhead (added to distance/climb by the Planner for those months).",
-    "hazards: [] means NPS lists none (shown as 'none listed by NPS')."
+    "hazards: [] means NPS lists none (shown as 'none listed by NPS').",
+    "Falcon closures (Precipice, Valley Cove): closed_months 3-7 and uncertain 8, from the NPS news releases in season_sources (closure from March 1; reopening announced each year, usually late July or early August).",
+    "access_extra with all 12 months = a walk needed all year because the trailhead is closed to cars (Happy Isles)."
   ],
   "trails": [
     {
@@ -332,7 +334,25 @@
       "nps_seasons": null,
       "cliff_exposure": false,
       "storm_exposure": false,
-      "access_extra": null,
+      "access_extra": {
+        "months": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "miles": 1.88,
+        "gain_ft": 105,
+        "reason": "Happy Isles is closed to private cars: walk about 0.94 mi each way from the nearest road (Upper Pines area), about 105 ft up on the way in. Measured with OpenRouteService foot-hiking on 2026-11-15. (The free Valley shuttle stops at Happy Isles when running.)"
+      },
       "season_sources": [
         "https://www.nps.gov/yose/planyourvisit/vernalnevadatrail.htm"
       ]
@@ -635,7 +655,25 @@
       "nps_seasons": null,
       "cliff_exposure": true,
       "storm_exposure": false,
-      "access_extra": null,
+      "access_extra": {
+        "months": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "miles": 1.88,
+        "gain_ft": 105,
+        "reason": "Happy Isles is closed to private cars: walk about 0.94 mi each way from the nearest road (Upper Pines area), about 105 ft up on the way in. Measured with OpenRouteService foot-hiking on 2026-11-15. (The free Valley shuttle stops at Happy Isles when running.)"
+      },
       "season_sources": [
         "https://www.nps.gov/yose/planyourvisit/vernalnevadatrail.htm",
         "https://www.nps.gov/yose/planyourvisit/winter.htm"
@@ -687,7 +725,25 @@
       "nps_seasons": null,
       "cliff_exposure": true,
       "storm_exposure": false,
-      "access_extra": null,
+      "access_extra": {
+        "months": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "miles": 1.88,
+        "gain_ft": 105,
+        "reason": "Happy Isles is closed to private cars: walk about 0.94 mi each way from the nearest road (Upper Pines area), about 105 ft up on the way in. Measured with OpenRouteService foot-hiking on 2026-11-15. (The free Valley shuttle stops at Happy Isles when running.)"
+      },
       "season_sources": [
         "https://www.nps.gov/yose/planyourvisit/vernalnevadatrail.htm",
         "https://www.nps.gov/yose/planyourvisit/winter.htm"
@@ -1182,10 +1238,18 @@
       "hazards": [
         "Exposed ledges and rocky granite steps."
       ],
-      "seasonal": null,
+      "seasonal": "Valley Cove Trail (part of this loop) is closed every year for nesting peregrine falcons: from March 1 in 2026 (NPS news release, Mar 2, 2026), usually reopening in late July or early August once the chicks have fledged (e.g. Aug 3 in 2017). Entering a closed area is a federal violation. Check current NPS conditions.",
       "technical": false,
-      "closed_months": [],
-      "uncertain_months": [],
+      "closed_months": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "uncertain_months": [
+        8
+      ],
       "icy_months": [],
       "nps_seasons": [
         "Spring",
@@ -1196,6 +1260,8 @@
       "storm_exposure": false,
       "access_extra": null,
       "season_sources": [
+        "https://www.nps.gov/acad/learn/news/20260302.htm",
+        "https://www.nps.gov/acad/learn/news/peregrine-falcon-nesting-areas-reopen-in-acadia-national-park.htm",
         "https://www.nps.gov/thingstodo/hike-flying-mountain-loop.htm (season)"
       ]
     },
@@ -1679,10 +1745,18 @@
       "hazards": [
         "Iron rungs, open cliff faces and sheer drops: not for wet weather, small children or fear of heights. Do not descend the Precipice."
       ],
-      "seasonal": "Closed seasonally to protect nesting peregrine falcons. Check current NPS conditions before hiking.",
+      "seasonal": "Precipice Trail is closed every year for nesting peregrine falcons: from March 1 in 2026 (NPS news release, Mar 2, 2026), usually reopening in late July or early August once the chicks have fledged (e.g. Aug 3 in 2017). Entering a closed area is a federal violation. Check current NPS conditions.",
       "technical": true,
-      "closed_months": [],
-      "uncertain_months": [],
+      "closed_months": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "uncertain_months": [
+        8
+      ],
       "icy_months": [],
       "nps_seasons": [
         "Spring",
@@ -1692,6 +1766,8 @@
       "storm_exposure": true,
       "access_extra": null,
       "season_sources": [
+        "https://www.nps.gov/acad/learn/news/20260302.htm",
+        "https://www.nps.gov/acad/learn/news/peregrine-falcon-nesting-areas-reopen-in-acadia-national-park.htm",
         "https://www.nps.gov/thingstodo/hike-precipice-loop.htm (season)"
       ]
     }

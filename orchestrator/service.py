@@ -725,11 +725,8 @@ class Orchestrator:
     def _cleanup(self, trip: TripRecord) -> None:
         """Privacy: delete what we no longer need once a trip ends (CLAUDE.md)."""
         self.agents.checkin.forget_trip(trip.trip_id)
-        # Intake keeps the chat (name, phone, email) until told to forget it. The real agent
-        # gets `forget` in Sahana's memory task, so call it only if the agent has it.
-        forget = getattr(self.agents.intake, "forget", None)
-        if callable(forget):
-            forget(trip.trip_id)
+        # Intake keeps the chat (name, phone, email) until told to forget it.
+        self.agents.intake.forget(trip.trip_id)
         trip.pending = None
         for run in range(1, trip.runs + 1):
             self.graph.checkpointer.delete_thread(f"{trip.trip_id}:{run}")

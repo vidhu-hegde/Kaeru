@@ -8,7 +8,7 @@ from datetime import timedelta
 from orch_helpers import to_plan_ready
 
 from orchestrator import EscalationReason, TripStatus, fakes
-from orchestrator.agents import NoSafeHikes
+from orchestrator.agents import NoSafeHikes, is_no_safe_hikes
 from orchestrator.plan_notes import plan_notes
 from orchestrator.stubs import StubNotifier
 from schemas import RuleResult, SafetyResult
@@ -43,6 +43,14 @@ def test_the_real_planners_own_no_safe_hikes_class_is_recognised_by_name(make):
 
     _, _, trip = _escalated(make, NoSafeHikes("We couldn't find a hike"))
     assert trip.escalation.reason == EscalationReason.NO_SAFE_HIKES
+
+
+def test_the_planner_modules_real_no_safe_hikes_is_recognised():
+    """Import the real class, so renaming or moving it fails this test instead of quietly turning
+    'no safe hikes' back into a generic agent error."""
+    from agents.planner import NoSafeHikes as PlannerNoSafeHikes
+
+    assert is_no_safe_hikes(PlannerNoSafeHikes("We couldn't find a hike"))
 
 
 def test_any_other_planner_error_is_still_an_agent_error(make):
