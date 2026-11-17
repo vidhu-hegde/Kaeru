@@ -54,6 +54,18 @@ class AvailabilityBlocked(Exception):
     """Recreation.gov rate-limited or blocked us: back off, pause the watch, tell the user."""
 
 
+class NoSafeHikes(Exception):
+    """The Trip Planner found no hike that passes the safety rules for these dates.
+
+    This is an answer for the user, not a crash. The real Planner raises its own class with the
+    same name (`agents.planner.NoSafeHikes`), so the graph recognises either one.
+    """
+
+
+def is_no_safe_hikes(err: BaseException) -> bool:
+    return isinstance(err, NoSafeHikes) or type(err).__name__ == "NoSafeHikes"
+
+
 # ---- the ports ---------------------------------------------------------------------------
 class IntakeAgent(Protocol):
     """Intake (Sahana)."""

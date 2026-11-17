@@ -26,6 +26,7 @@ class EscalationReason(StrEnum):
     AVAILABILITY_BLOCKED = "availability_blocked"  # Recreation.gov is rate-limiting us
     LOOP_GUARD = "loop_guard"  # agents kept passing work back and forth
     AGENT_ERROR = "agent_error"  # an agent broke its contract or crashed
+    NO_SAFE_HIKES = "no_safe_hikes"  # the Planner found no hike that passes Safety
     NOTIFY_FAILED = (
         "notify_failed"  # an opening was found but the alert could not be sent
     )
@@ -91,6 +92,15 @@ _TEXT: dict[EscalationReason, tuple[str, tuple[TripStatus, ...]]] = {
         (
             "Something went wrong inside the app while working on your trip. "
             "Nothing was sent to anyone. Please try again."
+        ),
+        S.PLANNING,
+        S.CANCELLED,
+    ),
+    EscalationReason.NO_SAFE_HIKES: _entry(
+        (
+            "We could not find a hike that is safe for your fitness and the conditions on "
+            "these dates. Nothing was sent to anyone. Try other dates, or check back closer "
+            "to the trip."
         ),
         S.PLANNING,
         S.CANCELLED,

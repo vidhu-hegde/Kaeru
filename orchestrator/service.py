@@ -39,6 +39,7 @@ from .events import (
 )
 from .graph import PlanningGraph
 from .models import ContactRef
+from .plan_notes import plan_notes
 from .state import PlanningState, TripRecord
 from .status import TERMINAL, TripStatus, assert_transition
 from .stores import InMemoryTripStore, InMemoryUserStore, TripStore, UserStore
@@ -134,6 +135,11 @@ class Orchestrator:
             return self.trips[trip_id]
         except KeyError:
             raise UnknownTrip(f"no trip {trip_id!r}") from None
+
+    def plan_notes(self, trip_id: str) -> str | None:
+        """Warnings to show beside the plan (e.g. storms right after the hike), or None."""
+        trip = self.get(trip_id)
+        return plan_notes(trip.safety, trip.plan)
 
     def owned(self, trip_id: str, user_id: str) -> TripRecord:
         """The trip, only if it belongs to this user. Anyone else gets `UnknownTrip`, the same answer
