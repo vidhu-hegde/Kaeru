@@ -7,7 +7,7 @@
     "cancel"
   ],
   "profile": {
-    "schema_version": "2.1.0",
+    "schema_version": "2.2.0",
     "provenance": {
       "source": "fake intake",
       "fetched_at": "2026-12-01T15:00:00Z"
@@ -26,7 +26,7 @@
     }
   ],
   "watch": {
-    "schema_version": "2.1.0",
+    "schema_version": "2.2.0",
     "provenance": {
       "source": "fake watch",
       "fetched_at": "2026-12-01T15:00:00Z"
@@ -53,7 +53,7 @@
     "active": true
   },
   "opening": {
-    "schema_version": "2.1.0",
+    "schema_version": "2.2.0",
     "provenance": {
       "source": "fake availability",
       "fetched_at": "2026-12-01T15:00:00Z"
@@ -99,7 +99,7 @@
     "missing": []
   },
   "reservation": {
-    "schema_version": "2.1.0",
+    "schema_version": "2.2.0",
     "provenance": {
       "source": "confirmation reader",
       "fetched_at": "2026-12-01T15:00:00Z"

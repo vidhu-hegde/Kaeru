@@ -7,7 +7,7 @@
     "extend_return"
   ],
   "profile": {
-    "schema_version": "2.1.0",
+    "schema_version": "2.2.0",
     "provenance": {
       "source": "fake intake",
       "fetched_at": "2026-12-01T15:00:00Z"
@@ -26,7 +26,7 @@
     }
   ],
   "watch": {
-    "schema_version": "2.1.0",
+    "schema_version": "2.2.0",
     "provenance": {
       "source": "fake watch",
       "fetched_at": "2026-12-01T15:00:00Z"
@@ -53,7 +53,7 @@
     "active": true
   },
   "opening": {
-    "schema_version": "2.1.0",
+    "schema_version": "2.2.0",
     "provenance": {
       "source": "fake availability",
       "fetched_at": "2026-12-01T15:00:00Z"
@@ -72,7 +72,7 @@
   },
   "pending_confirmation": null,
   "reservation": {
-    "schema_version": "2.1.0",
+    "schema_version": "2.2.0",
     "provenance": {
       "source": "confirmation reader",
       "fetched_at": "2026-12-01T15:00:00Z"
@@ -94,7 +94,7 @@
     ]
   },
   "plan": {
-    "schema_version": "2.1.0",
+    "schema_version": "2.2.0",
     "provenance": {
       "source": "fake planner",
       "fetched_at": "2026-12-01T15:00:00Z"
@@ -119,12 +119,13 @@
               "fetched_at": "2026-12-01T15:00:00Z"
             }
           }
-        ]
+        ],
+        "gear": []
       }
     ]
   },
   "safety": {
-    "schema_version": "2.1.0",
+    "schema_version": "2.2.0",
     "provenance": {
       "source": "fake safety",
       "fetched_at": "2026-12-01T15:00:00Z"
@@ -158,7 +159,7 @@
   },
   "plan_notes": null,
   "review": {
-    "schema_version": "2.1.0",
+    "schema_version": "2.2.0",
     "provenance": {
       "source": "stub reviewer",
       "fetched_at": "2026-12-01T15:00:00Z"
@@ -172,7 +173,7 @@
   "escalation": null,
   "check_ins": {
     "2026-12-04|yose-mirror-lake": {
-      "schema_version": "2.1.0",
+      "schema_version": "2.2.0",
       "provenance": {
         "source": "stub check-in",
         "fetched_at": "2026-12-01T15:00:00Z"

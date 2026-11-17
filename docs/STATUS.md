@@ -13,6 +13,11 @@ One line per phase per workstream: date, phase, state, evidence.
 | 2026-11-12 | 1d Intake needs (Sahana, PR #5): Watch.trip_id + equipment/vehicle length, UserProfile, Contact | committed on feat/contracts | `pytest -m "not live"` → 208 passed; ruff clean; 12 schema files; same unreleased 2.0.0 |
 | 2026-11-12 | 1e Review round 3 on PR #4 (Vidhatri): event payload states, merged main | committed on feat/contracts | `pytest -m "not live"` → 368 passed, 1 failing = Reviewer test fixed by #26; ruff clean |
 | 2026-11-12 | 1f Schema 2.1.0 (issues #19, #32, #33): hourly weather, ConfirmationResult, Alert kinds | ready for review on feat/contracts-2-1 | `pytest -m "not live"` → 585 passed, 1 failing = Reviewer test fixed by #26; ruff clean; 13 schema files |
+| 2026-11-13 | 2 Probe Recreation.gov availability | done; ADR 006 accepted (replay + ask Recreation.gov) | 4 live requests, all HTTP 200; format, statuses and caching recorded; `robots.txt` disallows `/api` (Crawl-delay 10); `pytest -m "not live"` → 653 passed; ruff clean |
+| 2026-11-13 | 2b Daily snapshot recorder | not started (by decision) | ADR 006: no automated polling of /api; replay instead |
+| 2026-11-14 | 3 Snapshots and replay source (on feat/snapshots, stacked on #38) | ready for review | snapshot file format, `SnapshotRepository` (idempotent save, `latest`, `iter_range`), `ReplaySource` driven by the clock, `python -m monitor.import_raw`; the 4 real answers of 13 Nov committed in `data/snapshots/` (7.4 KB); `pytest -m "not live"` → 998 passed; ruff clean; no live call made |
+| 2026-11-14 | 4 Monitor and replay (on feat/monitor, stacked on #43) | ready for review | `Monitor.poll` reports each opening once (baseline, reopening, filters, failure keeps state), schedule, synthetic cancellation, Orchestrator adapter; `python -m monitor --replay data/snapshots --inject-cancellation 100 2026-11-20 2026-11-22` prints 1 Opening and 1 Event; `pytest -m "not live"` → 1115 passed; ruff clean; no live call |
+| 2026-11-15 | 1g Schema 2.2.0 (PR #45 gusts, PR #48 gear) | ready for review on feat/contracts-2-2 | `HourlyWeather.gust_mph` and `HikeDay.gear`; `pytest tests/francesca` green; JSON Schemas regenerated; the one-line version assertion in `orchestrator/fakes.py` is a separate commit for Vidhatri |
 
 ## Data and tools (Hussain)
 
@@ -22,8 +27,9 @@ One line per phase per workstream: date, phase, state, evidence.
 | 2026-11-11 | 2 Campground data | done | #2 merged: 4 campgrounds, 841 campsites, `data/clean/data_quality.md` |
 | 2026-11-12 | 3 Clean data and gaps | done | #2 and #8 merged: NPS fees, booking links, closures, stay limits with 2027 peak dates; `sources.csv` |
 | 2026-11-12 | 5 30 curated trails | done | #7 and #8 merged: `trails.csv`, `trails.geojson`, `trails_quality.md`; `python -m pytest tests/hussain` green (52) |
-| 2026-11-12 | 6 MCP server with stub tools | done (server in review) | spec #17 and placeholders #25 merged; real trail data in placeholders #30; MCP server `python -m tools.server` with stdio test |
-| 2026-11-12 | 4 Campground IDs with Monitor | waiting | needs Francesca's availability check |
+| 2026-11-12 | 6 MCP server with stub tools | done | spec #17, placeholders #25 and #30, MCP server #31 merged (`python -m tools.server`) |
+| 2026-11-13 | 4 Campground IDs with Monitor | checked; done when #38 merges | Francesca's probe: all 4 IDs answer; 24/24 sample sites match `campsites.csv`; Upper Pines 235 sites both |
+| 2026-11-14 | 7 Real math tools | done (in review) | `tools/real.py`: Tobler, NOAA sun, driving table; `python -m pytest tests/hussain` green (100); sun = USNO on 10/10 dates |
 
 ## Safety and ethics (Supriya)
 
@@ -46,6 +52,7 @@ One line per phase per workstream: date, phase, state, evidence.
 | 2026-11-12 | 1 Orchestration core | ready for review (branch `orchestration/core`) | `python -m pytest tests/vidhatri -q` passes (203 tests, 97% coverage of `orchestrator/` and `llm/`); `python -m orchestrator.demo` runs the whole flow on 10 stub agents; ruff clean. Needs #4 (schemas) merged first. |
 | 2026-11-14 | 4 Users, Intake and saved trips | ready for review (branch `orchestration/users-and-intake`) | shared `UserProfile`/`Contact` replace the private ones; trips have an owner; trips and contacts saved (in memory and Postgres, `-m live`); `update_profile`, `delete_user`; real Intake tested behind the port |
 | 2026-11-14 | 2 API endpoint list | draft (PR open, needs Rodrigo's yes) | `docs/api.md`, fake responses in `docs/api_examples/`, `tests/vidhatri/test_api_examples.py` |
+| 2026-11-14 | 3 Testing harness | ready for review (branch `orchestration/harness`) | `python -m eval.run_all` prints one table: 4 pass, 4 not ready (Reader twice, Planner, Monitor); results in `eval/results/` (not committed); `tests/vidhatri/test_eval_harness.py` |
 
 ## App and DevOps (Rodrigo)
 

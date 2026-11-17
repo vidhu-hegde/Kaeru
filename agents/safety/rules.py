@@ -17,6 +17,8 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Literal, Protocol
 
+from agents.checkin.monitor import grace_for
+
 from .trails import Trail, difficulty_score
 
 # ---- Thresholds (RULES.md) -------------------------------------------------------------
@@ -40,6 +42,7 @@ HEAT_LONG_HIKE_F = 90
 HEAT_LONG_HIKE_MIN = 120
 HEAT_ANY_HIKE_F = 103
 WIND_MPH = 30
+WIND_GUST_MPH = 40  # gusts, when the hourly data has them (team choice, Nov 13)
 ALTITUDE_FT = 8000
 DATA_MAX_AGE = timedelta(hours=6)
 FORECAST_DAYS = 7
@@ -51,6 +54,8 @@ NOT_FIXABLE = frozenset({"data_fresh"})
 # A passing rule can carry a warning for the user in its values (no schema change needed).
 # Icy trail without a cliff edge: the hike is allowed, with a note about footing and gear.
 ICY_WARNING = "icy_footing"
+# Thunder soon after the planned return, within the Check-in grace period (Hussain, #36).
+STORM_AFTER_WARNING = "storm_after_return"
 
 # Fitness ladder (NPS Shenandoah difficulty score). Index 4 = no limit, very_good only.
 LADDER = (50.0, 100.0, 150.0, 200.0, math.inf)
@@ -91,6 +96,7 @@ class HourlyLike(Protocol):
     precip_chance_pct: int
     thunder_chance_pct: int
     wind_mph: float
+    # gust_mph: float | None  -- optional; read with getattr (not in schema 2.1.0 yet)
 
 
 class ConditionsLike(Protocol):
@@ -248,9 +254,41 @@ def storm_window(
     }
     if hours:
         values |= {"thunder_chance_pct": thunder or 0, "thunder_limit_pct": THUNDER_PCT}
-    return RuleResult(
-        "storm_window", not alert and not wet_and_exposed and not thundery, values
-    )
+    passed = not alert and not wet_and_exposed and not thundery
+    if passed and hike is not None:
+        values |= _storm_after_return(trail, c, hike)
+    return RuleResult("storm_window", passed, values)
+
+
+def _storm_after_return(
+    trail: Trail, c: ConditionsLike, hike: HikeLike
+) -> dict[str, Value]:
+    """A warning (not a flag) when thunder is likely soon after the planned return.
+
+    Looks at the hours from the planned return to return + the Check-in grace period (60 min
+    for hikes of 3 h or less, else 120), so Safety and the late-hiker alert use the same
+    time. Hours that are missing say nothing: unknown is not a reason to warn or to pass.
+    """
+    hourly = list(getattr(c, "hourly", ()) or ())
+    grace = grace_for(hike.start_time, hike.expected_return)
+    back, until = hike.expected_return, hike.expected_return + timedelta(minutes=grace)
+    late = [
+        h
+        for h in hourly
+        if h.time < until
+        and h.time + HOUR > back
+        and h.thunder_chance_pct >= THUNDER_PCT
+    ]
+    if not late:
+        return {}
+    return {
+        "warning": STORM_AFTER_WARNING,
+        "storm_from": max(late[0].time, back).isoformat(),
+        "back_by": back.isoformat(),
+        "grace_minutes": grace,
+        "late_thunder_pct": max(h.thunder_chance_pct for h in late),
+        "exposed": int(trail.storm_exposure or trail.cliff_exposure),
+    }
 
 
 def fitness_per_hike(trail: Trail, day: date, profile: Profile) -> RuleResult:
@@ -364,22 +402,30 @@ def heat(hike: HikeLike, c: ConditionsLike) -> RuleResult:
 
 
 def wind(trail: Trail, c: ConditionsLike, hike: HikeLike | None = None) -> RuleResult:
-    """Uses the windiest hour of the hike when there is hourly data, else the day's wind."""
+    """Steady wind >= 30 mph, or gusts >= 40 mph, on an exposed trail (team choice, Nov 13).
+
+    Uses the windiest hour of the hike when there is hourly data, else the day's wind.
+    Gusts are checked only when the hourly data has them (`gust_mph`, planned for the
+    shared format); without them the steady wind decides, as before.
+    """
     exposed = trail.cliff_exposure or trail.storm_exposure
     hours = hike_hours(hike, c)
     mph = max(h.wind_mph for h in hours) if hours else c.wind_mph
-    gusty = mph is not None and mph >= WIND_MPH
-    return RuleResult(
-        "wind",
-        not (exposed and gusty),
-        {
-            "wind_mph": _shown(mph),
-            "wind_limit_mph": WIND_MPH,
-            "cliff_exposure": int(trail.cliff_exposure),
-            "storm_exposure": int(trail.storm_exposure),
-            **_source(hours),
-        },
+    gusts = [g for h in hours if (g := getattr(h, "gust_mph", None)) is not None]
+    gust = max(gusts) if gusts else None
+    windy = (mph is not None and mph >= WIND_MPH) or (
+        gust is not None and gust >= WIND_GUST_MPH
     )
+    values: dict[str, Value] = {
+        "wind_mph": _shown(mph),
+        "wind_limit_mph": WIND_MPH,
+        "cliff_exposure": int(trail.cliff_exposure),
+        "storm_exposure": int(trail.storm_exposure),
+        **_source(hours),
+    }
+    if gust is not None:
+        values |= {"gust_mph": gust, "gust_limit_mph": WIND_GUST_MPH}
+    return RuleResult("wind", not (exposed and windy), values)
 
 
 def altitude(trail: Trail, profile: Profile) -> RuleResult:
