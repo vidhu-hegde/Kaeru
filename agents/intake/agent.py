@@ -22,7 +22,7 @@ from __future__ import annotations
 import copy
 import json
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any, Protocol
 
 from .models import IntakeResult
@@ -37,6 +37,10 @@ DONE_WATCH = (
     "campsite data and test cancellations, not the live Recreation.gov site. When it finds an "
     "opening, we'll text and email you."
 )
+# Unfinished conversations nobody has touched for this long are deleted (Supriya, #46): someone
+# who stops halfway never reaches a trip end or an account deletion, so `forget` never runs.
+STALE_AFTER = timedelta(days=30)
+
 DONE_BOOKED = (
     "All saved. Next, paste or forward your booking email and we'll read the details."
 )
@@ -53,22 +57,38 @@ class SessionStore(Protocol):
         """Remove the trip's conversation. True if there was one."""
         ...
 
+    def delete_unfinished_before(self, cutoff: datetime) -> int:
+        """Remove conversations the user never confirmed ("Looks good, save it") and that
+        weren't saved since `cutoff`. Returns how many were removed."""
+        ...
+
 
 class InMemoryStore:
     """Keeps sessions in memory. Copies through JSON, so only plain data is ever stored."""
 
-    def __init__(self) -> None:
-        self._data: dict[str, str] = {}
+    def __init__(self, clock: Callable[[], datetime] | None = None) -> None:
+        self._data: dict[str, tuple[str, datetime]] = {}  # trip_id -> (JSON, saved at)
+        self._clock = clock or (lambda: datetime.now(UTC))
 
     def get(self, trip_id: str) -> dict[str, Any] | None:
-        raw = self._data.get(trip_id)
-        return json.loads(raw) if raw is not None else None
+        found = self._data.get(trip_id)
+        return json.loads(found[0]) if found is not None else None
 
     def put(self, trip_id: str, state: dict[str, Any]) -> None:
-        self._data[trip_id] = json.dumps(state)
+        self._data[trip_id] = (json.dumps(state), self._clock())
 
     def delete(self, trip_id: str) -> bool:
         return self._data.pop(trip_id, None) is not None
+
+    def delete_unfinished_before(self, cutoff: datetime) -> int:
+        stale = [
+            trip_id
+            for trip_id, (raw, saved_at) in self._data.items()
+            if saved_at < cutoff and not json.loads(raw).get("confirmed")
+        ]
+        for trip_id in stale:
+            del self._data[trip_id]
+        return len(stale)
 
 
 class IntakeAgent:
@@ -77,8 +97,8 @@ class IntakeAgent:
         store: SessionStore | None = None,
         clock: Callable[[], datetime] | None = None,
     ) -> None:
-        self.store = store or InMemoryStore()
         self.clock = clock or (lambda: datetime.now(UTC))
+        self.store = store or InMemoryStore(clock=self.clock)
 
     # ---- the port ----------------------------------------------------------------------
     def handle(
@@ -120,6 +140,16 @@ class IntakeAgent:
         Safe to call twice. Returns True if there was something to delete.
         """
         return self.store.delete(trip_id)
+
+    def forget_unfinished(self, older_than: timedelta = STALE_AFTER) -> int:
+        """Delete every conversation the user started but never finished, and hasn't touched
+        for `older_than` (30 days by default). Their names, phone numbers and emails would
+        otherwise stay forever. Finished ones are kept: `forget` removes those when the trip
+        ends or the account is deleted. Meant to run once a day from the scheduler.
+
+        Returns how many conversations were deleted.
+        """
+        return self.store.delete_unfinished_before(self.clock() - older_than)
 
     # ---- helpers -----------------------------------------------------------------------
     def _load(self, trip_id: str, user_id: str | None) -> IntakeSession:

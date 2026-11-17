@@ -84,6 +84,12 @@ contact required, two at most · the trip name has no names, phone numbers or em
 - **Forgetting:** `intake.forget(trip_id)` deletes every answer saved for that trip, including
   names, phone numbers and emails. The Orchestrator calls it when an account is deleted or a
   trip is over (CLAUDE.md: delete personal data after the trip). Safe to call twice.
+- **Abandoned conversations:** someone who stops halfway through the questions never reaches a
+  trip end or an account deletion, so `forget` never runs for them. `intake.forget_unfinished()`
+  deletes every conversation the user never confirmed and hasn't touched for **30 days**
+  (`STALE_AFTER`), names and phone numbers included. Answering any question restarts the 30
+  days, and finished conversations are never touched. Run it once a day from the scheduler
+  (Supriya, #46).
 
 ```python
 from agents.intake import IntakeAgent
@@ -91,6 +97,7 @@ from agents.intake.postgres import PostgresSessionStore, connect
 
 intake = IntakeAgent(store=PostgresSessionStore(connect(DATABASE_URL)))
 intake.forget("t-1")  # e.g. from delete_user
+intake.forget_unfinished()  # once a day: abandoned conversations older than 30 days
 ```
 
 ## Open questions
