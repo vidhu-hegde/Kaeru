@@ -1,0 +1,58 @@
+{
+  "trip_id": "t-1",
+  "status": "watching",
+  "updated_at": "2026-12-01T15:00:00+00:00",
+  "allowed_actions": [
+    "submit_booking_email",
+    "cancel"
+  ],
+  "profile": {
+    "user_ref": "user-1",
+    "display_name": "Alex",
+    "fitness_level": "moderate",
+    "experience": "monthly",
+    "recent_longest_miles": 5.0,
+    "recent_climb_ft": 800.0,
+    "contacts": [
+      {
+        "contact_ref": "contact-1",
+        "name": "Mom"
+      }
+    ]
+  },
+  "watch": {
+    "schema_version": "2.1.0",
+    "provenance": {
+      "source": "fake watch",
+      "fetched_at": "2026-12-01T15:00:00Z"
+    },
+    "watch_id": "w-1",
+    "trip_id": null,
+    "nickname": "December pines trip",
+    "campground_ids": [
+      232447
+    ],
+    "start_date": "2026-12-03",
+    "end_date": "2026-12-06",
+    "min_nights": 2,
+    "filters": {
+      "site_types": [],
+      "min_people": null,
+      "accessible": null,
+      "loops": [],
+      "equipment": [],
+      "vehicle_length_ft": null
+    },
+    "contact_ref": "user-1",
+    "quiet_hours": null,
+    "active": true
+  },
+  "opening": null,
+  "pending_confirmation": null,
+  "reservation": null,
+  "plan": null,
+  "safety": null,
+  "review": null,
+  "escalation": null,
+  "check_ins": {}
+}

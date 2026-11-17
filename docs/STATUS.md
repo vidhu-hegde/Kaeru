@@ -45,6 +45,7 @@ One line per phase per workstream: date, phase, state, evidence.
 |---|---|---|---|
 | 2026-11-12 | 1 Orchestration core | ready for review (branch `orchestration/core`) | `python -m pytest tests/vidhatri -q` passes (203 tests, 97% coverage of `orchestrator/` and `llm/`); `python -m orchestrator.demo` runs the whole flow on 10 stub agents; ruff clean. Needs #4 (schemas) merged first. |
 | 2026-11-14 | 4 Users, Intake and saved trips | ready for review (branch `orchestration/users-and-intake`) | shared `UserProfile`/`Contact` replace the private ones; trips have an owner; trips and contacts saved (in memory and Postgres, `-m live`); `update_profile`, `delete_user`; real Intake tested behind the port |
+| 2026-11-14 | 2 API endpoint list | draft (PR open, needs Rodrigo's yes) | `docs/api.md`, fake responses in `docs/api_examples/`, `tests/vidhatri/test_api_examples.py` |
 
 ## App and DevOps (Rodrigo)
 

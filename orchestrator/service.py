@@ -543,6 +543,10 @@ class Orchestrator:
             trip = self.get(trip_id)
             if trip.status in TERMINAL:
                 return trip
+            if trip.status in (S.HIKE_ACTIVE, S.OVERDUE):
+                raise WrongStatus(
+                    "tap 'I'm back' first: cancelling now would stop the late-hiker alert"
+                )
             self._set(trip, S.CANCELLED)
             self._cleanup(trip)
             self._touch(trip)
