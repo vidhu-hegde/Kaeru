@@ -202,3 +202,40 @@ def us_phone(text: str) -> str | None:
     if len(digits) != 10 or digits[0] in "01" or digits[3] in "01":
         return None
     return "+1" + digits
+
+
+@lru_cache
+def campground_parks() -> dict[int, str]:
+    """campground_id -> park code ('yose' or 'acad'), from Hussain's clean data."""
+    try:
+        with CAMPGROUNDS_CSV.open(newline="", encoding="utf-8") as f:
+            return {int(r["campground_id"]): r["park_code"] for r in csv.DictReader(f)}
+    except (OSError, KeyError, ValueError):
+        return {}
+
+
+def park_of(trip: dict[str, Any]) -> str | None:
+    """Which park a trip is in, from its booking, its opening or its watch."""
+    ids: list[Any] = []
+    for part in ("reservation", "opening"):
+        if trip.get(part):
+            ids.append(trip[part].get("campground_id"))
+    ids += (trip.get("watch") or {}).get("campground_ids", [])
+    for cid in ids:
+        try:
+            park = campground_parks().get(int(cid))
+        except (TypeError, ValueError):
+            continue
+        if park:
+            return park
+    return None
+
+
+def park_from_title(title: str | None) -> str | None:
+    """The trip list only has the trip's name ('Upper Pines, Jun 8-11'): find a campground in it."""
+    if not title:
+        return None
+    for cid, name in campground_names().items():
+        if name.split(" (")[0].lower() in title.lower():
+            return campground_parks().get(cid)
+    return None

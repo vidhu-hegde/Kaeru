@@ -223,10 +223,14 @@ def page(c: ApiClient | None, **state):
     return at.run()
 
 
+def shows(at, text: str) -> bool:
+    return any(text in m.value for m in at.markdown)
+
+
 def test_sign_in_page_shows_when_signed_out():
     at = page(None)
     assert not at.exception
-    assert at.title[0].value == "TrailMate"
+    assert shows(at, "TrailMate")
 
 
 def test_trips_profile_and_trip_pages_render():
@@ -236,7 +240,7 @@ def test_trips_profile_and_trip_pages_render():
 
     at = page(c)
     assert not at.exception
-    assert at.title[0].value == "My trips"
+    assert shows(at, "My trips")
 
     at = page(c, page="profile")
     assert not at.exception
@@ -292,3 +296,67 @@ def test_phone_numbers_are_sent_the_way_the_api_stores_them():
     assert us_phone("+1 607 331 6034") == "+16073316034"
     assert us_phone("12345") is None
     assert us_phone("044 20 7946 0958") is None
+
+
+# ---- the look -------------------------------------------------------------------------------
+def test_theme_escapes_everything_it_is_given():
+    from app.web import theme
+
+    evil = '<script>alert(1)</script>"><img src=x onerror=alert(1)>'
+    for markup in (
+        theme.hero(evil, evil, kicker=evil, badge=evil),
+        theme.ticket(
+            evil, "2027-06-11", "2027-06-13", 2, tag=evil, extra=[(evil, evil)]
+        ),
+        theme.trip_card(evil, "watching", theme.PHOTOS["yose"], when=evil, meta=evil),
+    ):
+        assert "<script>" not in markup and "<img" not in markup
+        assert "&lt;script&gt;" in markup
+
+
+def test_progress_steps_follow_the_trip():
+    from app.web import theme
+
+    assert theme.steps("intake").count("tm-done") == 0
+    assert 'tm-step tm-now"><div class="tm-dot">5' in theme.steps("plan_ready")
+    assert theme.steps("completed").count("tm-done") == len(theme.STEPS)
+    assert "tm-now" not in theme.steps("escalated")
+
+
+def test_park_photos_are_public_domain_nps_with_credits():
+    from app.web import theme
+
+    for photo in theme.PHOTOS.values():
+        assert "NPS" in photo.credit and "public domain" in photo.credit
+        assert photo.url().startswith(
+            "https://commons.wikimedia.org/wiki/Special:FilePath/"
+        )
+
+
+def test_dates_are_picked_on_one_calendar():
+    _, app = make_api(real_intake=True)
+    c = signed_up(app)
+    tid = c.new_trip()["trip_id"]
+    for answer in (
+        "hi",
+        "Sam",
+        "yose",
+        "no",
+        "232447",
+    ):  # up to "What day would you like to arrive?"
+        r = c.send_message(tid, answer)
+    assert r["intake"]["question"]["id"] == "arrive"
+
+    at = page(c, page="trip", trip_id=tid)
+    assert not at.exception
+    from datetime import date
+
+    at.date_input(key="trip_dates").set_value(
+        (date(2027, 6, 8), date(2027, 6, 11))
+    ).run()
+    assert shows(at, "3 nights")
+    next(b for b in at.button if b.label == "Use these dates").click().run()
+    assert not at.exception
+    # Both questions answered in one go: Intake has moved past "leave".
+    q = c.send_message(tid, "change resume")["intake"]["question"]
+    assert q["id"] not in ("arrive", "leave")

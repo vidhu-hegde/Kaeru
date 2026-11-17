@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import os
 import sys
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +27,7 @@ import streamlit as st
 # `streamlit run` puts this folder on the path, not the repo root, so add the root for `app.web`.
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from app.web import theme
 from app.web.client import ApiClient, ApiProblem
 from app.web.format import (
     EXPERIENCE,
@@ -44,6 +45,8 @@ from app.web.format import (
     nice_time,
     nights,
     open_check_in,
+    park_from_title,
+    park_of,
     plain,
     status_label,
     trip_title,
@@ -84,6 +87,11 @@ def run(action, *args, success: str | None = None) -> Any:
     return result
 
 
+def html(markup: str) -> None:
+    """Our own fixed markup from app/web/theme.py (every value inside it is escaped there)."""
+    st.markdown(markup, unsafe_allow_html=True)
+
+
 def show_flash() -> None:
     kind, text = st.session_state.pop("flash", (None, None))
     if kind:
@@ -92,8 +100,16 @@ def show_flash() -> None:
 
 # ---- sign in -----------------------------------------------------------------------------
 def sign_in_page() -> None:
-    st.title("TrailMate")
-    st.caption("Plan a safe camping and hiking trip in Yosemite or Acadia.")
+    html(
+        theme.hero(
+            "TrailMate",
+            "Plan a safe camping and hiking trip in Yosemite or Acadia.",
+            kicker="Your trip copilot",
+            photo=theme.PHOTOS["yose"],
+            tall=True,
+        )
+    )
+    html(theme.features())
     show_flash()
     log_in_tab, sign_up_tab = st.tabs(["Sign in", "Create an account"])
     with log_in_tab, st.form("login"):
@@ -117,7 +133,14 @@ def sign_in_page() -> None:
 
 # ---- my trips ----------------------------------------------------------------------------
 def trips_page() -> None:
-    st.title("My trips")
+    html(
+        theme.hero(
+            "My trips",
+            "Campsites, hikes and check-ins, all in one place.",
+            kicker=f"Hi {api().display_name or 'hiker'}",
+            photo=theme.PHOTOS["acad"],
+        )
+    )
     show_flash()
     if st.button("Plan a new trip", type="primary", icon=":material/add:"):
         trip = run(api().new_trip)
@@ -127,12 +150,20 @@ def trips_page() -> None:
     if not trips:
         st.info("No trips yet. Tap **Plan a new trip** to start.")
     for t in trips:
-        with st.container(border=True):
-            left, right = st.columns([4, 1], vertical_alignment="center")
-            left.markdown(f"**{plain(trip_title(t))}**  \n{status_label(t['status'])}")
-            left.caption(f"Last change: {nice_time(t.get('updated_at'))}")
-            if right.button("Open", key=f"open_{t['trip_id']}"):
-                go("trip", t["trip_id"])
+        park = park_from_title(t.get("title"))
+        html(
+            theme.trip_card(
+                trip_title(t),
+                t["status"],
+                theme.photo_for(park, "coast" if park == "acad" else "forest"),
+                when=theme.PARK_NAMES.get(park or "", ""),
+                meta=f"Last change: {nice_time(t.get('updated_at'))}",
+            )
+        )
+        if st.button(
+            "Open trip", key=f"open_{t['trip_id']}", icon=":material/arrow_forward:"
+        ):
+            go("trip", t["trip_id"])
 
 
 # ---- one trip ----------------------------------------------------------------------------
@@ -145,8 +176,16 @@ def trip_page(trip_id: str) -> None:
         return
     status = trip["status"]
     title = (trip.get("watch") or {}).get("nickname") or "Your trip"
-    st.title(plain(title))
-    st.caption(status_label(status))
+    park = park_of(trip)
+    html(
+        theme.hero(
+            title,
+            kicker=f"{theme.PARK_NAMES[park]} National Park" if park else "New trip",
+            photo=theme.photo_for(park),
+            badge=status_label(status),
+        )
+    )
+    html(theme.steps(status))
 
     if status in SHORT_STATUSES:
         working_view(trip_id)
@@ -208,7 +247,7 @@ def intake_view(trip: dict[str, Any]) -> None:
         st.session_state[key] = intake
     intake = st.session_state[key]
 
-    with st.chat_message("assistant"):
+    with st.chat_message("assistant", avatar=":material/forest:"):
         st.markdown(plain(intake["reply"].strip()).replace("\n", "  \n"))
         for w in intake.get("warnings", []):
             st.warning(w)
@@ -221,6 +260,11 @@ def intake_view(trip: dict[str, Any]) -> None:
             st.rerun()
         return
 
+    if q["id"] == "arrive":
+        dates = trip_dates_input()
+        if dates:
+            send_dates(trip_id, key, *dates)
+        return
     answer = question_input(q)
     if answer is not None:
         result = run(api().send_message, trip_id, answer)
@@ -233,6 +277,49 @@ def intake_view(trip: dict[str, Any]) -> None:
     st.caption(
         "Already booked your campsite? Paste the confirmation email after these questions."
     )
+
+
+def trip_dates_input() -> tuple[date, date] | None:
+    """Arrive and leave on one calendar, like booking a flight: tap the first day, then the last."""
+    today = date.today()
+    start = st.session_state.get("picked_arrive") or today + timedelta(days=30)
+    picked = st.date_input(
+        "Tap your arrival day, then the day you leave",
+        value=(start, start + timedelta(days=2)),
+        min_value=today,
+        max_value=today + timedelta(days=500),
+        format="MM/DD/YYYY",
+        key="trip_dates",
+    )
+    html(theme.date_legend())
+    if not isinstance(picked, tuple) or len(picked) < 2:
+        st.caption("Now tap the day you leave.")
+        return None
+    arrive, leave = picked
+    if leave <= arrive:
+        st.warning("Pick a leave day after your arrival day.")
+        return None
+    html(
+        theme.ticket(
+            "Your trip", arrive.isoformat(), leave.isoformat(), (leave - arrive).days
+        )
+    )
+    if st.button("Use these dates", type="primary", use_container_width=True):
+        return arrive, leave
+    return None
+
+
+def send_dates(trip_id: str, key: str, arrive: date, leave: date) -> None:
+    """Intake asks arrive and leave as two questions: answer both, one after the other."""
+    st.session_state.picked_arrive = arrive
+    result = run(api().send_message, trip_id, arrive.isoformat())
+    if result and (result["intake"].get("question") or {}).get("id") == "leave":
+        result = run(api().send_message, trip_id, leave.isoformat()) or result
+    if result:
+        st.session_state[key] = result["intake"]
+        if result["status"] != "intake":
+            st.session_state.pop(key, None)
+        st.rerun()
 
 
 def question_input(q: dict[str, Any]) -> str | None:
@@ -281,11 +368,22 @@ def question_input(q: dict[str, Any]) -> str | None:
 def watching_view(trip: dict[str, Any]) -> None:
     watch, opening = trip.get("watch"), trip.get("opening")
     if trip["status"] == "awaiting_booking" and opening:
-        st.success("A campsite opened up that matches your trip.")
-        st.markdown(
-            f"**{campground_name(opening['campground_id'])}**, site {plain(opening['site_name'])}"
-            f"  \n{nice_date(opening['start_date'])} to {nice_date(opening['end_date'])}"
-            f" ({nights(opening['nights'])})"
+        st.success(
+            "A campsite opened up that matches your trip. Book it before someone else does!"
+        )
+        html(
+            theme.ticket(
+                campground_name(opening["campground_id"]),
+                opening["start_date"],
+                opening["end_date"],
+                opening["nights"],
+                tag="Free now",
+                extra=[
+                    ("Site", opening["site_name"]),
+                    ("Loop", opening.get("loop") or "-"),
+                    ("Type", (opening.get("site_type") or "-").title()),
+                ],
+            )
         )
         link = booking_link(opening["campground_id"])
         if link:
@@ -297,10 +395,20 @@ def watching_view(trip: dict[str, Any]) -> None:
         st.info(
             "We're watching for a cancellation. You'll get an alert when a site opens up."
         )
-        names = ", ".join(campground_name(c) for c in watch.get("campground_ids", []))
-        st.markdown(
-            f"**Campgrounds:** {names}  \n**Dates:** {nice_date(watch.get('start_date'))} to "
-            f"{nice_date(watch.get('end_date'))}  \n**At least:** {nights(watch.get('min_nights'))}"
+        names = " or ".join(
+            campground_name(c).split(" (")[0] for c in watch.get("campground_ids", [])
+        )
+        html(
+            theme.ticket(
+                names,
+                watch.get("start_date"),
+                watch.get("end_date"),
+                tag="Watching",
+                extra=[
+                    ("At least", nights(watch.get("min_nights"))),
+                    ("Alerts", "Text and email"),
+                ],
+            )
         )
     if "submit_booking_email" in trip.get("allowed_actions", []):
         booking_email_box(trip["trip_id"])
@@ -326,6 +434,19 @@ def confirm_view(trip: dict[str, Any]) -> None:
     fields = pending.get("fields", {})
     sources = pending.get("source_text", {})
     missing = set(pending.get("missing", []))
+    html(
+        theme.ticket(
+            field_value("campground_id", fields.get("campground_id")),
+            fields.get("arrival_date"),
+            fields.get("departure_date"),
+            tag="Read from your email",
+            extra=[
+                ("Site", fields.get("site_name") or "-"),
+                ("People", fields.get("party_size") or "-"),
+                ("Confirmation", fields.get("confirmation_no") or "-"),
+            ],
+        )
+    )
     st.write(
         "Check each detail we read from your email. Tick it if it's right. "
         "Nothing is planned until all six are ticked."
@@ -400,10 +521,18 @@ def plan_view(trip: dict[str, Any]) -> None:
 
     res = trip.get("reservation")
     if res:
-        st.markdown(
-            f"**Campsite:** {campground_name(res['campground_id'])}, site {plain(res['site_name'])}"
-            f"  \n{nice_date(res['arrival_date'])} to {nice_date(res['departure_date'])}"
-            f" · confirmation {plain(res['confirmation_no'])}"
+        html(
+            theme.ticket(
+                campground_name(res["campground_id"]),
+                res["arrival_date"],
+                res["departure_date"],
+                tag="Booked",
+                extra=[
+                    ("Site", res["site_name"]),
+                    ("People", res["party_size"]),
+                    ("Confirmation", res["confirmation_no"]),
+                ],
+            )
         )
     contacts = trip.get("emergency_contacts") or []
     if contacts:
@@ -645,7 +774,8 @@ def profile_page() -> None:
 # ---- layout ------------------------------------------------------------------------------
 def sidebar() -> None:
     with st.sidebar:
-        st.markdown(f"**{plain(api().display_name or 'Hiker')}**")
+        st.markdown("## TrailMate")
+        st.caption(f"Signed in as {plain(api().display_name or 'Hiker')}")
         if st.button("My trips", use_container_width=True):
             go("trips")
         if st.button("Profile and contacts", use_container_width=True):
@@ -672,6 +802,7 @@ def sidebar() -> None:
 
 def main() -> None:
     st.set_page_config(page_title="TrailMate", page_icon=":material/hiking:")
+    html(theme.CSS)
     if not api().signed_in:
         sign_in_page()
         return
