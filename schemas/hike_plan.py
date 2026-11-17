@@ -35,6 +35,9 @@ class Hike(Part):
 class HikeDay(Part):
     date: date
     hikes: tuple[Hike, ...] = Field(min_length=1, max_length=3)
+    # What to pack for this day, in plain words. Made by code from the Ten Essentials and the
+    # day's weather and trails (no LLM, no amounts). Empty = not made yet.
+    gear: tuple[NonEmptyStr, ...] = Field(default=(), max_length=40)
 
 
 class HikePlan(ContractModel):

@@ -82,6 +82,20 @@ def test_the_cli_runs_chosen_suites_without_writing(capsys):
     assert "Offline test suite" not in out
 
 
+def test_the_check_in_row_runs_the_ten_timed_cases(monkeypatch):
+    """Run outside pytest's guard: it must pass 10 of 10, and a failing case must fail the row."""
+    from eval import suites
+
+    monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
+    result = suites.checkin_alerts()
+    assert (result.status, result.measured) == (PASS, "10 of 10 cases right")
+
+    monkeypatch.setattr(
+        suites, "_CHECKIN_CASES", (*suites._CHECKIN_CASES[:9], "test_no_such_case")
+    )
+    assert suites.checkin_alerts().status != PASS
+
+
 def test_the_cli_rejects_an_unknown_suite():
     with pytest.raises(SystemExit):
         main(["--only", "nope"])

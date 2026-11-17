@@ -110,6 +110,49 @@ def off_route() -> SuiteResult:
     )
 
 
+_CHECKIN_CASES = (
+    "test_01_checks_in_early_no_messages",
+    "test_02_checks_in_during_grace_reminder_only",
+    "test_03_never_checks_in_both_contacts_alerted_once_at_4pm",
+    "test_04_checks_in_after_alert_contacts_get_all_clear",
+    "test_05_extends_early_then_checks_in_no_alert",
+    "test_06_extends_while_late_new_deadline_is_used",
+    "test_07_one_contact_gets_one_alert",
+    "test_08_no_grace_period_alerts_at_planned_return",
+    "test_09_time_zones_server_ticks_in_utc_for_an_acadia_hike",
+    "test_10_checks_in_one_minute_before_the_alert_no_false_alarm",
+)
+
+
+def checkin_alerts() -> SuiteResult:
+    """The 10 timed late-hiker cases (`test_01` to `test_10`) in Supriya's check-in tests."""
+    if "PYTEST_CURRENT_TEST" in os.environ:  # never run pytest inside pytest
+        return SuiteResult(NOT_READY, detail="not run: already inside pytest")
+    path = "tests/supriya/test_checkin_monitor.py"
+    cases = [f"{path}::{n}" for n in _CHECKIN_CASES]
+    done = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *cases],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    passed = re.search(r"(\d+) passed", done.stdout)
+    right = int(passed.group(1)) if passed else 0
+    measured = f"{right} of {len(cases)} cases right"
+    if done.returncode == 0 and right == len(cases):
+        return SuiteResult(PASS, measured)
+    failed = tuple(
+        line[7:] for line in done.stdout.splitlines() if line.startswith("FAILED ")
+    )
+    return SuiteResult(
+        FAIL if right or failed else ERROR,
+        measured,
+        "a late-hiker case failed",
+        failed or tuple(done.stdout.strip().splitlines()[-3:]),
+    )
+
+
 def orchestration() -> SuiteResult:
     from .scenarios import SCENARIOS
 
@@ -182,6 +225,13 @@ SUITES: tuple[Suite, ...] = (
         "Supriya",
         "off route in about 5 min, then back",
         off_route,
+    ),
+    Suite(
+        "checkin",
+        "Check-in alerts (10)",
+        "Supriya",
+        "10 of 10 late hikers alerted, 0 false alarms",
+        checkin_alerts,
     ),
     Suite(
         "orchestration",
