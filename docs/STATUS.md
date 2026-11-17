@@ -17,6 +17,7 @@ One line per phase per workstream: date, phase, state, evidence.
 | 2026-11-13 | 2b Daily snapshot recorder | not started (by decision) | ADR 006: no automated polling of /api; replay instead |
 | 2026-11-14 | 3 Snapshots and replay source (on feat/snapshots, stacked on #38) | ready for review | snapshot file format, `SnapshotRepository` (idempotent save, `latest`, `iter_range`), `ReplaySource` driven by the clock, `python -m monitor.import_raw`; the 4 real answers of 13 Nov committed in `data/snapshots/` (7.4 KB); `pytest -m "not live"` → 998 passed; ruff clean; no live call made |
 | 2026-11-14 | 4 Monitor and replay (on feat/monitor, stacked on #43) | ready for review | `Monitor.poll` reports each opening once (baseline, reopening, filters, failure keeps state), schedule, synthetic cancellation, Orchestrator adapter; `python -m monitor --replay data/snapshots --inject-cancellation 100 2026-11-20 2026-11-22` prints 1 Opening and 1 Event; `pytest -m "not live"` → 1115 passed; ruff clean; no live call |
+| 2026-11-15 | 1g Schema 2.2.0 (PR #45 gusts, PR #48 gear) | ready for review on feat/contracts-2-2 | `HourlyWeather.gust_mph` and `HikeDay.gear`; `pytest tests/francesca` green; JSON Schemas regenerated; the one-line version assertion in `orchestrator/fakes.py` is a separate commit for Vidhatri |
 
 ## Data and tools (Hussain)
 
