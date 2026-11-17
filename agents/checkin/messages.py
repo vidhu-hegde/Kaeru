@@ -1,8 +1,8 @@
 """The words of check-in messages, from fixed templates.
 
-The plan says the AI writes the late-hiker alert. That needs the shared LLM runner (llm/),
-which doesn't exist yet, so these templates are used for now and stay as the fallback. Every
-time and name in them comes from the hike record, never from an LLM.
+The AI-worded late-hiker alert is in ai_alert.py (shared LLM runner); these templates are the
+default and the fallback whenever the AI answer fails a check. Every time and name in them
+comes from the hike record, never from an LLM.
 
 The alert never says "call rescue for them"; it tells the contact what we know and leaves the
 decision to them (CLAUDE.md: the app never contacts rescue services).
