@@ -18,7 +18,7 @@ from datetime import date, datetime, timedelta
 from typing import Literal, Protocol
 
 from agents.checkin.monitor import grace_for
-from tools.tides import DEFAULT_WINDOW_HOURS, crossing_windows, fits_a_window
+from tools.tides import crossing_windows, fits_a_window, window_hours
 from tools.trail_data import ToolError
 
 from .trails import Trail, difficulty_score
@@ -457,15 +457,15 @@ def tide(trail: Trail, hike: HikeLike | None = None) -> RuleResult:
     values: dict[str, Value] = {"needs_low_tide": 1, "tide_window_known": 0}
     if hike is None:
         return RuleResult("tide", False, values)
-    hours = trail.tide_window_hours or DEFAULT_WINDOW_HOURS
     values |= {
         "start_time": hike.start_time.isoformat(),
         "expected_return": hike.expected_return.isoformat(),
-        "window_hours": hours,
     }
+    # The window length lives only in trails.csv; tools.tides reads it by trail ID (#72).
     try:
-        window = fits_a_window(hike.start_time, hike.expected_return, hours)
-        day_windows = crossing_windows(hike.start_time.date(), hours)
+        values["window_hours"] = window_hours(trail.trail_id)
+        window = fits_a_window(hike.start_time, hike.expected_return, trail.trail_id)
+        day_windows = crossing_windows(hike.start_time.date(), trail.trail_id)
     except ToolError as e:
         return RuleResult("tide", False, values | {"tide_unknown": str(e)})
     values["tide_window_known"] = 1
