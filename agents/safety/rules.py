@@ -96,7 +96,7 @@ class HourlyLike(Protocol):
     precip_chance_pct: int
     thunder_chance_pct: int
     wind_mph: float
-    # gust_mph: float | None  -- optional; read with getattr (not in schema 2.1.0 yet)
+    # gust_mph: float | None  -- in schema 2.2.0; read with getattr so older data still works
 
 
 class ConditionsLike(Protocol):
@@ -405,8 +405,8 @@ def wind(trail: Trail, c: ConditionsLike, hike: HikeLike | None = None) -> RuleR
     """Steady wind >= 30 mph, or gusts >= 40 mph, on an exposed trail (team choice, Nov 13).
 
     Uses the windiest hour of the hike when there is hourly data, else the day's wind.
-    Gusts are checked only when the hourly data has them (`gust_mph`, planned for the
-    shared format); without them the steady wind decides, as before.
+    Gusts are checked only when the hourly data has them (`gust_mph`, schema 2.2.0; NWS
+    doesn't always give one); without them the steady wind decides, as before.
     """
     exposed = trail.cliff_exposure or trail.storm_exposure
     hours = hike_hours(hike, c)
