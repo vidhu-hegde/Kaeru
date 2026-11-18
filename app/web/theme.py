@@ -11,8 +11,11 @@ browser (nothing is stored in the repo). Credits are shown on each banner.
 
 from __future__ import annotations
 
+import base64
 import html
 from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
 from urllib.parse import quote
 
 from app.web.format import nice_date, nights, status_label
@@ -106,6 +109,9 @@ h1, h2, h3 { font-family: 'DM Serif Display', serif !important; color: var(--tm-
 .tm-hero .tm-kicker { text-transform: uppercase; letter-spacing: 2px; font-size: 12px; opacity: .85; }
 .tm-hero .tm-title { font-family: 'DM Serif Display', serif; font-size: 40px; line-height: 1.1; margin: 4px 0 6px; }
 .tm-hero .tm-sub { font-size: 16px; opacity: .92; }
+.tm-hero .tm-title .tm-logo { vertical-align: -12px; margin-right: 12px; background: rgba(255,255,255,.92); border-radius: 50%; padding: 4px; }
+.tm-brand { display: flex; align-items: center; gap: 10px; font-family: 'DM Serif Display', serif; font-size: 30px; color: #fff; margin-bottom: 4px; }
+.tm-brand .tm-logo { background: #f4efe3; border-radius: 50%; padding: 3px; }
 .tm-hero .tm-credit { position: absolute; right: 12px; bottom: 8px; font-size: 10px; color: rgba(255,255,255,.7); }
 
 /* status badge */
@@ -169,6 +175,34 @@ h1, h2, h3 { font-family: 'DM Serif Display', serif !important; color: var(--tm-
 
 
 # ---- pieces ------------------------------------------------------------------------------
+LOGO_SVG = Path(__file__).resolve().parent / "static" / "kaeru-logo.svg"
+LOGO_PNG = LOGO_SVG.with_suffix(".png")
+
+
+@lru_cache
+def _logo_data_uri() -> str:
+    try:
+        data = LOGO_SVG.read_bytes()
+    except OSError:
+        return ""
+    return "data:image/svg+xml;base64," + base64.b64encode(data).decode("ascii")
+
+
+def logo(size: int = 56) -> str:
+    """The Kaeru frog, drawn from our own SVG file (no outside request)."""
+    uri = _logo_data_uri()
+    return (
+        f'<img class="tm-logo" src="{uri}" width="{int(size)}" height="{int(size)}" alt="Kaeru frog">'
+        if uri
+        else ""
+    )
+
+
+def brand(size: int = 44) -> str:
+    """Logo and name, side by side: the sidebar's top."""
+    return f'<div class="tm-brand">{logo(size)}<span>Kaeru</span></div>'
+
+
 def hero(
     title: str,
     subtitle: str = "",
@@ -176,6 +210,7 @@ def hero(
     photo: Photo | None = None,
     badge: str = "",
     tall: bool = False,
+    with_logo: bool = False,
 ) -> str:
     p = photo or PHOTOS["yose"]
     return (
@@ -183,7 +218,7 @@ def hero(
         f"style=\"background-image:url('{esc(p.url())}')\">"
         '<div class="tm-shade"></div><div class="tm-text">'
         + (f'<div class="tm-kicker">{esc(kicker)}</div>' if kicker else "")
-        + f'<div class="tm-title">{esc(title)}</div>'
+        + f'<div class="tm-title">{logo(64) if with_logo else ""}{esc(title)}</div>'
         + (f'<div class="tm-sub">{esc(subtitle)}</div>' if subtitle else "")
         + (
             f'<div style="margin-top:10px"><span class="tm-badge">{esc(badge)}</span></div>'

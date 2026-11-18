@@ -1,4 +1,4 @@
-"""TrailMate web app (Streamlit). Run locally, with the API running on port 8000:
+"""Kaeru web app (Streamlit). Run locally, with the API running on port 8000:
 
     streamlit run app/web/streamlit_app.py
 
@@ -112,11 +112,12 @@ def show_flash() -> None:
 def sign_in_page() -> None:
     html(
         theme.hero(
-            "TrailMate",
+            "Kaeru",
             "Plan a safe camping and hiking trip in Yosemite or Acadia.",
             kicker="Your trip copilot",
             photo=theme.PHOTOS["yose"],
             tall=True,
+            with_logo=True,
         )
     )
     html(theme.features())
@@ -399,7 +400,7 @@ def watching_view(trip: dict[str, Any]) -> None:
         if link:
             st.link_button("Book it on Recreation.gov", link, type="primary")
         st.caption(
-            "TrailMate never books or pays for you. Book it yourself, then paste the email."
+            "Kaeru never books or pays for you. Book it yourself, then paste the email."
         )
     elif watch:
         st.info(
@@ -824,7 +825,7 @@ def profile_page() -> None:
 # ---- layout ------------------------------------------------------------------------------
 def sidebar() -> None:
     with st.sidebar:
-        st.markdown("## TrailMate")
+        html(theme.brand())
         st.caption(f"Signed in as {plain(api().display_name or 'Hiker')}")
         if st.button("My trips", use_container_width=True):
             go("trips")
@@ -851,7 +852,7 @@ def sidebar() -> None:
 
 
 def main() -> None:
-    st.set_page_config(page_title="TrailMate", page_icon=":material/hiking:")
+    st.set_page_config(page_title="Kaeru", page_icon=str(theme.LOGO_PNG))
     html(theme.CSS)
     if not api().signed_in:
         sign_in_page()

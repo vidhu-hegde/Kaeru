@@ -244,7 +244,7 @@ def shows(at, text: str) -> bool:
 def test_sign_in_page_shows_when_signed_out():
     at = page(None)
     assert not at.exception
-    assert shows(at, "TrailMate")
+    assert shows(at, "Kaeru")
 
 
 def test_trips_profile_and_trip_pages_render():
@@ -422,3 +422,12 @@ def test_a_hike_starts_only_on_its_own_day_in_park_time():
     assert starts_today(hike, datetime(2026, 12, 4, 15, 0, tzinfo=UTC))
     assert not starts_today(hike, datetime(2026, 12, 5, 9, 0, tzinfo=UTC))
     assert not starts_today({}, datetime(2026, 12, 4, 15, 0, tzinfo=UTC))
+
+
+def test_the_kaeru_logo_ships_with_the_app():
+    from app.web import theme
+
+    assert theme.LOGO_SVG.is_file() and theme.LOGO_PNG.is_file()
+    mark = theme.logo(40)
+    assert mark.startswith('<img class="tm-logo" src="data:image/svg+xml;base64,')
+    assert "Kaeru" in theme.brand()

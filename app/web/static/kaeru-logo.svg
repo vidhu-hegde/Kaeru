@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 66 440 440" width="1024" height="1024">
+  <title>Kaeru</title>
+  <!-- ground -->
+  <ellipse cx="262" cy="452" rx="196" ry="22" fill="#dfe9d6"/>
+  <!-- signpost -->
+  <rect x="86" y="96" width="18" height="356" rx="6" fill="#8a5a36"/>
+  <path d="M44 112 h146 l30 26 l-30 26 h-146 z" fill="#b97a48"/>
+  <path d="M44 112 h146 l30 26 l-30 26 h-146 z" fill="none" stroke="#8a5a36" stroke-width="6" stroke-linejoin="round"/>
+  <rect x="66" y="134" width="96" height="8" rx="4" fill="#8a5a36" opacity=".55"/>
+  <circle cx="95" cy="104" r="7" fill="#6e4628"/>
+  <!-- walking stick (behind hand) -->
+  <rect x="410" y="150" width="14" height="300" rx="7" fill="#8a5a36" transform="rotate(4 417 300)"/>
+  <!-- feet -->
+  <ellipse cx="208" cy="440" rx="54" ry="20" fill="#5fa86a"/>
+  <ellipse cx="318" cy="440" rx="54" ry="20" fill="#5fa86a"/>
+  <!-- body -->
+  <path d="M262 168 C 372 168 414 250 414 330 C 414 410 350 448 262 448 C 174 448 110 410 110 330 C 110 250 152 168 262 168 Z" fill="#74bf7c"/>
+  <!-- belly -->
+  <ellipse cx="262" cy="358" rx="96" ry="78" fill="#b5e0b3"/>
+  <!-- eye bumps -->
+  <circle cx="190" cy="168" r="58" fill="#74bf7c"/>
+  <circle cx="334" cy="168" r="58" fill="#74bf7c"/>
+  <!-- eyes -->
+  <circle cx="190" cy="164" r="40" fill="#ffffff"/>
+  <circle cx="334" cy="164" r="40" fill="#ffffff"/>
+  <circle cx="196" cy="168" r="22" fill="#1f2a24"/>
+  <circle cx="328" cy="168" r="22" fill="#1f2a24"/>
+  <circle cx="204" cy="158" r="8" fill="#ffffff"/>
+  <circle cx="336" cy="158" r="8" fill="#ffffff"/>
+  <circle cx="190" cy="176" r="3.5" fill="#ffffff" opacity=".8"/>
+  <circle cx="322" cy="176" r="3.5" fill="#ffffff" opacity=".8"/>
+  <!-- cheeks -->
+  <ellipse cx="170" cy="262" rx="24" ry="14" fill="#f4a3a8" opacity=".85"/>
+  <ellipse cx="354" cy="262" rx="24" ry="14" fill="#f4a3a8" opacity=".85"/>
+  <!-- smile -->
+  <path d="M214 254 Q 262 296 310 254" fill="none" stroke="#1f2a24" stroke-width="8" stroke-linecap="round"/>
+  <!-- left arm -->
+  <path d="M132 306 Q 116 344 142 366" fill="none" stroke="#5fa86a" stroke-width="26" stroke-linecap="round"/>
+  <!-- right arm holding stick -->
+  <path d="M384 300 Q 410 300 418 286" fill="none" stroke="#5fa86a" stroke-width="26" stroke-linecap="round"/>
+  <circle cx="420" cy="284" r="17" fill="#74bf7c"/>
+  <path d="M407 278 q 13 -6 26 0" fill="none" stroke="#5fa86a" stroke-width="4" stroke-linecap="round"/>
+</svg>
