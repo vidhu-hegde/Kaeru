@@ -98,6 +98,8 @@ CREATE TABLE IF NOT EXISTS trails (
     technical              BOOLEAN,
     cliff_exposure         BOOLEAN,
     storm_exposure         BOOLEAN,
+    needs_low_tide         BOOLEAN,
+    tide_window_hours      NUMERIC(4,2),
     overlaps_with          TEXT,
     season_ok_months       TEXT,
     closed_months          TEXT,
