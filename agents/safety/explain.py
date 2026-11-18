@@ -220,10 +220,29 @@ def _storm_after_note(group: list[dict[str, Value]]) -> str:
     return " ".join(notes)
 
 
+def _road_alert_note(group: list[dict[str, Value]]) -> str:
+    """One note per road per day, naming every hike that starts from it (D3)."""
+    by_road: dict[str, list[dict[str, Value]]] = {}
+    for v in group:
+        by_road.setdefault(str(v["road"]), []).append(v)
+    notes = []
+    for road, items in by_road.items():
+        trails = _join(
+            list(dict.fromkeys(str(v.get("trail_id", "this hike")) for v in items))
+        )
+        notes.append(
+            f"On {items[0].get('date', 'this day')}, the park has an alert about {road}, "
+            f'the road to {trails}: "{items[0]["alert_text"]}" Part of the road may be '
+            "closed, so check that you can drive to the trailhead before you go."
+        )
+    return " ".join(notes)
+
+
 # One note per warning kind per day, so a 3-hike day says it once (Sahana's review on #35).
 WARNINGS: dict[str, Callable[[list[dict[str, Value]]], str]] = {
     "icy_footing": _icy_note,
     "storm_after_return": _storm_after_note,
+    "road_alert": _road_alert_note,
 }
 
 

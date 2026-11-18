@@ -18,6 +18,7 @@ from datetime import date, datetime, timedelta
 from typing import Literal, Protocol
 
 from agents.checkin.monitor import grace_for
+from tools.closures import access_road
 from tools.tides import DEFAULT_WINDOW_HOURS, crossing_windows, fits_a_window
 from tools.trail_data import ToolError
 
@@ -58,6 +59,10 @@ NOT_FIXABLE = frozenset({"data_fresh"})
 ICY_WARNING = "icy_footing"
 # Thunder soon after the planned return, within the Check-in grace period (Hussain, #36).
 STORM_AFTER_WARNING = "storm_after_return"
+# An NPS alert about the road to the trailhead that names no trail (e.g. a partial Park Loop
+# Road closure): the hike passes, with the alert text beside it (D3, agreed on #57).
+ROAD_ALERT_WARNING = "road_alert"
+ALERT_TEXT_MAX = 200  # NPS alert text is data shown to the hiker; keep it short
 
 # Fitness ladder (NPS Shenandoah difficulty score). Index 4 = no limit, very_good only.
 LADDER = (50.0, 100.0, 150.0, 200.0, math.inf)
@@ -339,6 +344,29 @@ def closure(hike: HikeLike, day: date, c: ConditionsLike) -> RuleResult:
                     "closure_status": cl.status,
                     "starts_on": cl.starts_on.isoformat() if cl.starts_on else "",
                     "ends_on": cl.ends_on.isoformat() if cl.ends_on else "",
+                },
+            )
+    # A road closure with no trail (partial, e.g. Park Loop Road) doesn't block, but every
+    # hike reached by that road gets the alert text beside it, so it is never lost.
+    road = access_road(hike.trail_id)
+    for cl in c.closures:
+        started = cl.starts_on is None or cl.starts_on <= day
+        not_ended = cl.ends_on is None or day <= cl.ends_on
+        if (
+            road is not None
+            and cl.kind == "road"
+            and cl.trail_id is None
+            and cl.name == road
+            and started
+            and not_ended
+        ):
+            return RuleResult(
+                "closure",
+                True,
+                {
+                    "warning": ROAD_ALERT_WARNING,
+                    "road": road,
+                    "alert_text": " ".join(cl.status.split())[:ALERT_TEXT_MAX],
                 },
             )
     return RuleResult("closure", True, {})
