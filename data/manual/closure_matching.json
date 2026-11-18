@@ -1,21 +1,21 @@
 {
-  "_about": "How the Conditions agent matches NPS alert text to our trails and access roads, by code (never an LLM). An alert counts as a closure when its title or description says closed/closure/closes/closing. Then every trail whose keyword appears gets its own Closure (kind 'trail'), and every access road whose keyword appears gets one Closure per trail that is reached by that road (kind 'road'). A closure that matches none of our trails stays park-wide (trail_id null). Keywords are lowercase and matched as plain text in the lowercased title + description. A false match flags a hike that was fine (safe direction); a missed match is the risk, so keywords are generous.",
+  "_about": "How the Conditions agent matches NPS alert text to our trails and access roads, by code (never an LLM). An alert counts as a closure when its title or description says closed/closure/closes/closing, impassable, inaccessible, not accessible or not passable. Then every trail whose keyword appears gets its own Closure (kind 'trail'), and every access road whose keyword appears gets one Closure per trail that is reached by that road (kind 'road'). A closure that matches none of our trails stays park-wide (trail_id null). Keywords are lowercase and matched as plain text in the lowercased title + description. A false match flags a hike that was fine (safe direction); a missed match is the risk, so keywords are generous.",
   "fetched_at": "2026-11-17 18:00 UTC",
   "trail_keywords": {
     "yose-bridalveil-fall": ["bridalveil fall"],
-    "yose-lower-yosemite-fall": ["lower yosemite fall"],
+    "yose-lower-yosemite-fall": ["lower yosemite fall", "yosemite falls"],
     "yose-cooks-meadow": ["cook's meadow", "cooks meadow"],
     "yose-mirror-lake": ["mirror lake"],
     "yose-grizzly-giant": ["grizzly giant", "mariposa grove is closed", "mariposa grove closed", "mariposa grove will be closed", "mariposa grove of giant sequoias is closed"],
     "yose-vernal-footbridge": ["vernal fall footbridge", "vernal fall trail", "mist trail"],
-    "yose-columbia-rock": ["columbia rock", "yosemite falls trail", "upper yosemite fall"],
+    "yose-columbia-rock": ["columbia rock", "yosemite falls", "upper yosemite fall"],
     "yose-valley-loop-half": ["valley loop trail"],
     "yose-sentinel-dome": ["sentinel dome"],
     "yose-taft-point": ["taft point"],
     "yose-dewey-point": ["dewey point", "mcgurk meadow"],
     "yose-mist-vernal": ["mist trail", "vernal fall"],
     "yose-mist-nevada": ["mist trail", "nevada fall"],
-    "yose-upper-yosemite-fall": ["upper yosemite fall", "yosemite falls trail"],
+    "yose-upper-yosemite-fall": ["upper yosemite fall", "yosemite falls"],
     "yose-snow-creek": ["snow creek"],
     "acad-ship-harbor": ["ship harbor"],
     "acad-wonderland": ["wonderland"],
@@ -76,8 +76,8 @@
       "keywords": ["park loop road"],
       "trail_ids": ["acad-jordan-pond-path", "acad-ocean-path", "acad-great-head", "acad-bubbles", "acad-gorham-mountain", "acad-cadillac-north-ridge", "acad-cadillac-south-ridge", "acad-beehive", "acad-precipice"],
       "when_closed": "partial",
-      "note": "NPS tags these trails with Park Loop Road. Closures are usually PARTIAL (in winter, sections stay open, e.g. Ocean Drive), and alert text rarely says which section, so a closure stays park-wide instead of flagging all nine trails. The user is shown the alert text.",
-      "source": "https://www.nps.gov/acad/planyourvisit/conditions.htm"
+      "note": "NPS tags these trails with Park Loop Road. Closures are usually PARTIAL (in winter, sections stay open, e.g. Ocean Drive), and alert text rarely says which section, so an alert stays park-wide instead of flagging all nine trails. The user is shown the alert text. The usual winter closure (cars Dec 1 to Apr 15; only Entrance Station to Otter Cliff Road, Jordan Pond Road and Schooner Head Road stay open) is in trails.csv instead: Bubbles, Cadillac North Ridge and the Precipice have closed_months 12-3 (April uncertain), checked on NPS hours and Park Loop Road pages on 2026-11-18. Ocean Path, Great Head, Beehive, Gorham Mountain, Jordan Pond Path and Cadillac South Ridge stay reachable.",
+      "source": "https://www.nps.gov/acad/planyourvisit/park-loop-road.htm"
     }
   ]
 }

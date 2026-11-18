@@ -272,14 +272,19 @@ Bar Island can only be reached across a gravel bar that is exposed about **1.5 h
 after low tide** (NPS); missing it means waiting about 9 hours. `tools/tides.py` (not an MCP tool;
 Safety and the Planner import it, no web call):
 
-- `crossing_windows(date)` → every low-tide window that day: `low_tide`, `start`, `end`,
+- `crossing_windows(date, trail_id="acad-bar-island")` → every low-tide window that day: `low_tide`, `start`, `end`,
   `height_ft`, `source`, `fetched_at`.
-- `fits_a_window(start_time, expected_return)` → the window that holds the **whole** hike (out and
+- `fits_a_window(start_time, expected_return, trail_id="acad-bar-island")` → the window that holds the **whole** hike (out and
   back across the bar), or `None`.
 - Data: `data/clean/tides_bar_harbor.csv`, NOAA tide predictions for station 8413320 (Bar Harbor),
   Nov 2026 – Dec 2027 (`scripts/fetch_tides.py`). A date outside that range raises an error rather
   than guessing.
 - `trails.csv`: `needs_low_tide` (True only for `acad-bar-island`) and `tide_window_hours` (1.5).
+  The window length is read from `tide_window_hours`, so the 1.5 lives only in the CSV
+  (`window_hours(trail_id)`); a trail that doesn't need a low tide raises an error.
+- **Tide is not the only check.** `crossing_windows` also returns night windows (e.g. 23:11–02:11
+  on Dec 3), and `fits_a_window` says yes to a hike inside one. Safety's daylight rule must still
+  apply to Bar Island (Vidhatri, #55).
 
 Example, Dec 3 2026: low tide 12:19, crossing window 10:49–13:49. An 11:00 start (50-minute hike)
 fits; a 13:00 start doesn't.

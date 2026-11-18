@@ -133,10 +133,28 @@ def test_seasons_are_month_lists_and_demo_day_closures_hold() -> None:
         assert "12" in rows[tid]["closed_months"].split(";"), tid
     # Falcon nesting (NPS news releases): Precipice and Valley Cove closed March-July,
     # reopening announced around August. Only fall is both open and recommended.
-    for tid in ("acad-precipice", "acad-flying-mountain"):
-        assert rows[tid]["closed_months"] == "3;4;5;6;7", tid
-        assert rows[tid]["uncertain_months"] == "8", tid
+    assert rows["acad-flying-mountain"]["closed_months"] == "3;4;5;6;7"
+    assert rows["acad-flying-mountain"]["uncertain_months"] == "8"
+    # Park Loop Road is closed to cars Dec 1 to Apr 15 (NPS hours page). Only the section from the
+    # Entrance Station to Otter Cliff Road stays open, so trailheads north of it close in winter.
+    assert (
+        rows["acad-precipice"]["closed_months"] == "1;2;3;4;5;6;7;12"
+    )  # winter + falcons
+    assert rows["acad-precipice"]["uncertain_months"] == "8"
     assert rows["acad-precipice"]["season_ok_months"] == "9;10;11"
+    for tid in ("acad-bubbles", "acad-cadillac-north-ridge"):
+        assert rows[tid]["closed_months"] == "1;2;3;12", tid
+        assert rows[tid]["uncertain_months"] == "4", tid
+    # Trailheads on the winter-open section, Jordan Pond Road or Route 3 stay open in December.
+    for tid in (
+        "acad-ocean-path",
+        "acad-great-head",
+        "acad-beehive",
+        "acad-gorham-mountain",
+        "acad-jordan-pond-path",
+        "acad-cadillac-south-ridge",
+    ):
+        assert "12" not in rows[tid]["closed_months"].split(";"), tid
 
 
 @needs_trails
