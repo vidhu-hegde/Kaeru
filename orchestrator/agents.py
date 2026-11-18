@@ -54,6 +54,17 @@ class AvailabilityBlocked(Exception):
     """Recreation.gov rate-limited or blocked us: back off, pause the watch, tell the user."""
 
 
+class AlertHeld(Exception):
+    """The Notifier held a campsite alert back on purpose (quiet hours, and the contact has no
+    email), so nothing was sent. The Orchestrator tells the user why. Any other exception from
+    `notify_opening` means the alert could not be sent. For now an exception whose message starts
+    with "alert held" counts too, which is what the Notifier raises today."""
+
+
+def alert_was_held(err: Exception) -> bool:
+    return isinstance(err, AlertHeld) or str(err).startswith("alert held")
+
+
 class NoSafeHikes(Exception):
     """The Trip Planner found no hike that passes the safety rules for these dates.
 
