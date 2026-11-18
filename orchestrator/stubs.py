@@ -52,9 +52,14 @@ class StubIntake:
         self.messages: list[str] = []
         self.user_ids: list[str | None] = []
         self.forgotten: list[str] = []
+        self.cleanups = 0
 
     def forget(self, trip_id: str) -> None:
         self.forgotten.append(trip_id)
+
+    def forget_unfinished(self) -> int:
+        self.cleanups += 1
+        return 0
 
     def handle(
         self, trip_id: str, message: str, user_id: str | None = None
