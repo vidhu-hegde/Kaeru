@@ -16,7 +16,7 @@ from __future__ import annotations
 import threading
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import uuid4
 
@@ -402,8 +402,50 @@ class Orchestrator:
                     now=now,
                     seq=f"{check_in.hike_ref}|{check_in.status}",
                 )
-                out.append(self.handle_event(event))
+                applied = self.handle_event(event)
+                out.append(applied)
+                trip = self.trips.get(check_in.trip_id)
+                if (
+                    applied.applied
+                    and trip is not None
+                    and trip.status in (S.HIKE_ACTIVE, S.OVERDUE)
+                ):
+                    # The event says "overdue" (the contract). The trip keeps the monitor's own
+                    # status, so the page can tell "overdue" from "contacts already alerted".
+                    trip.check_ins[check_in.hike_ref] = check_in
+                    self._touch(trip)
             return out
+
+    # ---- daily housekeeping (a scheduler calls this once a day) -------------------------
+    def expire_watches(self) -> list[str]:
+        """End the trips whose watch can never match any more: the last day wanted has passed and
+        nothing opened up. The trip becomes `cancelled`, which also deletes what Intake saved
+        about it (CLAUDE.md: delete personal data after the trip). One day of margin, because the
+        campground's date can be a day behind UTC. Returns the ended trip IDs."""
+        with self._lock:
+            today = self.clock().date() - timedelta(days=1)
+            ended = []
+            for trip in list(self.trips.values()):
+                if (
+                    trip.status == S.WATCHING
+                    and trip.watch is not None
+                    and trip.watch.end_date < today
+                ):
+                    self._set(trip, S.CANCELLED)
+                    self._cleanup(trip)
+                    self._touch(trip)
+                    ended.append(trip.trip_id)
+            return ended
+
+    def housekeeping(self) -> dict[str, int]:
+        """Once a day: end expired watches, and delete Intake chats nobody finished in 30 days.
+        One failing step never stops the other."""
+        done = {"watches_ended": 0, "chats_deleted": 0}
+        try:
+            done["watches_ended"] = len(self.expire_watches())
+        finally:
+            done["chats_deleted"] = int(self.agents.intake.forget_unfinished() or 0)
+        return done
 
     # ---- booking email -> plan (orchestrated half) -----------------------------------
     def submit_booking_email(self, trip_id: str, email_text: str) -> TripRecord:
@@ -571,6 +613,12 @@ class Orchestrator:
         with self._lock:
             trip = self.get(trip_id)
             self._require(trip, S.HIKE_ACTIVE, S.OVERDUE)
+            current = trip.check_ins.get(hike_ref)
+            if current is not None and current.status == "escalated":
+                raise WrongStatus(
+                    "Your emergency contacts have already been sent an alert: tap "
+                    "'I'm back' so they get an all-clear"
+                )
             trip.check_ins[hike_ref] = self._checkin.extend(
                 hike_ref, new_return, self.clock()
             )

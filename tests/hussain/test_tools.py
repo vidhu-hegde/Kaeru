@@ -17,8 +17,9 @@ PLANNER_TOOLS = {
 
 
 def test_tool_names_match_the_planner_allow_list() -> None:
-    # Same set as PLANNER_TOOLS in llm/policy.py (#23).
-    assert set(TOOL_SPECS) == PLANNER_TOOLS
+    # PLANNER_TOOLS is the same set as in llm/policy.py (#23). Tools 5 and 6 came with the
+    # Conditions agent; weather_window_score goes on the Planner's list too (T5, Vidhatri).
+    assert set(TOOL_SPECS) == PLANNER_TOOLS | {"get_conditions", "weather_window_score"}
     assert MODE == "real"
 
 

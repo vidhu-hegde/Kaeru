@@ -86,10 +86,21 @@ def _some_hike_startable(trip: TripRecord, now: datetime) -> bool:
     return False
 
 
+def can_extend_return(trip: TripRecord) -> bool:
+    """The return time can move only until contacts have been alerted (the Check-in Monitor's
+    rule). After that the hiker taps "I'm back" so they get an all-clear."""
+    return any(
+        c.status in ("pending", "overdue") and c.checked_in_at is None
+        for c in trip.check_ins.values()
+    )
+
+
 def allowed_actions(trip: TripRecord, now: datetime | None = None) -> list[str]:
     actions = list(_ACTIONS[trip.status])
     if can_start_hike(trip, now):
         actions.insert(0, "start_hike")
+    if "extend_return" in actions and not can_extend_return(trip):
+        actions.remove("extend_return")
     return actions
 
 

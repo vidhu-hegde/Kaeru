@@ -5,7 +5,7 @@ Environment (see `.env.example`):
   and survive a restart. Not set, and everything is in memory (local demo, tests).
 - `INTERNAL_API_KEY`: the key for `/api/v1/internal/*`. Not set, and those endpoints are off.
 - `COOKIE_SECURE`: `true` (default). Set `false` only for plain-http local development.
-- `SCHEDULER`: `on` (default) runs the check-in and availability ticks; `off` for tests.
+- `SCHEDULER`: `on` (default) runs the check-in, availability and daily housekeeping ticks; `off` for tests.
 
 Agents: Intake, Reviewer and Check-in are the real ones. The rest are still the stubs from
 `orchestrator/stubs.py` until their owners land them, and `/health` says which, so nobody mistakes

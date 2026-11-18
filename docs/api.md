@@ -133,6 +133,11 @@ When the app runs with `SCHEDULER=on` (the default), it calls the first two itse
 check-ins and every five minutes for availability, in two separate loops, so a slow availability poll
 can never delay a late-hiker tick. A tick that fails is logged and the loop goes on.
 
+A third loop runs **once a day** (housekeeping, no web endpoint): it ends the trips whose watch has run
+out (the last day wanted passed, with a day of margin; the trip becomes `cancelled`) and asks Intake
+to delete chats nobody finished in 30 days. Both exist so that personal data does not stay when no
+trip end ever comes (CLAUDE.md: delete it after the trip).
+
 Quiet hours never apply to late-hiker alerts, so `tick/checkins` must not be paused or delayed by them.
 
 **Deploying (Render, Railway):**
@@ -191,6 +196,8 @@ per entry in `escalation.resume_to`.
 - A late start that would end after sunset is refused ("plan again for an earlier or shorter hike").
 - The contacts' alert says when the hiker really left.
 - `allowed_actions` contains `start_hike` only when at least one hike can start right now.
+
+`extend_return` is offered only until the emergency contacts have been sent an alert (the check-in's `status` is `pending` or `overdue`). Once it is `escalated`, only `check_in` is left: show "Your emergency contacts have already been sent an alert. Tap I'm back so they get an all-clear." A call to `extend` after that gets a plain `409`.
 | `escalated` | `escalation.message` and its choices | `resolve_escalation`, `cancel` |
 | `completed`, `cancelled` | summary; location data is already deleted | none |
 

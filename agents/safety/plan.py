@@ -51,7 +51,7 @@ class HourlyWeather:
     precip_chance_pct: int
     thunder_chance_pct: int
     wind_mph: float
-    gust_mph: float | None = None  # planned optional field in the shared format
+    gust_mph: float | None = None  # optional in the shared format (schema 2.2.0)
 
 
 @dataclass(frozen=True)
