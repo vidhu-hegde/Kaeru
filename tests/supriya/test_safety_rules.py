@@ -704,3 +704,26 @@ def test_works_with_hussains_real_alert_matching() -> None:
     r = rules.closure(hike("acad-bubbles"), DAY, cond(closures=tuple(found)))
     assert r.passed and r.values["warning"] == "road_alert"
     assert r.values["alert_text"] == "Park Loop Road closed for winter"
+
+
+@pytest.mark.parametrize(
+    ("text", "shown"),
+    [
+        (
+            "Road closed. Call (207) 288-3338 or 207.288.3338 for updates.",
+            "Road closed. Call [number removed] or [number removed] for updates.",
+        ),
+        (
+            "Details at https://www.nps.gov/acad/x.htm and nps.gov/acad.",
+            "Details at [link removed] and [link removed]",
+        ),
+        ("Email help@example.com today.", "Email [link removed] today."),
+        (
+            "Closed Dec 1, 2026 to April 14, 2027 except Ocean Drive.",
+            "Closed Dec 1, 2026 to April 14, 2027 except Ocean Drive.",
+        ),
+    ],
+)
+def test_quoted_alert_drops_links_and_phone_numbers(text: str, shown: str) -> None:
+    """Vidhu's #71 note: an alert must not hand the hiker a link or a number to call."""
+    assert rules.quoted_alert(text) == shown

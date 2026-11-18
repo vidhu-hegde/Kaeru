@@ -167,7 +167,8 @@ exactly when all rule results passed).
   closure per trail when the road is the only way in (Glacier Point Road closes Sentinel Dome,
   Taft Point and Dewey Point), so those **flag**. A road alert that names no trail (a partial
   Park Loop Road closure) does **not** block: every hike whose `tools.closures.access_road()`
-  is that road **passes with a warning** (`road_alert`) that quotes the NPS alert (first 200
+  is that road **passes with a warning** (`road_alert`) that quotes the NPS alert (links and
+  phone numbers removed, first 200
   characters), so the hiker checks the road before driving. Agreed with Vidhu on #57. The
   usual yearly closures are caught by `season` below.
 

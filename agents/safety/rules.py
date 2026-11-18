@@ -12,6 +12,7 @@ objects in `agents.safety.plan` both work.
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
@@ -63,6 +64,21 @@ STORM_AFTER_WARNING = "storm_after_return"
 # Road closure): the hike passes, with the alert text beside it (D3, agreed on #57).
 ROAD_ALERT_WARNING = "road_alert"
 ALERT_TEXT_MAX = 200  # NPS alert text is data shown to the hiker; keep it short
+# Web addresses, emails and phone numbers are taken out of quoted alert text: an alert (or
+# something pretending to be one) must not hand the hiker a link or a number to call
+# (Vidhu, #71). Links are built by code only (CLAUDE.md).
+_ALERT_LINK = re.compile(
+    r"https?://\S+|www\.\S+|\b[\w.-]+\.(?:gov|com|org|net|us|io)\b\S*|\S+@\S+",
+    re.IGNORECASE,
+)
+_ALERT_PHONE = re.compile(r"(?:\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b")
+
+
+def quoted_alert(text: str) -> str:
+    """Alert text safe to quote to the hiker: no links or phone numbers, one line, short."""
+    text = _ALERT_PHONE.sub("[number removed]", _ALERT_LINK.sub("[link removed]", text))
+    return " ".join(text.split())[:ALERT_TEXT_MAX]
+
 
 # Fitness ladder (NPS Shenandoah difficulty score). Index 4 = no limit, very_good only.
 LADDER = (50.0, 100.0, 150.0, 200.0, math.inf)
@@ -366,7 +382,7 @@ def closure(hike: HikeLike, day: date, c: ConditionsLike) -> RuleResult:
                 {
                     "warning": ROAD_ALERT_WARNING,
                     "road": road,
-                    "alert_text": " ".join(cl.status.split())[:ALERT_TEXT_MAX],
+                    "alert_text": quoted_alert(cl.status),
                 },
             )
     return RuleResult("closure", True, {})
