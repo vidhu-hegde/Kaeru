@@ -1,6 +1,7 @@
 """TrailMate web API. Run locally: uvicorn app.main:app --reload
 
-For now it only reports health. The endpoints agreed with Orchestration get added here.
+The endpoints are in `app/api.py`, the accounts in `app/auth.py` and the wiring (stores, agents,
+the scheduler) in `app/wiring.py`. Environment variables: see `.env.example`.
 """
 
 from __future__ import annotations
@@ -8,9 +9,8 @@ from __future__ import annotations
 import os
 
 import psycopg
-from fastapi import FastAPI
 
-app = FastAPI(title="TrailMate")
+from .wiring import create_app_from_env
 
 
 def database_ok() -> bool:
@@ -26,6 +26,4 @@ def database_ok() -> bool:
     return True
 
 
-@app.get("/health")
-def health() -> dict[str, bool]:
-    return {"ok": True, "database": database_ok()}
+app = create_app_from_env(health=lambda: {"database": database_ok()})

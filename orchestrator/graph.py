@@ -30,7 +30,7 @@ from pydantic import ValidationError
 from schemas import ConfirmedFields, Provenance, Reservation
 
 from . import guard
-from .agents import Agents, DataUnavailable, PlannerRequest
+from .agents import Agents, DataUnavailable, PlannerRequest, is_no_safe_hikes
 from .checkpoint import in_memory_saver
 from .escalation import EscalationReason, build_escalation
 from .events import make_event
@@ -328,6 +328,8 @@ class PlanningGraph:
         try:
             plan = self.agents.planner.plan(request)
         except Exception as err:  # noqa: BLE001 - any agent crash becomes an escalation
+            if is_no_safe_hikes(err):  # an answer for the user, not a crash
+                return self._escalate(state, EscalationReason.NO_SAFE_HIKES)
             return self._escalate(
                 state,
                 EscalationReason.AGENT_ERROR,

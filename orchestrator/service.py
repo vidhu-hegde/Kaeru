@@ -24,7 +24,8 @@ from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.errors import GraphRecursionError
 from langgraph.types import Command
 
-from schemas import Event, HikePlan, Opening
+from agents.intake.models import IntakeResult
+from schemas import Contact, Event, HikePlan, Opening, UserProfile
 
 from . import guard
 from .agents import Agents, AvailabilityBlocked
@@ -37,12 +38,17 @@ from .events import (
     plan_revision_of,
 )
 from .graph import PlanningGraph
-from .models import IntakeResult
+from .models import ContactRef
+from .plan_notes import plan_notes
 from .state import PlanningState, TripRecord
 from .status import TERMINAL, TripStatus, assert_transition
+from .stores import InMemoryTripStore, InMemoryUserStore, TripStore, UserStore
 
 S = TripStatus
 Clock = Callable[[], datetime]
+
+MAX_EMERGENCY_CONTACTS = 2  # proposal; the Check-in Monitor enforces the same limit
+HIKING = (S.HIKE_ACTIVE, S.OVERDUE)  # a hike is running: the timer needs its contacts
 
 PARK_NAME = {"yose": "Yosemite National Park", "acad": "Acadia National Park"}
 
@@ -72,9 +78,42 @@ def _utcnow() -> datetime:
     return datetime.now(UTC)
 
 
+def _emergency_refs(contacts: Sequence[Contact]) -> tuple[ContactRef, ...]:
+    """Only an ID and a name: the phone number stays in the user store."""
+    return tuple(
+        ContactRef(contact_id=c.contact_id, name=c.name)
+        for c in contacts
+        if c.role == "emergency"
+    )
+
+
 def hike_refs(plan: HikePlan) -> list[str]:
     """The `hike_ref` of every hike in a plan, as used by CheckIn: 'YYYY-MM-DD|trail_id'."""
     return [f"{d.date.isoformat()}|{h.trail_id}" for d in plan.days for h in d.hikes]
+
+
+class _Serialised:
+    """Wraps the Check-in agent so only one call into it runs at a time.
+
+    The Check-in Monitor changes its own records (start, check in, alert), and a tick can be slow
+    (it writes and sends the late-hiker alerts, perhaps with an AI call). That is why it has its
+    own lock and does NOT run under the Orchestrator's lock: a slow tick must never freeze every
+    other request. It also keeps "I'm back" and the tick from changing one record at once.
+    """
+
+    def __init__(self, target: Any, lock: threading.RLock) -> None:
+        self._target, self._lock = target, lock
+
+    def __getattr__(self, name: str) -> Any:
+        attr = getattr(self._target, name)
+        if not callable(attr):
+            return attr
+
+        def call(*args: Any, **kwargs: Any) -> Any:
+            with self._lock:
+                return attr(*args, **kwargs)
+
+        return call
 
 
 class Orchestrator:
@@ -84,20 +123,37 @@ class Orchestrator:
         *,
         clock: Clock = _utcnow,
         checkpointer: BaseCheckpointSaver | None = None,
+        users: UserStore | None = None,
+        store: TripStore | None = None,
     ) -> None:
         self.agents = agents
         self.clock = clock
         self.events = EventLog()
-        self.trips: dict[str, TripRecord] = {}
+        self.users: UserStore = users or InMemoryUserStore()
+        self.store: TripStore = store or InMemoryTripStore()
+        # Trips saved before a restart come back; each one is kept as it was.
+        self.trips: dict[str, TripRecord] = {
+            t.trip_id: t for t in self.store.load_all()
+        }
         self.graph = PlanningGraph(agents, clock=clock, checkpointer=checkpointer)
         self._lock = threading.RLock()
+        # Lock order: the Orchestrator's lock first, then this one. `tick_checkins` takes only this
+        # one while it runs, then the Orchestrator's to apply the result, never both the wrong way.
+        self._checkin_lock = threading.RLock()
+        self._monitor_lock = threading.Lock()
+        self._checkin = _Serialised(agents.checkin, self._checkin_lock)
 
     # ---- trips -----------------------------------------------------------------------
-    def create_trip(self, trip_id: str | None = None) -> TripRecord:
+    def create_trip(
+        self, trip_id: str | None = None, *, user_id: str | None = None
+    ) -> TripRecord:
         with self._lock:
             now = self.clock()
             trip = TripRecord(
-                trip_id or f"t-{uuid4().hex[:8]}", S.INTAKE, created_at=now
+                trip_id or f"t-{uuid4().hex[:8]}",
+                S.INTAKE,
+                user_id=user_id,
+                created_at=now,
             )
             self._touch(trip, now)
             self.trips[trip.trip_id] = trip
@@ -108,6 +164,28 @@ class Orchestrator:
             return self.trips[trip_id]
         except KeyError:
             raise UnknownTrip(f"no trip {trip_id!r}") from None
+
+    def plan_notes(self, trip_id: str) -> str | None:
+        """Warnings to show beside the plan (e.g. storms right after the hike), or None."""
+        trip = self.get(trip_id)
+        return plan_notes(trip.safety, trip.plan)
+
+    def owned(self, trip_id: str, user_id: str) -> TripRecord:
+        """The trip, only if it belongs to this user. Anyone else gets `UnknownTrip`, the same answer
+        as for a trip that does not exist, so nobody can tell whether another user's trip is there."""
+        trip = self.get(trip_id)
+        if trip.user_id != user_id:
+            raise UnknownTrip(f"no trip {trip_id!r}")
+        return trip
+
+    def list_trips(self, user_id: str) -> list[TripRecord]:
+        """This user's trips, newest first."""
+        mine = [t for t in self.trips.values() if t.user_id == user_id]
+        return sorted(
+            mine,
+            key=lambda t: t.created_at or datetime.min.replace(tzinfo=UTC),
+            reverse=True,
+        )
 
     def trip_for_watch(self, watch_id: str) -> TripRecord | None:
         return next(
@@ -126,9 +204,23 @@ class Orchestrator:
         with self._lock:
             trip = self.get(trip_id)
             self._require(trip, S.INTAKE)
-            result = self.agents.intake.handle(trip_id, message)
+            result = self.agents.intake.handle(trip_id, message, trip.user_id)
             if result.profile is not None:
+                if trip.user_id is None:
+                    trip.user_id = result.profile.user_id
+                elif result.profile.user_id != trip.user_id:
+                    raise OrchestratorError(
+                        "Intake returned a profile for a different user; nothing was saved"
+                    )
                 trip.profile = result.profile
+            if result.contacts:
+                trip.contacts = _emergency_refs(result.contacts)
+            if trip.user_id is not None and (result.profile or result.contacts):
+                self.users.save(
+                    trip.user_id,
+                    result.profile or self.users.profile(trip.user_id),
+                    result.contacts or self.users.contacts(trip.user_id),
+                )
             if result.watch is not None:
                 trip.watch = result.watch
             if result.complete and trip.profile is not None and trip.watch is not None:
@@ -190,26 +282,36 @@ class Orchestrator:
         """One tick of the Availability Monitor (a scheduler calls this every few minutes).
         Each new opening becomes an OpeningFound event. If Recreation.gov blocks us, every
         watching trip pauses and the user is told (CLAUDE.md escalation rule)."""
+        # Copy what the Monitor needs under the lock, poll WITHOUT it, then take the lock again to
+        # apply the result. The real Monitor waits between requests and retries after errors, so
+        # a poll must never hold up every other API call (same rule as `tick_checkins`).
         with self._lock:
-            watching = [
-                t for t in self.trips.values() if t.status == S.WATCHING and t.watch
+            watches = [
+                t.watch
+                for t in self.trips.values()
+                if t.status == S.WATCHING and t.watch
             ]
-            if not watching:
-                return []
-            now = self.clock()
+        if not watches:
+            return []
+        now = self.clock()
+        with self._monitor_lock:  # one poll at a time: the Monitor keeps its own state
             try:
-                openings = self.agents.monitor.poll(
-                    [t.watch for t in watching if t.watch], now
-                )
+                openings = self.agents.monitor.poll(watches, now)
             except AvailabilityBlocked:
-                for t in watching:
-                    self._escalate(t, EscalationReason.AVAILABILITY_BLOCKED)
+                openings = None
+        with self._lock:
+            if openings is None:
+                for t in self.trips.values():
+                    if (
+                        t.status == S.WATCHING and t.watch
+                    ):  # still watching, not changed meanwhile
+                        self._escalate(t, EscalationReason.AVAILABILITY_BLOCKED)
                 return []
             results = []
             for opening in openings:
                 trip = self.trip_for_watch(opening.watch_id)
-                if trip is None:
-                    continue
+                if trip is None or trip.status != S.WATCHING:
+                    continue  # the trip moved on or was deleted while the poll ran
                 event = opening_found_event(opening, trip.trip_id, now)
                 results.append(self.handle_event(event))
             return results
@@ -278,10 +380,13 @@ class Orchestrator:
         """One tick of the Check-in timer (a scheduler calls this every minute). Each check-in
         that went overdue becomes a CheckInOverdue event. The monitor alerts contacts by itself;
         the Orchestrator only keeps the trip's status in step, and never waits for the user."""
+        now = self.clock()
+        # The slow part (alerting contacts) runs WITHOUT the Orchestrator's lock, so the API keeps
+        # answering while an alert is being written and sent.
+        overdue = self._checkin.tick(now)
         with self._lock:
-            now = self.clock()
             out = []
-            for check_in in self.agents.checkin.tick(now):
+            for check_in in overdue:
                 if check_in.status not in ("overdue", "escalated"):
                     continue
                 # The monitor moves to "escalated" once contacts are alerted. The event
@@ -383,7 +488,7 @@ class Orchestrator:
             or trip.review.plan_revision != trip.plan.revision
         ):
             raise WrongStatus("the current plan has not been approved")
-        if not trip.profile.contacts:  # Intake O1: no contact, no "Start hike"
+        if not trip.contacts:  # Intake O1: no contact, no "Start hike"
             raise WrongStatus("add an emergency contact before starting a hike")
         found = next(
             (
@@ -403,12 +508,12 @@ class Orchestrator:
         ):  # sunset sets the latest time contacts are alerted (Check-in rule)
             raise WrongStatus("there are no sun times for that day; plan again first")
         now = self.clock()
-        check_in = self.agents.checkin.start_hike(
+        check_in = self._checkin.start_hike(
             trip_id=trip.trip_id,
             hike_ref=hike_ref,
-            hiker_ref=trip.profile.user_ref,
+            hiker_ref=trip.profile.user_id,
             expected_return_at=hike.expected_return,
-            contacts=trip.profile.contacts,
+            contacts=trip.contacts,
             hiker_name=trip.profile.display_name,
             trail_name=hike.name,
             park_name=PARK_NAME[_park_of(trip)],
@@ -437,7 +542,7 @@ class Orchestrator:
             trip = self.get(trip_id)
             self._require(trip, S.HIKE_ACTIVE, S.OVERDUE)
             now = self.clock()
-            trip.check_ins[hike_ref] = self.agents.checkin.check_in(hike_ref, now)
+            trip.check_ins[hike_ref] = self._checkin.check_in(hike_ref, now)
             done = trip.plan is not None and all(
                 (ci := trip.check_ins.get(ref)) is not None
                 and ci.status == "checked_in"
@@ -459,7 +564,7 @@ class Orchestrator:
         with self._lock:
             trip = self.get(trip_id)
             self._require(trip, S.HIKE_ACTIVE, S.OVERDUE)
-            trip.check_ins[hike_ref] = self.agents.checkin.extend(
+            trip.check_ins[hike_ref] = self._checkin.extend(
                 hike_ref, new_return, self.clock()
             )
             self._set(trip, S.HIKE_ACTIVE)
@@ -480,10 +585,78 @@ class Orchestrator:
             trip = self.get(trip_id)
             if trip.status in TERMINAL:
                 return trip
+            if trip.status in (S.HIKE_ACTIVE, S.OVERDUE):
+                raise WrongStatus(
+                    "tap 'I'm back' first: cancelling now would stop the late-hiker alert"
+                )
             self._set(trip, S.CANCELLED)
             self._cleanup(trip)
             self._touch(trip)
             return trip
+
+    # ---- the user's profile, and deleting the account -----------------------------------
+    def update_profile(
+        self, user_id: str, profile: UserProfile, contacts: Sequence[Contact]
+    ) -> list[TripRecord]:
+        """The profile screen: the one place contacts change. Returns the user's trips that
+        were updated. Rules:
+          - at most 2 emergency contacts
+          - while a hike is running, no emergency contact may be removed (the timer would lose
+            someone to alert); their details may change
+        """
+        with self._lock:
+            if profile.user_id != user_id or any(
+                c.user_id != user_id for c in contacts
+            ):
+                raise OrchestratorError(
+                    "the profile and contacts must belong to this user"
+                )
+            refs = _emergency_refs(contacts)
+            if len(refs) > MAX_EMERGENCY_CONTACTS:
+                raise OrchestratorError(
+                    f"at most {MAX_EMERGENCY_CONTACTS} emergency contacts"
+                )
+            mine = [t for t in self.trips.values() if t.user_id == user_id]
+            if any(t.status in HIKING for t in mine):
+                kept = {r.contact_id for r in refs}
+                dropped = {
+                    c.contact_id
+                    for c in self.users.contacts(user_id)
+                    if c.role == "emergency"
+                } - kept
+                if dropped:
+                    raise WrongStatus(
+                        "a hike is running: tap 'I'm back' before removing an emergency contact"
+                    )
+            self.users.save(user_id, profile, contacts)
+            changed = []
+            for trip in mine:
+                if trip.status in TERMINAL:
+                    continue
+                trip.profile, trip.contacts = profile, refs
+                self._touch(trip)
+                changed.append(trip)
+            return changed
+
+    def delete_user(self, user_id: str) -> int:
+        """Delete the account and everything stored for it: trips, saved planning progress,
+        check-ins, profile and contacts. Returns how many trips were deleted.
+
+        Refused while a hike is running: deleting would silently stop the late-hiker alert, so
+        the user checks in first. Watches stop with their trips.
+        """
+        with self._lock:
+            mine = [t for t in self.trips.values() if t.user_id == user_id]
+            if any(t.status in HIKING for t in mine):
+                raise WrongStatus(
+                    "a hike is running: tap 'I'm back' before deleting your account"
+                )
+            for trip in mine:
+                self._cleanup(trip)
+                del self.trips[trip.trip_id]
+                self.store.delete(trip.trip_id)
+            self.users.delete(user_id)
+            return len(mine)
 
     # ---- the graph runner ------------------------------------------------------------
     def _config(self, trip: TripRecord) -> dict[str, Any]:
@@ -580,6 +753,7 @@ class Orchestrator:
         trip.updated_at = now or self.clock()
         if not trip.history:
             trip.history.append((trip.updated_at, trip.status))
+        self.store.save(trip)
 
     def _escalate(
         self,
@@ -596,7 +770,9 @@ class Orchestrator:
 
     def _cleanup(self, trip: TripRecord) -> None:
         """Privacy: delete what we no longer need once a trip ends (CLAUDE.md)."""
-        self.agents.checkin.forget_trip(trip.trip_id)
+        self._checkin.forget_trip(trip.trip_id)
+        # Intake keeps the chat (name, phone, email) until told to forget it.
+        self.agents.intake.forget(trip.trip_id)
         trip.pending = None
         for run in range(1, trip.runs + 1):
             self.graph.checkpointer.delete_thread(f"{trip.trip_id}:{run}")

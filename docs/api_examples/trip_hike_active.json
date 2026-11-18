@@ -1,0 +1,189 @@
+{
+  "trip_id": "t-1",
+  "status": "hike_active",
+  "updated_at": "2026-12-01T15:00:00+00:00",
+  "allowed_actions": [
+    "check_in",
+    "extend_return"
+  ],
+  "profile": {
+    "schema_version": "2.2.0",
+    "provenance": {
+      "source": "fake intake",
+      "fetched_at": "2026-12-01T15:00:00Z"
+    },
+    "user_id": "user-1",
+    "display_name": "Alex",
+    "experience": "monthly",
+    "fitness_level": "moderate",
+    "recent_longest_miles": 5.0,
+    "recent_climb_ft": 800
+  },
+  "emergency_contacts": [
+    {
+      "contact_id": "contact-1",
+      "name": "Mom"
+    }
+  ],
+  "watch": {
+    "schema_version": "2.2.0",
+    "provenance": {
+      "source": "fake watch",
+      "fetched_at": "2026-12-01T15:00:00Z"
+    },
+    "watch_id": "w-1",
+    "trip_id": null,
+    "nickname": "December pines trip",
+    "campground_ids": [
+      232447
+    ],
+    "start_date": "2026-12-03",
+    "end_date": "2026-12-06",
+    "min_nights": 2,
+    "filters": {
+      "site_types": [],
+      "min_people": null,
+      "accessible": null,
+      "loops": [],
+      "equipment": [],
+      "vehicle_length_ft": null
+    },
+    "contact_ref": "user-1",
+    "quiet_hours": null,
+    "active": true
+  },
+  "opening": {
+    "schema_version": "2.2.0",
+    "provenance": {
+      "source": "fake availability",
+      "fetched_at": "2026-12-01T15:00:00Z"
+    },
+    "opening_id": "w-1|88|2026-12-03|2026-12-05|1",
+    "watch_id": "w-1",
+    "campground_id": 232447,
+    "campsite_id": "88",
+    "site_name": "031",
+    "loop": "Upper Pines",
+    "site_type": "STANDARD NONELECTRIC",
+    "start_date": "2026-12-03",
+    "end_date": "2026-12-05",
+    "nights": 2,
+    "first_seen_at": "2026-12-01T15:00:00Z"
+  },
+  "pending_confirmation": null,
+  "reservation": {
+    "schema_version": "2.2.0",
+    "provenance": {
+      "source": "confirmation reader",
+      "fetched_at": "2026-12-01T15:00:00Z"
+    },
+    "trip_id": "t-1",
+    "confirmation_no": "0461928374-1",
+    "campground_id": 232447,
+    "site_name": "031",
+    "arrival_date": "2026-12-03",
+    "departure_date": "2026-12-05",
+    "party_size": 2,
+    "user_confirmed_fields": [
+      "confirmation_no",
+      "campground_id",
+      "site_name",
+      "arrival_date",
+      "departure_date",
+      "party_size"
+    ]
+  },
+  "plan": {
+    "schema_version": "2.2.0",
+    "provenance": {
+      "source": "fake planner",
+      "fetched_at": "2026-12-01T15:00:00Z"
+    },
+    "trip_id": "t-1",
+    "revision": 1,
+    "days": [
+      {
+        "date": "2026-12-04",
+        "hikes": [
+          {
+            "trail_id": "yose-mirror-lake",
+            "name": "Mirror Lake (to lake and back)",
+            "distance_miles": 1.78,
+            "elevation_gain_ft": 192.0,
+            "est_duration_minutes": 75,
+            "start_time": "2026-12-04T08:00:00-08:00",
+            "turnaround_time": null,
+            "expected_return": "2026-12-04T09:15:00-08:00",
+            "provenance": {
+              "source": "mcp:hike_times (Tobler)",
+              "fetched_at": "2026-12-01T15:00:00Z"
+            }
+          }
+        ],
+        "gear": []
+      }
+    ]
+  },
+  "safety": {
+    "schema_version": "2.2.0",
+    "provenance": {
+      "source": "fake safety",
+      "fetched_at": "2026-12-01T15:00:00Z"
+    },
+    "trip_id": "t-1",
+    "plan_revision": 1,
+    "status": "pass",
+    "rule_results": [
+      {
+        "rule_id": "daylight_buffer",
+        "passed": true,
+        "values": {}
+      },
+      {
+        "rule_id": "storm_window",
+        "passed": true,
+        "values": {}
+      },
+      {
+        "rule_id": "fitness_per_hike",
+        "passed": true,
+        "values": {}
+      },
+      {
+        "rule_id": "data_fresh",
+        "passed": true,
+        "values": {}
+      }
+    ],
+    "explanation": null
+  },
+  "plan_notes": null,
+  "review": {
+    "schema_version": "2.2.0",
+    "provenance": {
+      "source": "stub reviewer",
+      "fetched_at": "2026-12-01T15:00:00Z"
+    },
+    "trip_id": "t-1",
+    "plan_revision": 1,
+    "verdict": "approved",
+    "reason": null,
+    "round_number": 1
+  },
+  "escalation": null,
+  "check_ins": {
+    "2026-12-04|yose-mirror-lake": {
+      "schema_version": "2.2.0",
+      "provenance": {
+        "source": "stub check-in",
+        "fetched_at": "2026-12-01T15:00:00Z"
+      },
+      "trip_id": "t-1",
+      "hike_ref": "2026-12-04|yose-mirror-lake",
+      "expected_return_at": "2026-12-04T09:15:00-08:00",
+      "grace_minutes": 60,
+      "status": "pending",
+      "checked_in_at": null
+    }
+  }
+}

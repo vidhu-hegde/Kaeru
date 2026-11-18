@@ -128,6 +128,11 @@ Result: **10 of 10 correct, 0 false alerts.**
 - **Connecting the parts:** the real Notifier (Francesca), the scheduler that calls `tick`
   every minute, the Start hike / I'm back buttons (Rodrigo), the "hike started" event
   (Vidhatri), and saving check-ins in Postgres instead of memory.
-- **AI-written alert:** the plan says the AI writes the alert. Until the shared LLM runner
-  (`llm/`) exists, `messages.py` uses fixed templates with real times and names. They stay as
-  the backup.
+- **AI-written alert:** `CheckInMonitor(notifier, store, alert_writer=AIAlertWriter(runner))`
+  lets the shared LLM runner word the alert (`ai_alert.py`, prompt
+  `prompts/late_hiker_alert_v1.md`). The answer is used only if it passes the text guard
+  (same times with the same am/pm, no number words that aren't in the facts, all key facts,
+  "has not contacted anyone else", no claim that anyone was contacted, no links, at most 480
+  characters). The names people type are wrapped as data (`llm.untrusted`). On any failure,
+  or after 5 seconds per contact, the fixed template in `messages.py` goes out, so the alert
+  is never skipped or held up long by the model. The default is still the template.
