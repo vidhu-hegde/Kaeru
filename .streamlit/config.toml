@@ -1,0 +1,15 @@
+# Streamlit settings for the TrailMate web app (app/web/streamlit_app.py).
+[browser]
+gatherUsageStats = false   # privacy: send nothing to Streamlit
+
+[server]
+headless = true
+enableXsrfProtection = true
+maxUploadSize = 1
+
+[client]
+toolbarMode = "viewer"     # hide the developer menu from users
+showErrorDetails = "none"  # never show a stack trace in the page
+
+[theme]
+primaryColor = "#2E6B4F"

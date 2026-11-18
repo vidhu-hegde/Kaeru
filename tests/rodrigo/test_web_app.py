@@ -1,0 +1,362 @@
+"""The Streamlit web app against the real web API (stub agents, in memory, no network).
+
+The client is tested through a whole trip, the pages are smoke-tested with Streamlit's AppTest,
+and the helpers that decide what the user sees have small tests of their own.
+"""
+
+from __future__ import annotations
+
+from datetime import time
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.api import Settings, create_app
+from app.auth import Auth, MemoryAuthStore
+from app.web.client import ApiClient, ApiProblem
+from app.web.format import (
+    booking_link,
+    campground_name,
+    hikes,
+    later_return,
+    open_check_in,
+    plain,
+    status_label,
+    us_phone,
+)
+from orchestrator import Orchestrator, fakes, make_stub_agents
+from orchestrator.stubs import StubMonitor
+
+APP = Path(__file__).resolve().parents[2] / "app" / "web" / "streamlit_app.py"
+PASSWORD = "correct horse battery"
+
+
+def make_api(real_intake: bool = False):
+    agents = {"monitor": StubMonitor([fakes.make_opening()])}
+    if real_intake:
+        from agents.intake import InMemoryStore, IntakeAgent
+
+        agents["intake"] = IntakeAgent(store=InMemoryStore())
+    orch = Orchestrator(make_stub_agents(**agents), clock=lambda: fakes.NOW)
+    app = create_app(orch, Auth(MemoryAuthStore()), Settings(cookie_secure=True))
+    return orch, app
+
+
+def client(app) -> ApiClient:
+    # Plain http on purpose: the session cookie is Secure, and the client must still work
+    # (inside Docker the web app reaches the API over http://app:8000).
+    return ApiClient(http=TestClient(app, base_url="http://testserver"))
+
+
+def signed_up(app, email="sam@example.com") -> ApiClient:
+    c = client(app)
+    c.sign_up(email, PASSWORD, "Sam")
+    return c
+
+
+# ---- the client ----------------------------------------------------------------------------
+def test_whole_trip_through_the_client():
+    orch, app = make_api()
+    c = signed_up(app)
+    assert c.signed_in and c.csrf and c.display_name == "Sam"
+
+    trip = c.new_trip()
+    tid = trip["trip_id"]
+    assert trip["status"] == "intake"
+    c.send_message(tid, "Upper Pines in early December")
+    assert c.trip(tid)["status"] == "watching"
+    assert [t["trip_id"] for t in c.trips()] == [tid]
+
+    orch.poll_availability()
+    trip = c.booking_email(tid, fakes.BOOKING_EMAIL)
+    assert trip["status"] == "awaiting_confirmation"
+    trip = c.confirm(tid, list(fakes.ALL_FIELDS))
+    assert trip["status"] == "plan_ready"
+    assert "start_hike" in trip["allowed_actions"]
+
+    ref, _ = hikes(trip)[0]
+    assert "|" in ref  # the hike ref is escaped in the URL
+    trip = c.start_hike(tid, ref)
+    assert trip["status"] == "hike_active"
+    check = open_check_in(trip)
+    assert check and check["hike_ref"] == ref
+
+    new_return = later_return(check["expected_return_at"], time(17, 30))
+    c.extend(tid, ref, new_return)
+    trip = c.check_in(tid, ref)
+    assert open_check_in(trip) is None
+    # The fake plan has one hike, so checking in from it ends the trip; otherwise "finish" does.
+    if trip["status"] == "plan_ready":
+        trip = c.finish(tid)
+    assert trip["status"] == "completed"
+    assert c.events(tid)
+
+
+def test_problems_come_back_as_plain_messages():
+    _, app = make_api()
+    c = client(app)
+    with pytest.raises(ApiProblem) as e:
+        c.log_in("nobody@example.com", "wrong password")
+    assert e.value.status == 401 and e.value.message == "Wrong email or password."
+
+    c = signed_up(app)
+    tid = c.new_trip()["trip_id"]
+    with pytest.raises(ApiProblem) as e:
+        c.finish(tid)  # not allowed while answering questions
+    assert e.value.status == 409
+
+
+def test_another_users_trip_is_not_found():
+    _, app = make_api()
+    sam, alex = signed_up(app), signed_up(app, "alex@example.com")
+    tid = sam.new_trip()["trip_id"]
+    with pytest.raises(ApiProblem) as e:
+        alex.trip(tid)
+    assert e.value.status == 404
+
+
+def test_log_out_ends_the_session():
+    _, app = make_api()
+    c = signed_up(app)
+    token = c.token
+    c.log_out()
+    assert not c.signed_in
+    c.token = token  # an old token no longer works
+    with pytest.raises(ApiProblem) as e:
+        c.trips()
+    assert e.value.status == 401
+    assert not c.signed_in  # and the page goes back to the sign-in form
+
+
+def test_profile_contacts_are_masked_and_kept():
+    _, app = make_api()
+    c = signed_up(app)
+    body = {
+        "display_name": "Sam",
+        "experience": "monthly",
+        "fitness_level": "moderate",
+        "recent_longest_miles": 5.0,
+        "recent_climb_ft": 800,
+        "contacts": [
+            {
+                "role": "emergency",
+                "name": "Mom",
+                "relationship": "parent",
+                "phone": "+12075551234",
+                "informed": True,
+            }
+        ],
+    }
+    me = c.save_profile(body)
+    contact = me["contacts"][0]
+    assert contact["phone"] == "***-**34"  # the full number never reaches the page
+    # Saving again with the ID and no number keeps the stored number.
+    body["contacts"] = [
+        {**body["contacts"][0], "contact_id": contact["contact_id"], "phone": None}
+    ]
+    assert c.save_profile(body)["contacts"][0]["phone"] == "***-**34"
+
+
+def test_delete_account():
+    _, app = make_api()
+    c = signed_up(app)
+    with pytest.raises(ApiProblem):
+        c.delete_account("not my password")
+    c.delete_account(PASSWORD)
+    assert not c.signed_in
+    with pytest.raises(ApiProblem):
+        client(app).log_in("sam@example.com", PASSWORD)
+
+
+def test_unreachable_api_is_a_plain_message():
+    c = ApiClient("http://127.0.0.1:9")  # nothing listens there
+    with pytest.raises(ApiProblem) as e:
+        c.log_in("sam@example.com", PASSWORD)
+    assert e.value.code == "api_unreachable"
+
+
+# ---- what the user sees ---------------------------------------------------------------------
+def test_plain_text_cannot_become_a_link_or_formatting():
+    evil = "[Click here](https://evil.example) **now** <img src=x>"
+    shown = plain(evil)
+    assert "[" not in shown.replace("\\[", "")
+    assert "<" not in shown.replace("\\<", "")
+    assert "*" not in shown.replace("\\*", "")
+
+
+def test_booking_link_is_built_from_the_id_only():
+    assert (
+        booking_link(232447) == "https://www.recreation.gov/camping/campgrounds/232447"
+    )
+    assert (
+        booking_link("232447")
+        == "https://www.recreation.gov/camping/campgrounds/232447"
+    )
+    assert booking_link("232447/../../evil") is None
+    assert booking_link(None) is None
+
+
+def test_names_and_labels():
+    assert campground_name(232447) == "Upper Pines (Yosemite)"
+    assert campground_name(1) == "Campground 1"
+    assert status_label("overdue").startswith("Overdue")
+    assert status_label("something_new") == "Something new"
+
+
+def test_later_return_keeps_the_park_time_zone():
+    assert (
+        later_return("2026-12-04T09:15:00-08:00", time(11, 0))
+        == "2026-12-04T11:00:00-08:00"
+    )
+
+
+# ---- the pages ------------------------------------------------------------------------------
+def page(c: ApiClient | None, **state):
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(APP), default_timeout=30)
+    if c is not None:
+        at.session_state["api"] = c
+    for k, v in state.items():
+        at.session_state[k] = v
+    return at.run()
+
+
+def shows(at, text: str) -> bool:
+    return any(text in m.value for m in at.markdown)
+
+
+def test_sign_in_page_shows_when_signed_out():
+    at = page(None)
+    assert not at.exception
+    assert shows(at, "TrailMate")
+
+
+def test_trips_profile_and_trip_pages_render():
+    orch, app = make_api()
+    c = signed_up(app)
+    tid = c.new_trip()["trip_id"]
+
+    at = page(c)
+    assert not at.exception
+    assert shows(at, "My trips")
+
+    at = page(c, page="profile")
+    assert not at.exception
+    assert at.title[0].value == "Profile and emergency contacts"
+
+    c.send_message(tid, "Upper Pines in early December")  # stub intake -> watching
+    orch.poll_availability()
+    at = page(c, page="trip", trip_id=tid)
+    assert not at.exception
+    assert any("Recreation.gov" in b.label for b in at.get("link_button"))
+
+    c.booking_email(tid, fakes.BOOKING_EMAIL)
+    at = page(c, page="trip", trip_id=tid)  # tick boxes for the six fields
+    assert not at.exception
+    assert len(at.checkbox) == 6
+
+    trip = c.confirm(tid, list(fakes.ALL_FIELDS))
+    at = page(c, page="trip", trip_id=tid)
+    assert not at.exception
+    start = [b for b in at.button if b.label.startswith("Start hike")]
+    assert start and not start[0].disabled
+
+    start[0].click().run()  # the button really starts the hike
+    assert not at.exception
+    assert c.trip(tid)["status"] == "hike_active"
+    at = page(c, page="trip", trip_id=tid)
+    back = [b for b in at.button if b.label == "I'm back"]
+    back[0].click().run()
+    assert c.trip(tid)["status"] in ("plan_ready", "completed")
+    assert trip  # plan was ready before the hike
+
+
+def test_intake_page_picks_up_the_current_question():
+    _, app = make_api(real_intake=True)
+    c = signed_up(app)
+    tid = c.new_trip()["trip_id"]
+    at = page(c, page="trip", trip_id=tid)
+    assert not at.exception
+    assert "What should we call you?" in at.chat_message[0].markdown[0].value
+    at.text_input[0].input("Sam")
+    at.get("form_submit_button")[0].click().run()
+    assert not at.exception
+    assert "Which park" in at.chat_message[0].markdown[0].value
+    # A fresh page (the browser was reloaded) asks the same question, and loses no answer.
+    at = page(c, page="trip", trip_id=tid)
+    assert "Which park" in at.chat_message[0].markdown[0].value
+    assert "can't be changed" not in at.chat_message[0].markdown[0].value
+
+
+def test_phone_numbers_are_sent_the_way_the_api_stores_them():
+    assert us_phone("6073316034") == "+16073316034"
+    assert us_phone("(607) 331-6034") == "+16073316034"
+    assert us_phone("+1 607 331 6034") == "+16073316034"
+    assert us_phone("12345") is None
+    assert us_phone("044 20 7946 0958") is None
+
+
+# ---- the look -------------------------------------------------------------------------------
+def test_theme_escapes_everything_it_is_given():
+    from app.web import theme
+
+    evil = '<script>alert(1)</script>"><img src=x onerror=alert(1)>'
+    for markup in (
+        theme.hero(evil, evil, kicker=evil, badge=evil),
+        theme.ticket(
+            evil, "2027-06-11", "2027-06-13", 2, tag=evil, extra=[(evil, evil)]
+        ),
+        theme.trip_card(evil, "watching", theme.PHOTOS["yose"], when=evil, meta=evil),
+    ):
+        assert "<script>" not in markup and "<img" not in markup
+        assert "&lt;script&gt;" in markup
+
+
+def test_progress_steps_follow_the_trip():
+    from app.web import theme
+
+    assert theme.steps("intake").count("tm-done") == 0
+    assert 'tm-step tm-now"><div class="tm-dot">5' in theme.steps("plan_ready")
+    assert theme.steps("completed").count("tm-done") == len(theme.STEPS)
+    assert "tm-now" not in theme.steps("escalated")
+
+
+def test_park_photos_are_public_domain_nps_with_credits():
+    from app.web import theme
+
+    for photo in theme.PHOTOS.values():
+        assert "NPS" in photo.credit and "public domain" in photo.credit
+        assert photo.url().startswith(
+            "https://commons.wikimedia.org/wiki/Special:FilePath/"
+        )
+
+
+def test_dates_are_picked_on_one_calendar():
+    _, app = make_api(real_intake=True)
+    c = signed_up(app)
+    tid = c.new_trip()["trip_id"]
+    for answer in (
+        "hi",
+        "Sam",
+        "yose",
+        "no",
+        "232447",
+    ):  # up to "What day would you like to arrive?"
+        r = c.send_message(tid, answer)
+    assert r["intake"]["question"]["id"] == "arrive"
+
+    at = page(c, page="trip", trip_id=tid)
+    assert not at.exception
+    from datetime import date
+
+    at.date_input(key="trip_dates").set_value(
+        (date(2027, 6, 8), date(2027, 6, 11))
+    ).run()
+    assert shows(at, "3 nights")
+    next(b for b in at.button if b.label == "Use these dates").click().run()
+    assert not at.exception
+    # Both questions answered in one go: Intake has moved past "leave".
+    q = c.send_message(tid, "change resume")["intake"]["question"]
+    assert q["id"] not in ("arrive", "leave")
