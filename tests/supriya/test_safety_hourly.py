@@ -179,10 +179,11 @@ def test_whole_plan_and_plain_words() -> None:
     assert "It gets up to 95 F during" in text and "earlier start" in text
 
 
-def test_works_with_the_shared_conditions_format() -> None:
+def shared_conditions(hourly: tuple[HourlyWeather, ...]) -> object:
+    """The same hours as a real `schemas.conditions.Conditions` (the shared format)."""
     schemas = pytest.importorskip("schemas.conditions")
     prov = {"source": "nws", "fetched_at": CHECKED}
-    real = schemas.Conditions(
+    return schemas.Conditions(
         park_code="yose",
         date=DAY,
         forecast_available=True,
@@ -217,10 +218,15 @@ def test_works_with_the_shared_conditions_format() -> None:
                 "precip_chance_pct": h.precip_chance_pct,
                 "thunder_chance_pct": h.thunder_chance_pct,
                 "wind_mph": h.wind_mph,
+                "gust_mph": h.gust_mph,
             }
-            for h in hours(**afternoon(thunder_chance_pct=60))
+            for h in hourly
         ],
     )
+
+
+def test_works_with_the_shared_conditions_format() -> None:
+    real = shared_conditions(hours(**afternoon(thunder_chance_pct=60)))
     assert rules.storm_window(DOME, real, MORNING).passed
     assert not rules.storm_window(DOME, real, AFTERNOON).passed
 
@@ -310,3 +316,22 @@ def test_gust_flag_explains_the_gusts() -> None:
 def test_without_gust_data_steady_wind_decides() -> None:
     r = rules.wind(CLIFF, cond(hours()), MORNING)
     assert r.passed and "gust_mph" not in r.values
+
+
+# ---- gusts in the real shared format (schema 2.2.0, Francesca's ask on #45) -------------
+@pytest.mark.parametrize(("gust", "passed"), [(39, True), (40, False), (None, True)])
+def test_gusts_in_the_shared_conditions_format(
+    gust: float | None, passed: bool
+) -> None:
+    real = shared_conditions(gusty_hours(gust))  # type: ignore[arg-type]
+    assert real.hourly[8].gust_mph == gust  # the field really is in the shared format
+    r = rules.wind(CLIFF, real, MORNING)
+    assert r.passed is passed
+    assert r.values.get("gust_mph") == gust
+    assert rules.wind(FLAT, real, MORNING).passed  # not exposed: gusts don't matter
+
+
+def test_the_shared_format_refuses_a_gust_below_the_wind() -> None:
+    pydantic = pytest.importorskip("pydantic")
+    with pytest.raises(pydantic.ValidationError):
+        shared_conditions(gusty_hours(gust=10, steady=15))
