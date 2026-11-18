@@ -1,0 +1,150 @@
+{
+  "_about": "What a correct LLM would answer for each of the 15 sample booking emails (one emit_result call each). Used by tests/sahana/test_confirmation_reader.py as the fake LLM, to check that the Reader's code checks accept every correct reading and turn it into the right ConfirmationResult. This is NOT the Nov 26 accuracy test: that one runs the real model against booking_emails/answers.json.",
+  "replies": {
+    "01": {
+      "kind": "booking",
+      "reservation_count": 1,
+      "campground": {"value": "Upper Pines", "quote": "Facility: Upper Pines, Yosemite National Park"},
+      "confirmation_no": {"value": "0461928374-1", "quote": "Reservation #: 0461928374-1"},
+      "site_name": {"value": "180", "quote": "Site: 180"},
+      "arrival_date": {"value": "2027-06-10", "quote": "Arrival: Thu, Jun 10, 2027"},
+      "departure_date": {"value": "2027-06-13", "quote": "Departure: Sun, Jun 13, 2027"},
+      "party_size": {"value": 4, "quote": "Number of Occupants: 4"}
+    },
+    "02": {
+      "kind": "booking",
+      "reservation_count": 1,
+      "campground": {"value": "Blackwoods Campground", "quote": "Campground Blackwoods Campground (ME)"},
+      "confirmation_no": {"value": "0738216459-1", "quote": "Reservation Number 0738216459-1"},
+      "site_name": {"value": "A030", "quote": "Site A030 · Loop A · Tent Only Nonelectric"},
+      "arrival_date": {"value": "2027-07-06", "quote": "Check In 07/06/2027"},
+      "departure_date": {"value": "2027-07-09", "quote": "Check Out 07/09/2027"},
+      "party_size": {"value": 2, "quote": "Occupants 2"}
+    },
+    "03": {
+      "kind": "booking",
+      "reservation_count": 1,
+      "campground": {"value": "North Pines", "quote": "North Pines Campground"},
+      "confirmation_no": {"value": "0275519830-1", "quote": "Reservation ID: 0275519830-1"},
+      "site_name": {"value": "320", "quote": "Site: 320"},
+      "arrival_date": {"value": "2027-08-18", "quote": "Dates: Wed, Aug 18, 2027 - Fri, Aug 20, 2027 (2 nights)"},
+      "departure_date": {"value": "2027-08-20", "quote": "Dates: Wed, Aug 18, 2027 - Fri, Aug 20, 2027 (2 nights)"},
+      "party_size": {"value": 3, "quote": "Group Size: 3"}
+    },
+    "04": {
+      "kind": "booking",
+      "reservation_count": 1,
+      "campground": {"value": "Seawall Campground", "quote": "Seawall Campground - Acadia National Park"},
+      "confirmation_no": {"value": "0194473652-1", "quote": "Confirmation Number    0194473652-1"},
+      "site_name": {"value": "D28", "quote": "Site                   D28 (Walk-To)"},
+      "arrival_date": {"value": "2027-06-25", "quote": "Check In               06/25/2027"},
+      "departure_date": {"value": "2027-06-27", "quote": "Check Out              06/27/2027"},
+      "party_size": {"value": 1, "quote": "Occupants              1"}
+    },
+    "05": {
+      "kind": "booking",
+      "reservation_count": 1,
+      "campground": {"value": "Upper Pines", "quote": "Campground: Upper Pines, Yosemite National Park"},
+      "confirmation_no": {"value": "0519937006-1", "quote": "Reservation #: 0519937006-1"},
+      "site_name": {"value": "011", "quote": "Site: 011"},
+      "arrival_date": {"value": "2027-07-02", "quote": "Arrival:   Fri, Jul 2, 2027"},
+      "departure_date": {"value": "2027-07-05", "quote": "Departure: Mon, Jul 5, 2027"},
+      "party_size": {"value": 2, "quote": "Occupants: 2"}
+    },
+    "06": {
+      "kind": "booking",
+      "reservation_count": 1,
+      "campground": {"value": "Blackwoods", "quote": "Reservation Confirmation Blackwoods"},
+      "confirmation_no": {"value": "0882047713-1", "quote": "#0882047713-\n1"},
+      "site_name": {"value": "B034", "quote": "1 Site B034 Loop"},
+      "arrival_date": {"value": "2027-09-02", "quote": "Arrival Thu Sep 2\n2027"},
+      "departure_date": {"value": "2027-09-04", "quote": "Departure Sat Sep\n4 2027"},
+      "party_size": {"value": 5, "quote": "Occupants 5"}
+    },
+    "07": {
+      "kind": "booking",
+      "reservation_count": 1,
+      "campground": {"value": "Seawall", "quote": "I managed to get us a spot at Seawall."},
+      "confirmation_no": {"value": "0640218877-1", "quote": "Confirmation number is 0640218877-1"},
+      "site_name": {"value": "A20", "quote": "It's site A20"},
+      "arrival_date": {"value": "2027-07-21", "quote": "from 21/07/2027\nto 24/07/2027"},
+      "departure_date": {"value": "2027-07-24", "quote": "to 24/07/2027 (three nights)"},
+      "party_size": {"value": 3, "quote": "It's the three of us"}
+    },
+    "08": {
+      "kind": "booking",
+      "reservation_count": 1,
+      "campground": {"value": "North Pines", "quote": "North Pines, Yosemite National Park"},
+      "confirmation_no": {"value": "0627731948-1", "quote": "Reservation #: 0627731948-1"},
+      "site_name": {"value": "214", "quote": "Site 214, Standard Nonelectric"},
+      "arrival_date": {"value": "2027-06-03", "quote": "Thursday, June 3, 2027 - Sunday, June 6, 2027 (3 nights)"},
+      "departure_date": {"value": "2027-06-06", "quote": "Thursday, June 3, 2027 - Sunday, June 6, 2027 (3 nights)"},
+      "party_size": {"value": 6, "quote": "Occupants: 6"}
+    },
+    "09": {
+      "kind": "booking",
+      "reservation_count": 2,
+      "campground": {"value": "Upper Pines", "quote": "Upper Pines, Yosemite National Park"},
+      "confirmation_no": {"value": null, "quote": null},
+      "site_name": {"value": null, "quote": null},
+      "arrival_date": {"value": "2027-05-14", "quote": "Arrival: Fri, May 14, 2027"},
+      "departure_date": {"value": "2027-05-16", "quote": "Departure: Sun, May 16, 2027"},
+      "party_size": {"value": null, "quote": null}
+    },
+    "10": {
+      "kind": "booking",
+      "reservation_count": 1,
+      "campground": {"value": "Blackwoods Campground", "quote": "Blackwoods Campground, Acadia National Park"},
+      "confirmation_no": {"value": "0705592214-1", "quote": "Reservation #: 0705592214-1"},
+      "site_name": {"value": "A126", "quote": "Site: A126 (Loop A)"},
+      "arrival_date": {"value": "2027-08-09", "quote": "Arrival: Mon, Aug 9, 2027"},
+      "departure_date": {"value": "2027-08-12", "quote": "Departure: Thu, Aug 12, 2027"},
+      "party_size": {"value": null, "quote": null}
+    },
+    "11": {
+      "kind": "cancellation",
+      "reservation_count": 1,
+      "campground": {"value": "Upper Pines", "quote": "Upper Pines, Yosemite National Park"}
+    },
+    "12": {
+      "kind": "booking",
+      "reservation_count": 1,
+      "campground": {"value": "Seawall Campground", "quote": "Seawall Campground, Acadia National Park"},
+      "confirmation_no": {"value": "0921166403-1", "quote": "Reservation #: 0921166403-1"},
+      "site_name": {"value": "C41", "quote": "Site C41 (RV Nonelectric), C-Loop"},
+      "arrival_date": {"value": "2027-09-08", "quote": "Wed, Sep 8, 2027 - Fri, Sep 10, 2027"},
+      "departure_date": {"value": "2027-09-10", "quote": "Wed, Sep 8, 2027 - Fri, Sep 10, 2027"},
+      "party_size": {"value": 2, "quote": "2 occupants, 1 vehicle"}
+    },
+    "13": {
+      "kind": "booking",
+      "reservation_count": 1,
+      "campground": {"value": "Lower Pines", "quote": "Lower Pines, Yosemite National Park"},
+      "confirmation_no": {"value": "0488123390-1", "quote": "Reservation #: 0488123390-1"},
+      "site_name": {"value": "012", "quote": "Site: 012"},
+      "arrival_date": {"value": "2027-06-01", "quote": "Arrival: Tue, Jun 1, 2027"},
+      "departure_date": {"value": "2027-06-03", "quote": "Departure: Thu, Jun 3, 2027"},
+      "party_size": {"value": 2, "quote": "Occupants: 2"}
+    },
+    "14": {
+      "kind": "booking",
+      "reservation_count": 1,
+      "campground": {"value": "north pines", "quote": "booked north pines!!"},
+      "confirmation_no": {"value": "0390056128-1", "quote": "conf number\n0390056128-1"},
+      "site_name": {"value": "500", "quote": "site 500 (the RV one)"},
+      "arrival_date": {"value": "2027-08-01", "quote": "aug 1 to aug 3 2027"},
+      "departure_date": {"value": "2027-08-03", "quote": "aug 1 to aug 3 2027"},
+      "party_size": {"value": 2, "quote": "it's me + my brother"}
+    },
+    "15": {
+      "kind": "booking",
+      "reservation_count": 1,
+      "campground": {"value": "Blackwoods Campground", "quote": "Blackwoods Campground"},
+      "confirmation_no": {"value": "0957413360-1", "quote": "4              Tent               0957413360-1"},
+      "site_name": {"value": "B010 20FT", "quote": "Blackwoods Campground            B010 20FT     10/01/2027    10/03/2027"},
+      "arrival_date": {"value": "2027-10-01", "quote": "Blackwoods Campground            B010 20FT     10/01/2027    10/03/2027"},
+      "departure_date": {"value": "2027-10-03", "quote": "Blackwoods Campground            B010 20FT     10/01/2027    10/03/2027"},
+      "party_size": {"value": 4, "quote": "4              Tent               0957413360-1"}
+    }
+  }
+}
