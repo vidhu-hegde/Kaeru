@@ -168,6 +168,9 @@ def test_the_reader_suites_run_the_real_reader_on_its_backup_rules(monkeypatch):
     booking = next(s for s in SUITES if s.key == "booking").run()
     assert booking.status == PASS and "backup rules, not the model" in booking.measured
     assert "77 of 78 fields correct" in booking.measured  # Sahana's number on #58
+    assert (
+        "14 of 15 outcomes right" in booking.measured
+    )  # the second number (Sahana, #73)
     tricks = next(s for s in SUITES if s.key == "injection").run()
     assert tricks.status == PASS and "0 of 10 tricked" in tricks.measured
 
@@ -177,10 +180,16 @@ def test_a_reader_that_finds_nothing_fails_the_booking_row(monkeypatch):
 
     from eval import suites
 
-    blank = SimpleNamespace(read=lambda *a, **k: SimpleNamespace(fields=None))
+    blank = SimpleNamespace(
+        read=lambda *a, **k: SimpleNamespace(fields=None, status="ask_user")
+    )
     monkeypatch.setattr(suites, "_reader", lambda: (blank, "a blank reader"))
     result = next(s for s in SUITES if s.key == "booking").run()
     assert result.status == FAIL and "below the 95% target" in result.detail
+    assert (
+        "0 of 15 outcomes right" not in result.measured
+    )  # the not-a-booking emails agree
+    assert "outcomes right (a blank reader)" in result.measured
 
 
 def test_result_files_are_not_committed():

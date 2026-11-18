@@ -239,9 +239,20 @@ def booking_emails() -> SuiteResult:
     reader, how = _reader()
     now = datetime(2026, 11, 18, 12, 0, tzinfo=UTC)
     right = total = 0
+    outcomes_right = 0
     wrong: list[str] = []
     for email in emails:
         got = reader.read("eval", (folder / email["file"]).read_text("utf-8"), now)
+        # The answer file says "reservation"; the Reader's status for a read booking is "ok".
+        expected_status = (
+            "ok" if email["outcome"] == "reservation" else email["outcome"]
+        )
+        if got.status == expected_status:
+            outcomes_right += 1
+        else:
+            wrong.append(
+                f"{email['id']} outcome {got.status}, expected {expected_status}"
+            )
         found = got.fields.model_dump() if got.fields else {}
         for name, expected in (email.get("expected") or {}).items():
             total += 1
@@ -255,7 +266,8 @@ def booking_emails() -> SuiteResult:
     share = right / total if total else 0.0
     return SuiteResult(
         PASS if share >= 0.95 else FAIL,
-        f"{right} of {total} fields correct, {share:.0%} ({how})",
+        f"{right} of {total} fields correct, {share:.0%}; "
+        f"{outcomes_right} of {len(emails)} outcomes right ({how})",
         "" if share >= 0.95 else "below the 95% target",
         tuple(wrong[:10]),
     )

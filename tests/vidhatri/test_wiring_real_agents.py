@@ -215,3 +215,32 @@ def test_safety_never_passes_a_day_with_no_conditions_and_says_so_in_words():
     assert result.status == "flag"
     assert [r.rule_id for r in result.rule_results if not r.passed] == ["data_fresh"]
     assert result.explanation == "We have no weather data for Fri Dec 4 yet."
+
+
+def test_a_flag_names_the_trail_in_words_not_by_its_id():
+    """Supriya, #73: "Snow Creek Trail", not "yose-snow-creek". The names come from the same trails
+    the adapter checked with (not a second copy of trails.csv), so a renamed trail shows."""
+    from dataclasses import replace
+
+    from agents.safety import load_trails
+
+    trails = load_trails()
+    trails["yose-snow-creek"] = replace(
+        trails["yose-snow-creek"], name="Snow Creek Test"
+    )
+    plan = fakes.make_plan()
+    day = plan.days[0]
+    hike = day.hikes[0].model_copy(
+        update={"trail_id": "yose-snow-creek", "name": "Snow Creek Trail"}
+    )
+    plan = plan.model_copy(
+        update={"days": (day.model_copy(update={"hikes": (hike,)}),)}
+    )
+    beginner = fakes.make_profile("beginner", "rarely").model_copy(
+        update={"recent_longest_miles": 1, "recent_climb_ft": 50}
+    )
+    conditions = [fakes.make_conditions(day.date, "yose", fakes.NOW)]
+    result = SafetyAdapter(trails).check(plan, conditions, beginner, fakes.NOW)
+    assert result.status == "flag"
+    assert "Snow Creek Test on Fri Dec 4" in result.explanation
+    assert "yose-snow-creek" not in result.explanation

@@ -86,9 +86,12 @@ class SafetyAdapter:
             self.trails,
             now,
         )
+        names = {
+            t.trail_id: t.name for t in self.trails.values()
+        }  # "Bar Island Trail", not the ID
         return SafetyResult(
             **checked.contract_fields(  # type: ignore[arg-type]
-                plan.trip_id, plan.revision, explain(checked), now
+                plan.trip_id, plan.revision, explain(checked, names), now
             )
         )
 
