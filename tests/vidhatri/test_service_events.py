@@ -7,7 +7,7 @@ import random
 from datetime import timedelta
 
 import pytest
-from orch_helpers import REF, to_awaiting_confirmation, to_plan_ready
+from orch_helpers import REF, start_on_time, to_awaiting_confirmation, to_plan_ready
 from pydantic import ValidationError
 
 from orchestrator import (
@@ -26,6 +26,12 @@ from orchestrator.stubs import StubMonitor, StubNotifier, StubReviewer
 from schemas import CheckIn
 
 S = TripStatus
+
+
+def start_on_time_clock(orch):
+    """Move the clock to the planned start of the hike (a hike only starts on its own day)."""
+    when = orch.get("t-1").plan.days[0].hikes[0].start_time
+    orch.clock = lambda: when
 
 
 def watching(make, **overrides):
@@ -277,7 +283,7 @@ def test_a_reservation_event_for_another_trip_is_refused(make):
 def test_start_hike_starts_the_timer_and_the_trip_goes_active(make):
     orch, agents = make()
     to_plan_ready(orch)
-    trip = orch.start_hike("t-1", REF)
+    trip = start_on_time(orch)
     assert trip.status == S.HIKE_ACTIVE
     assert agents.checkin.started[REF].status == "pending"
     assert orch.events.types("t-1")[-1] == "HikeStarted"
@@ -289,7 +295,7 @@ def test_no_emergency_contact_no_start_hike(make):
     orch, agents = make(intake=StubIntake(contacts=fakes.make_contacts(0)))
     to_plan_ready(orch)
     with pytest.raises(WrongStatus, match="emergency contact"):
-        orch.start_hike("t-1", REF)
+        start_on_time(orch)
     assert agents.checkin.started == {}
     assert orch.get("t-1").status == S.PLAN_READY
 
@@ -298,19 +304,20 @@ def test_you_cannot_start_a_hike_that_is_not_in_the_plan(make):
     orch, _ = make()
     to_plan_ready(orch)
     with pytest.raises(WrongStatus, match="not a hike in the current plan"):
-        orch.start_hike("t-1", "2026-12-04|yose-snow-creek")
+        start_on_time(orch, ref="2026-12-04|yose-snow-creek")
 
 
 def test_you_cannot_start_a_hike_before_the_plan_is_approved(make):
     orch, _ = make()
     to_awaiting_confirmation(orch)
     with pytest.raises(WrongStatus):
-        orch.start_hike("t-1", REF)
+        start_on_time(orch)
 
 
 def test_the_hike_started_event_starts_the_timer_too(make):
     orch, agents = make()
     to_plan_ready(orch)
+    start_on_time_clock(orch)
     check_in = CheckIn(
         trip_id="t-1",
         hike_ref=REF,
@@ -337,7 +344,7 @@ def test_checking_in_returns_to_plan_ready_and_the_last_check_in_completes_the_t
 ):
     orch, agents = make()
     to_plan_ready(orch)
-    orch.start_hike("t-1", REF)
+    start_on_time(orch)
     trip = orch.check_in("t-1", REF)
     assert trip.status == S.COMPLETED  # the stub plan has exactly one hike
     assert agents.checkin.forgotten == ["t-1"]
@@ -346,7 +353,7 @@ def test_checking_in_returns_to_plan_ready_and_the_last_check_in_completes_the_t
 def test_overdue_moves_the_trip_and_never_waits_for_the_user(make):
     orch, agents = make()
     to_plan_ready(orch)
-    orch.start_hike("t-1", REF)
+    start_on_time(orch)
     late = CheckIn(
         trip_id="t-1",
         hike_ref=REF,
@@ -367,7 +374,7 @@ def test_overdue_moves_the_trip_and_never_waits_for_the_user(make):
 def test_ticks_ignore_check_ins_that_did_not_go_late(make):
     orch, agents = make()
     to_plan_ready(orch)
-    orch.start_hike("t-1", REF)
+    start_on_time(orch)
     agents.checkin.changes = [agents.checkin.started[REF]]
     assert orch.tick_checkins() == []
     assert orch.get("t-1").status == S.HIKE_ACTIVE
@@ -376,7 +383,7 @@ def test_ticks_ignore_check_ins_that_did_not_go_late(make):
 def test_extending_the_return_time_while_overdue_puts_the_hike_back_to_active(make):
     orch, agents = make()
     to_plan_ready(orch)
-    orch.start_hike("t-1", REF)
+    start_on_time(orch)
     agents.checkin.changes = [
         CheckIn(
             trip_id="t-1",
@@ -446,7 +453,7 @@ def _random_session(seed: int) -> None:
         lambda: orch.confirm("t-1", rng.sample(fakes.ALL_FIELDS, rng.randint(0, 6))),
         lambda: orch.confirm("t-1", cancel=rng.random() < 0.1),
         lambda: orch.replan("t-1", "again"),
-        lambda: orch.start_hike("t-1", REF),
+        lambda: start_on_time(orch),
         lambda: orch.check_in("t-1", REF),
         lambda: orch.extend_return("t-1", REF, fakes.NOW + timedelta(hours=4)),
         lambda: orch.finish_trip("t-1"),

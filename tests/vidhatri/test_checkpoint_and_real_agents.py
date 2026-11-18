@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 from langgraph.types import Command
-from orch_helpers import REF, to_plan_ready
+from orch_helpers import REF, start_on_time, to_plan_ready
 
 from agents.checkin import CheckInMonitor, MemoryStore
 from orchestrator import (
@@ -219,7 +219,7 @@ def at(orch, when):
 def test_start_hike_through_the_real_monitor():
     orch, _, monitor, _ = real_checkin_orch()
     to_plan_ready(orch)
-    trip = orch.start_hike("t-1", REF)
+    trip = start_on_time(orch)
     assert trip.status == S.HIKE_ACTIVE
     record = monitor.store.get(REF)
     assert record.status == "pending"
@@ -234,7 +234,7 @@ def test_the_days_sunset_reaches_the_real_monitor():
     trip = to_plan_ready(orch)
     day = next(d for d in trip.plan.days if f"{d.date.isoformat()}|" in REF)
     expected = next(c for c in trip.conditions if c.date == day.date).sunset
-    orch.start_hike("t-1", REF)
+    start_on_time(orch)
     assert monitor.store.get(REF).sunset == expected
 
 
@@ -243,7 +243,7 @@ def test_a_hike_cannot_start_without_sun_times_for_its_day():
     trip = to_plan_ready(orch)
     trip.conditions = ()
     with pytest.raises(WrongStatus, match="sun times"):
-        orch.start_hike("t-1", REF)
+        start_on_time(orch)
 
 
 def test_a_late_hiker_is_alerted_even_though_nothing_waits_for_the_user():
@@ -251,7 +251,7 @@ def test_a_late_hiker_is_alerted_even_though_nothing_waits_for_the_user():
     alert, and the trip's status follows. Then a late check-in sends the all-clear."""
     orch, _, monitor, sink = real_checkin_orch()
     to_plan_ready(orch)
-    orch.start_hike("t-1", REF)
+    start_on_time(orch)
     expected = orch.get("t-1").check_ins[REF].expected_return_at
 
     at(
@@ -278,7 +278,7 @@ def test_a_late_hiker_is_alerted_even_though_nothing_waits_for_the_user():
 def test_checking_in_on_time_sends_nobody_an_alert():
     orch, _, _, sink = real_checkin_orch()
     to_plan_ready(orch)
-    orch.start_hike("t-1", REF)
+    start_on_time(orch)
     expected = orch.get("t-1").check_ins[REF].expected_return_at
     at(orch, expected - timedelta(minutes=10))
     assert orch.tick_checkins() == []
@@ -289,7 +289,7 @@ def test_checking_in_on_time_sends_nobody_an_alert():
 def test_extending_the_return_time_moves_the_monitor_timer():
     orch, _, monitor, _ = real_checkin_orch()
     to_plan_ready(orch)
-    orch.start_hike("t-1", REF)
+    start_on_time(orch)
     later = orch.get("t-1").check_ins[REF].expected_return_at + timedelta(hours=2)
     orch.extend_return("t-1", REF, later)
     assert monitor.store.get(REF).expected_return_at == later
@@ -299,7 +299,7 @@ def test_extending_the_return_time_moves_the_monitor_timer():
 def test_ticks_before_the_return_time_do_nothing(hours_late):
     orch, _, _, sink = real_checkin_orch()
     to_plan_ready(orch)
-    orch.start_hike("t-1", REF)
+    start_on_time(orch)
     expected = orch.get("t-1").check_ins[REF].expected_return_at
     at(orch, expected - timedelta(hours=hours_late + 1))
     assert orch.tick_checkins() == []

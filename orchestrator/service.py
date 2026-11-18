@@ -40,6 +40,7 @@ from .events import (
 from .graph import PlanningGraph
 from .models import ContactRef
 from .plan_notes import plan_notes
+from .start_rules import StartRefused, plan_start
 from .state import PlanningState, TripRecord
 from .status import TERMINAL, TripStatus, assert_transition
 from .stores import InMemoryTripStore, InMemoryUserStore, TripStore, UserStore
@@ -550,17 +551,23 @@ class Orchestrator:
         ):  # sunset sets the latest time contacts are alerted (Check-in rule)
             raise WrongStatus("there are no sun times for that day; plan again first")
         now = self.clock()
+        try:  # the timer runs on when the hiker really starts (see start_rules.py)
+            start = plan_start(
+                day.date, hike.start_time, hike.expected_return, sun.sunset, now
+            )
+        except StartRefused as err:
+            raise WrongStatus(str(err)) from err
         check_in = self._checkin.start_hike(
             trip_id=trip.trip_id,
             hike_ref=hike_ref,
             hiker_ref=trip.profile.user_id,
-            expected_return_at=hike.expected_return,
+            expected_return_at=start.expected_return_at,
             contacts=trip.contacts,
             hiker_name=trip.profile.display_name,
             trail_name=hike.name,
             park_name=PARK_NAME[_park_of(trip)],
             trailhead=f"{hike.name} trailhead",
-            start_time=hike.start_time,
+            start_time=start.start_time,
             sunset=sun.sunset,
             now=now,
         )

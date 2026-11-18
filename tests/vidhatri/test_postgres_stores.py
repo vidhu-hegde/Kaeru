@@ -9,7 +9,7 @@ from __future__ import annotations
 import os
 
 import pytest
-from orch_helpers import REF, to_plan_ready
+from orch_helpers import start_on_time, to_plan_ready
 
 from orchestrator import Orchestrator, TripStatus, fakes, make_stub_agents
 from orchestrator.postgres import PostgresTripStore, PostgresUserStore, connect
@@ -44,7 +44,7 @@ def test_a_trip_survives_a_restart_in_postgres(conn):
     before = orch.get("t-1")
     restarted = _orch(conn)
     assert restarted.get("t-1") == before
-    restarted.start_hike("t-1", REF)
+    start_on_time(restarted)
     assert restarted.get("t-1").status == TripStatus.HIKE_ACTIVE
 
 

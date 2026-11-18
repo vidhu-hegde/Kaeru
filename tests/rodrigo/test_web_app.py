@@ -43,6 +43,14 @@ def make_api(real_intake: bool = False):
     return orch, app
 
 
+def at_hike_start(orch, trip_id: str) -> None:
+    """A hike can only start on its own day (docs/api.md, "When a hike can start"), so move the
+    Orchestrator's clock to the planned start of the first hike before pressing Start."""
+    when = orch.get(trip_id).plan.days[0].hikes[0].start_time
+    orch.clock = lambda: when
+    orch.graph.clock = lambda: when
+
+
 def client(app) -> ApiClient:
     # Plain http on purpose: the session cookie is Secure, and the client must still work
     # (inside Docker the web app reaches the API over http://app:8000).
@@ -73,6 +81,8 @@ def test_whole_trip_through_the_client():
     assert trip["status"] == "awaiting_confirmation"
     trip = c.confirm(tid, list(fakes.ALL_FIELDS))
     assert trip["status"] == "plan_ready"
+    at_hike_start(orch, tid)  # Start is only offered on the hike's own day
+    trip = c.trip(tid)
     assert "start_hike" in trip["allowed_actions"]
 
     ref, _ = hikes(trip)[0]
@@ -258,6 +268,7 @@ def test_trips_profile_and_trip_pages_render():
     assert len(at.checkbox) == 6
 
     trip = c.confirm(tid, list(fakes.ALL_FIELDS))
+    at_hike_start(orch, tid)  # Start is only offered on the hike's own day
     at = page(c, page="trip", trip_id=tid)
     assert not at.exception
     start = [b for b in at.button if b.label.startswith("Start hike")]

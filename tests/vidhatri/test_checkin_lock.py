@@ -5,7 +5,7 @@ from __future__ import annotations
 import threading
 import time
 
-from orch_helpers import REF, to_plan_ready
+from orch_helpers import REF, start_on_time, to_plan_ready
 
 from orchestrator import Orchestrator, TripStatus, fakes, make_stub_agents
 from orchestrator.stubs import StubCheckIn
@@ -32,7 +32,7 @@ def _running_hike():
     checkin = SlowCheckIn()
     orch = Orchestrator(make_stub_agents(checkin=checkin), clock=lambda: fakes.NOW)
     to_plan_ready(orch)
-    orch.start_hike("t-1", REF)
+    start_on_time(orch)
     results: list = []
     ticker = threading.Thread(target=lambda: results.append(orch.tick_checkins()))
     ticker.start()

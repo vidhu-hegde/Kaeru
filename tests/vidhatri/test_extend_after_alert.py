@@ -6,7 +6,7 @@ from __future__ import annotations
 from datetime import timedelta
 
 import pytest
-from orch_helpers import REF, to_plan_ready
+from orch_helpers import REF, start_on_time, to_plan_ready
 from test_checkpoint_and_real_agents import at, real_checkin_orch
 
 from orchestrator import TripStatus
@@ -19,7 +19,7 @@ S = TripStatus
 def _hike():
     orch, _, monitor, sink = real_checkin_orch()
     to_plan_ready(orch)
-    orch.start_hike("t-1", REF)
+    start_on_time(orch)
     expected = orch.get("t-1").check_ins[REF].expected_return_at
     return orch, monitor, sink, expected
 
