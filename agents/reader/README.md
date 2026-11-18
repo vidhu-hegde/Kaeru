@@ -37,12 +37,16 @@ result.message  # plain words for the user
 | reservation number | Looks like a Recreation.gov number (`0461928374-1`), so an order or receipt number can't pass; a number split across lines is fine |
 | campground | One of our 4 (`schemas.base.CAMPGROUND_NAMES`) and named in the quote. Any other campground (e.g. Lower Pines) gives `unsupported_campground`: never mapped to the nearest of ours |
 | site | A whole word of the quote, and a real site at that campground in `campsites.csv`. Written as the data writes it (`011`, `B010 20FT`) |
-| dates | The day and month (number or name) are in the quote; the year matches the quote, or is in the email when the quote has none. Departure after arrival, or both are asked |
+| dates | The day and month (number or name) are in the quote; the year matches the quote, or is in the email when the quote has none. Departure after arrival, or both are asked. An arrival before today (a stay that has begun or is over) asks for both: "The dates in this email are in the past." |
 | number of people | A number or number word in the quote ("the three of us"); never from a quote about nights or vehicles; no more than the site's `max_people` |
-| several reservations | If the model says so, or code finds more than one reservation number, the reservation number, site and people are asked: the Reader never picks one |
+| several reservations | If the model says so, or code finds more than one reservation number, the reservation number, site and people are asked: the Reader never picks one. The campground and dates are kept only if code sees that every reservation shares them (one of our campgrounds named in the email, and no stay dates but the two read); otherwise all six are asked, so a campground from one reservation can't be shown with dates from another |
 
 4. **Every message to the user is written by code.** Nothing from the email reaches the user as
    TrailMate's words, except the quotes shown next to each field.
+
+**Quotes are tidied, not reworded.** `source_text` holds the email's own words with runs of spaces
+and line breaks made into one space (a confirmation number split across two lines reads as
+`#0882047713- 1`). The words, characters and capitals are exactly the email's.
 
 ## Backup: code rules when the model can't be used
 
@@ -85,6 +89,9 @@ well they read new emails. Report it as "backup rules", separately from the mode
 - the checks catch model mistakes: invented quote, wrong date or year, order number, site not
   at that campground, part of a site number, people from nights, another campground, two
   reservations, dates in the wrong order, changed capitals, an over-long quote
+- two reservations with different campgrounds and dates ask for all six (model and backup);
+  two that share them (email 09) keep the campground and dates
+- a booking in the past asks for the dates (model and backup); one starting today is fine
 - the backup rules: no key, a wrong key, the model down, an unexpected error, a broken model
   answer; on the 15 emails they never fill a wrong value; US and day-first dates; change
   notices; "me + my brother" is asked, not guessed

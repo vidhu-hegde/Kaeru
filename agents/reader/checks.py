@@ -129,6 +129,15 @@ def campground(name: str, quote: str) -> int | None | str:
     return None
 
 
+def campgrounds_named(text: str) -> set[int]:
+    """Our campgrounds that the email names anywhere."""
+    return {
+        cg_id
+        for cg_id, name in CAMPGROUND_NAMES.items()
+        if re.search(rf"\b{re.escape(name)}\b", text, re.IGNORECASE)
+    }
+
+
 def site(value: str, quote: str, campground_id: int | None) -> str | None:
     """A site that is in the quote and exists at that campground in campsites.csv. The name is
     returned as the data writes it ("011" keeps its zero; "B010 20FT" keeps its suffix)."""

@@ -118,6 +118,20 @@ def read_by_rules(raw_text: str) -> Extraction:
     )
 
 
+def stay_dates(raw_text: str) -> set[date]:
+    """Every date the email gives for a stay (not the sent, forward or print date). With two
+    reservations, the Reader keeps the dates only if these are just the two it read."""
+    lines = raw_text.splitlines()
+    stay = squash("\n".join(line for line in lines if not _NOT_THE_STAY.match(line)))
+    years = [int(y) for y in re.findall(r"\b(20\d\d)\b", stay)]
+    default_year = max(set(years), key=years.count) if years else None
+    found: set[date] = set()
+    for m in re.finditer(_DATE, stay, re.IGNORECASE):
+        if d := _parse(m.group(0), year=default_year):
+            found.add(d)
+    return found
+
+
 # ---- one finder per field ------------------------------------------------------------------
 def _campground(lines: list[str]) -> Read:
     """One of our 4 if the email names it; otherwise any other campground it names."""

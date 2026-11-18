@@ -34,6 +34,7 @@ from orchestrator import Orchestrator, fakes, make_stub_agents
 from orchestrator.status import TripStatus
 from schemas import ConfirmationResult
 from schemas.base import CAMPGROUND_NAMES
+from schemas.reservation import CONFIRMABLE_FIELDS
 
 HERE = Path(__file__).parent
 EMAILS = HERE / "fixtures" / "booking_emails"
@@ -196,6 +197,102 @@ def test_dates_in_the_wrong_order_are_both_asked():
     reply = changed("01", "departure_date", "2027-06-10", "Arrival: Thu, Jun 10, 2027")
     result = read("01", reply)
     assert {"arrival_date", "departure_date"} <= set(result.missing)
+
+
+# Vidhatri's and Francesca's case on #58: two reservations with different campgrounds and dates.
+TWO_DIFFERENT = """Your order includes 2 reservations.
+
+RESERVATION 1 OF 2
+Upper Pines, Yosemite National Park
+Reservation #: 0461928374-1
+Site: 180
+Arrival: Thu, Jun 10, 2027
+Departure: Sun, Jun 13, 2027
+Occupants: 4
+
+RESERVATION 2 OF 2
+North Pines, Yosemite National Park
+Reservation #: 0275519830-1
+Site: 320
+Arrival: Thu, Aug 5, 2027
+Departure: Sun, Aug 8, 2027
+Occupants: 3
+"""
+
+
+def test_two_different_reservations_never_mix_campground_and_dates():
+    """A model that takes the campground from one reservation and the dates from the other
+    must not produce a mixed-up prefill: every field is asked."""
+    mixed = {
+        "kind": "booking",
+        "reservation_count": 2,
+        "campground": {
+            "value": "Upper Pines",
+            "quote": "Upper Pines, Yosemite National Park",
+        },
+        "arrival_date": {"value": "2027-08-05", "quote": "Arrival: Thu, Aug 5, 2027"},
+        "departure_date": {
+            "value": "2027-08-08",
+            "quote": "Departure: Sun, Aug 8, 2027",
+        },
+    }
+    r, _ = reader(mixed)
+    result = r.read("t-1", TWO_DIFFERENT, NOW)
+    assert result.status == "ask_user"
+    assert result.missing == CONFIRMABLE_FIELDS
+    assert not result.fields.found() and result.source_text == {}
+    assert "more than one reservation" in result.message
+
+
+def test_two_different_reservations_by_the_backup_rules(monkeypatch):
+    result = no_key_reader(monkeypatch).read("t-1", TWO_DIFFERENT, NOW)
+    assert result.status == "ask_user" and result.missing == CONFIRMABLE_FIELDS
+
+
+def test_two_reservations_that_share_campground_and_dates_keep_them():
+    """Email 09: two sites, same campground and dates. Code sees they're shared, so those
+    three stay filled (answers.json) and only the reservation number, site and people are asked."""
+    result = read("09")
+    assert result.fields.campground_id == 232447
+    assert result.fields.arrival_date == date(2027, 5, 14)
+    assert set(result.missing) == {"confirmation_no", "site_name", "party_size"}
+
+
+def old_email() -> str:
+    """Email 01 with its trip moved to 2024."""
+    return email(answer("01")).replace("2027", "2024")
+
+
+def test_a_booking_in_the_past_asks_for_the_dates():
+    """Francesca on #58: a stay that has already begun can't be planned."""
+    reply = copy.deepcopy(REPLIES["01"])
+    for name in ("arrival_date", "departure_date"):
+        reply[name]["value"] = reply[name]["value"].replace("2027", "2024")
+        reply[name]["quote"] = reply[name]["quote"].replace("2027", "2024")
+    r, _ = reader(reply)
+    result = r.read("t-1", old_email(), NOW)
+    assert result.status == "ask_user"
+    assert result.missing == ("arrival_date", "departure_date")
+    assert result.message == (
+        "The dates in this email are in the past. Please enter your trip dates."
+    )
+    assert result.fields.site_name == "180"  # the rest is still read
+
+
+def test_a_booking_in_the_past_by_the_backup_rules(monkeypatch):
+    result = no_key_reader(monkeypatch).read("t-1", old_email(), NOW)
+    assert result.missing == ("arrival_date", "departure_date")
+    assert "in the past" in result.message
+
+
+def test_a_booking_starting_today_is_fine():
+    today = datetime(2027, 6, 10, 9, 0, tzinfo=UTC)
+    assert read_at("01", today).status == "ok"
+
+
+def read_at(email_id: str, now: datetime) -> ConfirmationResult:
+    r, _ = reader(REPLIES[email_id])
+    return r.read("t-1", email(answer(email_id)), now)
 
 
 def test_a_quote_with_changed_capitals_is_not_the_emails_own_words():

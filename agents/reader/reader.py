@@ -36,7 +36,7 @@ from schemas.reservation import CONFIRMABLE_FIELDS
 
 from . import checks
 from .models import Extraction, Read
-from .rules import read_by_rules
+from .rules import read_by_rules, stay_dates
 from .text import email_to_text, found_in, squash
 
 AGENT = "confirmation_reader"  # its policy in llm/policy.py: Sonnet, no tools
@@ -190,9 +190,29 @@ class ConfirmationReader:
         arrival: date | None = values.get("arrival_date")
         departure: date | None = values.get("departure_date")
         if arrival and departure and departure <= arrival:
-            for name in ("arrival_date", "departure_date"):  # can't both be right
-                values.pop(name)
-                quotes.pop(name)
+            _drop(
+                values, quotes, "arrival_date", "departure_date"
+            )  # can't both be right
+
+        if several:
+            # Keep the campground and dates only if code can see that every reservation in the
+            # email shares them (email 09: two sites, same campground and dates). Otherwise a
+            # campground from one and dates from another would look like a real booking
+            # (Vidhatri and Francesca, #58).
+            if checks.campgrounds_named(text) != {values.get("campground_id")}:
+                _drop(values, quotes, "campground_id")
+            stay = stay_dates(text)
+            if not stay or not stay <= {
+                values.get("arrival_date"),
+                values.get("departure_date"),
+            }:
+                _drop(values, quotes, "arrival_date", "departure_date")
+
+        # A stay that has already started or ended can't be planned (Francesca, #58).
+        arrival = values.get("arrival_date")
+        past = arrival is not None and arrival < now.date()
+        if past:
+            _drop(values, quotes, "arrival_date", "departure_date")
 
         fields = ConfirmedFields(**values)
         missing = tuple(f for f in CONFIRMABLE_FIELDS if f not in values)
@@ -209,7 +229,14 @@ class ConfirmationReader:
                 ),
             )
         ask = ", ".join(LABELS[f] for f in missing)
-        if several:
+        if past:
+            others = [LABELS[f] for f in missing if not f.endswith("_date")]
+            also = f", and the {', '.join(others)}" if others else ""
+            message = (
+                "The dates in this email are in the past. Please enter your trip dates"
+                f"{also}."
+            )
+        elif several:
             message = (
                 "This email has more than one reservation. Which one is yours? Please enter "
                 f"the {ask}."
@@ -226,6 +253,13 @@ def _default_runner() -> LLMRunner:
     from llm import AnthropicClient
 
     return LLMRunner(AnthropicClient())
+
+
+def _drop(values: dict[str, Any], quotes: dict[str, str], *names: str) -> None:
+    """Leave these fields out (the user is asked for them)."""
+    for name in names:
+        values.pop(name, None)
+        quotes.pop(name, None)
 
 
 def _prov(now: datetime, source: str) -> Provenance:
