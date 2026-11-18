@@ -1,7 +1,7 @@
 {
   "_meta": {
     "source": "https://ridb.recreation.gov/api/v1/facilities/232508",
-    "fetched_at": "2026-11-10 23:08 UTC",
+    "fetched_at": "2026-11-18 16:12 UTC",
     "park": "Acadia"
   },
   "data": {
@@ -56,7 +56,7 @@
         "FacilityStreetAddress1": "THE CAMPGROUND CANNOT PROCESS MAIL. IF  YOU NEED TO RECEIVE MAIL, IT'S BEST TO HAVE IT SENT TO \"GENERAL DELIVERY\" AT A NEARBY POST OFFICE.",
         "FacilityStreetAddress2": "",
         "FacilityStreetAddress3": "",
-        "LastUpdatedDate": "2026-08-26",
+        "LastUpdatedDate": "2026-11-16",
         "PostalCode": ""
       }
     ],
@@ -111,7 +111,7 @@
         "URL": "https://cdn.recreation.gov/public/2022/05/29/15/23/232508_7c859f1e-50fe-443b-9a45-9d40a330a3b8.pdf"
       }
     ],
-    "LastUpdatedDate": "2026-08-26",
+    "LastUpdatedDate": "2026-11-16",
     "LegacyFacilityID": "70990",
     "MEDIA": [
       {

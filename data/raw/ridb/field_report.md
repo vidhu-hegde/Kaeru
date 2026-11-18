@@ -1,6 +1,6 @@
 # RIDB field report
 
-Source: RIDB API (https://ridb.recreation.gov/api/v1), downloaded 2026-11-10 23:08 UTC.
+Source: RIDB API (https://ridb.recreation.gov/api/v1), downloaded 2026-11-18 16:12 UTC.
 
 A field counts as filled when it is not empty. For campsite attributes,
 "zero" means the value is 0, which in RIDB usually means "not measured" rather than a real 0.
