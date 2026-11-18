@@ -1,4 +1,4 @@
-"""MCP tools for the Planner (Workstream 2, Data and tools). Spec: tools/TOOLS.md.
+"""MCP tools for the Planner and the Conditions agent (Workstream 2, Data and tools). Spec: tools/TOOLS.md.
 
 How other code uses them:
 
@@ -23,13 +23,16 @@ from typing import Any
 
 from pydantic import BaseModel, ValidationError
 
+from . import conditions as cond
 from . import real as impl
 from .models import (
     DaylightLeftInput,
     DrivingTimeInput,
+    GetConditionsInput,
     HikeTimesInput,
     ListTrailsInput,
     SunTimesInput,
+    WeatherWindowScoreInput,
 )
 from .trail_data import ToolError
 
@@ -62,6 +65,24 @@ _TOOLS: dict[str, tuple[type[BaseModel], Callable[..., Any], str]] = {
         DaylightLeftInput,
         impl.daylight_left,
         "Minutes of daylight left at a given time (negative after sunset).",
+    ),
+    "get_conditions": (
+        GetConditionsInput,
+        cond.get_conditions,
+        (
+            "Weather (NWS, hour by hour), NWS alerts, sunrise/sunset and closures "
+            "(campgrounds, trails, roads) for a park on a date. Beyond the ~7-day forecast, "
+            "forecast_available is false and the weather values are empty."
+        ),
+    ),
+    "weather_window_score": (
+        WeatherWindowScoreInput,
+        cond.weather_window_score,
+        (
+            "Comfort score 0-100 for the weather during a hike (rain, thunder, heat, cold, "
+            "wind), with reasons and the worst hour. For ranking start times only: it never "
+            "decides what is safe. Null score when there is no forecast yet."
+        ),
     ),
     "driving_time": (
         DrivingTimeInput,

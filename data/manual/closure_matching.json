@@ -1,0 +1,83 @@
+{
+  "_about": "How the Conditions agent matches NPS alert text to our trails and access roads, by code (never an LLM). An alert counts as a closure when its title or description says closed/closure/closes/closing. Then every trail whose keyword appears gets its own Closure (kind 'trail'), and every access road whose keyword appears gets one Closure per trail that is reached by that road (kind 'road'). A closure that matches none of our trails stays park-wide (trail_id null). Keywords are lowercase and matched as plain text in the lowercased title + description. A false match flags a hike that was fine (safe direction); a missed match is the risk, so keywords are generous.",
+  "fetched_at": "2026-11-17 18:00 UTC",
+  "trail_keywords": {
+    "yose-bridalveil-fall": ["bridalveil fall"],
+    "yose-lower-yosemite-fall": ["lower yosemite fall"],
+    "yose-cooks-meadow": ["cook's meadow", "cooks meadow"],
+    "yose-mirror-lake": ["mirror lake"],
+    "yose-grizzly-giant": ["grizzly giant", "mariposa grove is closed", "mariposa grove closed", "mariposa grove will be closed", "mariposa grove of giant sequoias is closed"],
+    "yose-vernal-footbridge": ["vernal fall footbridge", "vernal fall trail", "mist trail"],
+    "yose-columbia-rock": ["columbia rock", "yosemite falls trail", "upper yosemite fall"],
+    "yose-valley-loop-half": ["valley loop trail"],
+    "yose-sentinel-dome": ["sentinel dome"],
+    "yose-taft-point": ["taft point"],
+    "yose-dewey-point": ["dewey point", "mcgurk meadow"],
+    "yose-mist-vernal": ["mist trail", "vernal fall"],
+    "yose-mist-nevada": ["mist trail", "nevada fall"],
+    "yose-upper-yosemite-fall": ["upper yosemite fall", "yosemite falls trail"],
+    "yose-snow-creek": ["snow creek"],
+    "acad-ship-harbor": ["ship harbor"],
+    "acad-wonderland": ["wonderland"],
+    "acad-jordan-pond-path": ["jordan pond path"],
+    "acad-ocean-path": ["ocean path"],
+    "acad-great-head": ["great head"],
+    "acad-bar-island": ["bar island"],
+    "acad-flying-mountain": ["flying mountain", "valley cove"],
+    "acad-beech-mountain": ["beech mountain"],
+    "acad-st-sauveur-acadia": ["st. sauveur", "saint sauveur", "acadia mountain"],
+    "acad-bubbles": ["bubbles", "bubble rock"],
+    "acad-gorham-mountain": ["gorham mountain"],
+    "acad-cadillac-north-ridge": ["cadillac north ridge"],
+    "acad-cadillac-south-ridge": ["cadillac south ridge"],
+    "acad-beehive": ["beehive"],
+    "acad-precipice": ["precipice"]
+  },
+  "access_roads": [
+    {
+      "name": "Glacier Point Road",
+      "park_code": "yose",
+      "keywords": ["glacier point road", "glacier point rd"],
+      "trail_ids": ["yose-sentinel-dome", "yose-taft-point", "yose-dewey-point"],
+      "when_closed": "no_access",
+      "note": "All three trailheads are on Glacier Point Road; when it is closed (usually late Nov to late May or June) they cannot be reached by car.",
+      "source": "https://www.nps.gov/yose/planyourvisit/wroads.htm"
+    },
+    {
+      "name": "Tioga Road",
+      "park_code": "yose",
+      "keywords": ["tioga road", "tioga pass", "highway 120 east"],
+      "trail_ids": [],
+      "when_closed": "no_access",
+      "note": "None of our 15 Yosemite trails start on Tioga Road, so a closure stays park-wide.",
+      "source": "https://www.nps.gov/yose/planyourvisit/wroads.htm"
+    },
+    {
+      "name": "Mariposa Grove Road",
+      "park_code": "yose",
+      "keywords": ["mariposa grove road"],
+      "trail_ids": ["yose-grizzly-giant"],
+      "when_closed": "walk_in",
+      "note": "When the road is closed the Grizzly Giant Loop is still reachable on foot; the extra walk is already in trails.csv (access_extra_*), so the closure stays park-wide and the trail is not flagged.",
+      "source": "https://www.nps.gov/yose/planyourvisit/mg.htm"
+    },
+    {
+      "name": "Happy Isles Loop Road",
+      "park_code": "yose",
+      "keywords": ["happy isles loop road", "happy isles road"],
+      "trail_ids": ["yose-vernal-footbridge", "yose-mist-vernal", "yose-mist-nevada"],
+      "when_closed": "walk_in",
+      "note": "Private cars never drive to Happy Isles; the walk from the nearest road point is already in trails.csv (access_extra_*), so the closure stays park-wide.",
+      "source": "https://www.nps.gov/yose/planyourvisit/valleyhikes.htm"
+    },
+    {
+      "name": "Park Loop Road",
+      "park_code": "acad",
+      "keywords": ["park loop road"],
+      "trail_ids": ["acad-jordan-pond-path", "acad-ocean-path", "acad-great-head", "acad-bubbles", "acad-gorham-mountain", "acad-cadillac-north-ridge", "acad-cadillac-south-ridge", "acad-beehive", "acad-precipice"],
+      "when_closed": "partial",
+      "note": "NPS tags these trails with Park Loop Road. Closures are usually PARTIAL (in winter, sections stay open, e.g. Ocean Drive), and alert text rarely says which section, so a closure stays park-wide instead of flagging all nine trails. The user is shown the alert text.",
+      "source": "https://www.nps.gov/acad/planyourvisit/conditions.htm"
+    }
+  ]
+}

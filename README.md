@@ -25,6 +25,8 @@ TrailMate is an app that helps people plan a safe camping and hiking trip in a n
 - Tide times for the Bar Island crossing: [NOAA Tides and Currents](https://tidesandcurrents.noaa.gov/) predictions, station 8413320 (Bar Harbor).
 - Sun times: calculated with the NOAA solar position method, checked against the [US Naval Observatory](https://aa.usno.navy.mil/data/RS_OneDay).
 - Elevation: [USGS 3D Elevation Program](https://www.usgs.gov/3d-elevation-program) (public domain).
+- Weather and weather alerts: [National Weather Service API](https://www.weather.gov/documentation/services-web-api) (public domain).
+- Park alerts and closures: [NPS API](https://www.nps.gov/subjects/developer/) alerts.
 - Hike descriptions, hazards and seasons: National Park Service pages for Yosemite and Acadia (links in `data/manual/trails.json`).
 
 ## Routing table
