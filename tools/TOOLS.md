@@ -289,6 +289,28 @@ Safety and the Planner import it, no web call):
 Example, Dec 3 2026: low tide 12:19, crossing window 10:49–13:49. An 11:00 start (50-minute hike)
 fits; a 13:00 start doesn't.
 
+### Typical weather by month (helper, issue #20)
+
+For trips more than ~7 days away there is no forecast yet. Supriya's plan on #20: plan right away,
+do an **early weather check on typical weather for that month**, then check again with the real
+forecast about 7 days before. `tools/climate.py` (not an MCP tool; Safety imports it, no web call):
+
+- `typical_weather(park_code, month)` → `avg_high_f`, `avg_low_f`, `avg_precip_in` (monthly total),
+  `avg_wet_days` (days with ≥ 0.10 in), `wet_days_years`, `station_name`, `station_elev_ft`,
+  `provenance`.
+- Data: `data/clean/climate_by_month.csv` (`scripts/fetch_climate.py`): **NOAA 1991–2020 climate
+  normals** for the station in each park, Yosemite Park HQ (USC00049855, Yosemite Valley, 4,018 ft)
+  and Acadia NP (USC00170100, 470 ft), through the ACIS service of NOAA's Regional Climate Centers.
+  NOAA's own normals file server was down for maintenance on 2026-11-18; the numbers are the same.
+- High, low and precipitation are the official normals. Wet days have no official normal we can get,
+  so they are averaged from the same station's monthly counts for 1991–2020, skipping months with
+  more than 3 missing days (`wet_days_years` says how many years were used).
+- **Not a forecast.** It never goes into `Conditions`, and the forecast replaces it once it exists.
+  One station per park: summits are colder and windier than the station.
+
+Example, December: Yosemite Valley 45.9°F / 27.8°F, 5.6 in, about 7 wet days; Acadia 37.8°F /
+22.4°F, 5.7 in, about 9 wet days.
+
 ### How the real tools were checked (known correct answers)
 
 | Tool | Checked against | Result |
