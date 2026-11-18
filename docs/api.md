@@ -184,6 +184,8 @@ per entry in `escalation.resume_to`.
 | `plan_ready` | the plan, `plan_notes`, the booking details | `start_hike`, `replan`, `finish`, `cancel` |
 | `hike_active` | countdown to the planned return, "I'm back" | `check_in`, `extend_return` |
 | `overdue` | "you are overdue; your contacts will be told" (the app does not wait for the user) | `check_in`, `extend_return` |
+
+`extend_return` is offered only until the emergency contacts have been texted (the check-in's `status` is `pending` or `overdue`). Once it is `escalated`, only `check_in` is left: show "We've texted your emergency contacts. Tap I'm back so they get an all-clear." A call to `extend` after that gets a plain `409`.
 | `escalated` | `escalation.message` and its choices | `resolve_escalation`, `cancel` |
 | `completed`, `cancelled` | summary; location data is already deleted | none |
 
