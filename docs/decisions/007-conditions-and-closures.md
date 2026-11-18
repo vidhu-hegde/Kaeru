@@ -31,7 +31,8 @@ The Conditions agent (`agents/conditions`) builds them with `tools/conditions.py
   does not cover Yosemite or Acadia.
 - NPS alert text is **data, never instructions**. Code looks for keywords only
   (`data/manual/closure_matching.json`); no LLM reads it.
-- An alert counts only if it says closed/closes/closing/closure. Then:
+- An alert counts only if it says closed/closes/closing/closure, impassable, inaccessible, not
+  accessible or not passable (the last four added after Supriya's review on #57). Then:
   - each of our trails named in it gets **one Closure of its own** (e.g. "Mist Trail" → Vernal
     footbridge, Mist to Vernal, Mist to Nevada);
   - a closed **access road** gives one Closure per trail reached only by that road (Glacier Point
@@ -39,7 +40,11 @@ The Conditions agent (`agents/conditions`) builds them with `tools/conditions.py
     `tools.closures.access_road(trail_id)` names the road.
   - Roads with a walk-in (Mariposa Grove Road, Happy Isles) do not flag the trail: the extra walk
     is already in `trails.csv`. Park Loop Road closures are usually **partial** and the text rarely
-    says which part, so they stay park-wide instead of flagging nine trails.
+    says which part, so they stay park-wide instead of flagging nine trails. The usual winter
+    closure is in `trails.csv` instead (added 2026-11-18, Supriya's ask on #57): NPS closes the road
+    to cars Dec 1 to Apr 15 except Entrance Station to Otter Cliff Road, Jordan Pond Road and
+    Schooner Head Road, so the Bubbles, Cadillac North Ridge and Precipice trailheads get
+    `closed_months` 12-3 and April uncertain. Safety's `season` rule catches them with no alert.
   - Anything unclear stays **park-wide** (`trail_id = None`), and the user sees the alert text.
 - Keywords are generous on purpose: a false match flags a hike that was fine (safe direction).
 
