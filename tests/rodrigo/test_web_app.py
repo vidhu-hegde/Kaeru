@@ -430,5 +430,5 @@ def test_the_kaeru_logo_ships_with_the_app():
     assert theme.LOGO_SVG.is_file() and theme.LOGO_PNG.is_file()
     mark = theme.logo(40)
     assert mark.startswith('<img class="tm-logo" src="data:image/svg+xml;base64,')
-    assert 'alt="Kaeru"' in theme.brand()  # the Summit wordmark
-    assert theme.WORDMARK_SVG.is_file() and theme.WORDMARK_LIGHT_SVG.is_file()
+    assert 'alt="Kaeru"' in theme.brand()  # the frog on the Summit wordmark
+    assert theme.LOCKUP_SVG.is_file() and theme.LOCKUP_LIGHT_SVG.is_file()

@@ -109,10 +109,9 @@ h1, h2, h3 { font-family: 'DM Serif Display', serif !important; color: var(--tm-
 .tm-hero .tm-kicker { text-transform: uppercase; letter-spacing: 2px; font-size: 12px; opacity: .85; }
 .tm-hero .tm-title { font-family: 'DM Serif Display', serif; font-size: 40px; line-height: 1.1; margin: 4px 0 6px; }
 .tm-hero .tm-sub { font-size: 16px; opacity: .92; }
-.tm-hero .tm-lockup { display: flex; align-items: flex-end; gap: 16px; margin: 8px 0 10px; }
-.tm-hero .tm-lockup .tm-logo { background: rgba(255,255,255,.92); border-radius: 50%; padding: 5px; }
+.tm-hero .tm-lockup { margin: 6px 0 8px; line-height: 0; }
 .tm-brand { display: flex; align-items: center; gap: 10px; font-family: 'DM Serif Display', serif; font-size: 30px; color: #fff; margin-bottom: 4px; }
-.tm-brand .tm-logo { background: #f4efe3; border-radius: 50%; padding: 3px; }
+.tm-brand { margin: 0 0 6px -6px; }
 .tm-hero .tm-credit { position: absolute; right: 12px; bottom: 8px; font-size: 10px; color: rgba(255,255,255,.7); }
 
 /* status badge */
@@ -180,8 +179,8 @@ LOGO_SVG = Path(__file__).resolve().parent / "static" / "kaeru-logo.svg"
 LOGO_PNG = LOGO_SVG.with_suffix(".png")
 
 
-WORDMARK_SVG = LOGO_SVG.parent / "kaeru-wordmark.svg"
-WORDMARK_LIGHT_SVG = LOGO_SVG.parent / "kaeru-wordmark-light.svg"
+LOCKUP_SVG = LOGO_SVG.parent / "kaeru-lockup.svg"
+LOCKUP_LIGHT_SVG = LOGO_SVG.parent / "kaeru-lockup-light.svg"
 
 
 @lru_cache
@@ -203,17 +202,18 @@ def logo(size: int = 56) -> str:
     )
 
 
-def wordmark(height: int = 48, light: bool = True) -> str:
-    """The Kaeru name with its mountain ridge. `light` is for dark backgrounds."""
-    uri = _data_uri(WORDMARK_LIGHT_SVG if light else WORDMARK_SVG)
+def lockup(height: int = 72, light: bool = True) -> str:
+    """The full logo: the frog standing on the mountain over the name. `light` for dark
+    backgrounds."""
+    uri = _data_uri(LOCKUP_LIGHT_SVG if light else LOCKUP_SVG)
     if not uri:
         return '<span class="tm-wordtext">Kaeru</span>'
-    return f'<img class="tm-wordmark" src="{uri}" height="{int(height)}" alt="Kaeru">'
+    return f'<img class="tm-lockup-img" src="{uri}" height="{int(height)}" alt="Kaeru">'
 
 
-def brand(size: int = 44) -> str:
-    """Frog and name, side by side: the sidebar's top."""
-    return f'<div class="tm-brand">{logo(size)}{wordmark(size - 4)}</div>'
+def brand(height: int = 100) -> str:
+    """The sidebar's top."""
+    return f'<div class="tm-brand">{lockup(height)}</div>'
 
 
 def hero(
@@ -232,7 +232,7 @@ def hero(
         '<div class="tm-shade"></div><div class="tm-text">'
         + (f'<div class="tm-kicker">{esc(kicker)}</div>' if kicker else "")
         + (
-            f'<div class="tm-title tm-lockup">{logo(84)}{wordmark(78)}</div>'
+            f'<div class="tm-title tm-lockup">{lockup(170)}</div>'
             if with_logo
             else f'<div class="tm-title">{esc(title)}</div>'
         )
