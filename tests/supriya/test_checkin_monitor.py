@@ -424,3 +424,79 @@ def test_never_alert_before_the_planned_return_even_after_sunset() -> None:
 def test_sunset_must_have_a_time_zone() -> None:
     with pytest.raises(CheckInError, match="time zone"):
         start_long(sunset=datetime(2027, 7, 15, 20))
+
+
+# ---- a failed send never stops the others (#66, found by Francesca) --------------------
+class NotifyFailed(Exception):
+    """Like the real Notifier's error when nobody could be reached."""
+
+
+@dataclass
+class BrokenFor(FakeNotifier):
+    """Fails for the people in `broken` (all of them when `everyone` is set)."""
+
+    broken: set[str] = field(default_factory=set)
+    everyone: bool = False
+
+    def send(self, message: Message) -> None:
+        if self.everyone or message.recipient_ref in self.broken:
+            raise NotifyFailed("no channel reached this person")
+        super().send(message)
+
+
+def test_hikers_reminder_failing_does_not_stop_the_contacts_alert(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    n = BrokenFor(broken={"hiker-alex"})
+    monitor = CheckInMonitor(n)
+    start(monitor)
+    run_clock(monitor, t(16))
+    assert {m.recipient_ref for m in n.of("late_hiker")} == {
+        "contact-mom",
+        "contact-sam",
+    }
+    assert monitor.store.get(HIKE).status == "escalated"
+    # Logged without phone numbers or message text.
+    assert "checkin_reminder" in caplog.text and "NotifyFailed" in caplog.text
+    assert "Alex" not in caplog.text and "Vernal" not in caplog.text
+
+
+def test_one_contact_failing_does_not_stop_the_other() -> None:
+    n = BrokenFor(broken={"contact-mom"})
+    monitor = CheckInMonitor(n)
+    start(monitor)
+    run_clock(monitor, t(16))
+    assert [m.recipient_ref for m in n.of("late_hiker")] == ["contact-sam"]
+    assert monitor.store.get(HIKE).status == "escalated"
+
+
+def test_nobody_reached_stays_overdue_and_tries_again_next_minute() -> None:
+    n = BrokenFor(everyone=True)
+    monitor = CheckInMonitor(n)
+    start(monitor)
+    run_clock(monitor, t(16, 5))
+    assert monitor.store.get(HIKE).status == "overdue"  # not "escalated": nobody knows
+    n.everyone = False  # the phone network is back
+    monitor.tick(t(16, 6))
+    record = monitor.store.get(HIKE)
+    assert record.status == "escalated"
+    assert len(n.of("late_hiker")) == 2 and len(n.of("checkin_reminder")) == 1
+    run_clock(monitor, t(17), begin=t(16, 7))
+    assert len(n.of("late_hiker")) == 2  # still never twice
+
+
+def test_check_in_works_even_if_the_all_clear_fails() -> None:
+    n = FakeNotifier()
+    monitor = CheckInMonitor(n)
+    start(monitor)
+    run_clock(monitor, t(16))
+    broken = BrokenFor(sent=n.sent, everyone=True)
+    monitor.notifier = broken
+    assert monitor.check_in(HIKE, t(16, 30)).status == "checked_in"
+
+
+def test_off_route_is_recorded_even_if_the_warning_fails() -> None:
+    monitor = CheckInMonitor(BrokenFor(everyone=True))
+    start(monitor)
+    record = monitor.off_route(HIKE, t(13), 300, t(13, 5))
+    assert record.off_route_since == t(13)
