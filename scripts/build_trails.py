@@ -243,6 +243,9 @@ def main() -> None:
                 "technical": t.get("technical", False),
                 "cliff_exposure": t.get("cliff_exposure", False),
                 "storm_exposure": t.get("storm_exposure", False),
+                # Bar Island: only crossable this many hours either side of low tide (D5).
+                "needs_low_tide": t.get("tide_window_hours") is not None,
+                "tide_window_hours": t.get("tide_window_hours"),
                 "overlaps_with": ";".join(overlaps[tid]),
                 "season_ok_months": months_text(season_ok_months(t)),
                 "closed_months": months_text(t.get("closed_months", [])),
