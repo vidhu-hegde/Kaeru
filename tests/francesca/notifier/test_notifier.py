@@ -113,8 +113,20 @@ def test_quiet_hours_send_a_campsite_alert_by_email_right_away() -> None:
 def test_quiet_hours_without_an_email_hold_the_alert_and_say_so() -> None:
     n, sms, email = build(contact=make_contact(email=None))
     night = datetime(2026, 11, 21, 8, 0, tzinfo=T0.tzinfo)
-    with pytest.raises(NotifyFailed, match="quiet hours"):
+    with pytest.raises(NotifyFailed, match="^alert held: quiet hours"):
         n.notify_opening(make_opening(), make_watch(quiet_hours=QUIET), night)
+    assert sms.sent == [] and email.sent == []
+
+
+def test_a_contact_with_no_phone_or_email_is_not_reported_as_held() -> None:
+    """The Orchestrator tells the user "quiet hours" for any message starting "alert held"
+    (PR #67), so that prefix must belong to the quiet-hours case only."""
+    # `Contact` itself refuses a contact with neither, so skip its check to reach the branch.
+    empty = make_contact().model_copy(update={"phone": None, "email": None})
+    n, sms, email = build(contact=empty)
+    with pytest.raises(NotifyFailed) as err:
+        n.notify_opening(make_opening(), make_watch(), T0)
+    assert not str(err.value).startswith("alert held")
     assert sms.sent == [] and email.sent == []
 
 
