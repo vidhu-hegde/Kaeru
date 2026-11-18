@@ -401,7 +401,18 @@ class Orchestrator:
                     now=now,
                     seq=f"{check_in.hike_ref}|{check_in.status}",
                 )
-                out.append(self.handle_event(event))
+                applied = self.handle_event(event)
+                out.append(applied)
+                trip = self.trips.get(check_in.trip_id)
+                if (
+                    applied.applied
+                    and trip is not None
+                    and trip.status in (S.HIKE_ACTIVE, S.OVERDUE)
+                ):
+                    # The event says "overdue" (the contract). The trip keeps the monitor's own
+                    # status, so the page can tell "overdue" from "contacts already alerted".
+                    trip.check_ins[check_in.hike_ref] = check_in
+                    self._touch(trip)
             return out
 
     # ---- daily housekeeping (a scheduler calls this once a day) -------------------------
@@ -595,6 +606,12 @@ class Orchestrator:
         with self._lock:
             trip = self.get(trip_id)
             self._require(trip, S.HIKE_ACTIVE, S.OVERDUE)
+            current = trip.check_ins.get(hike_ref)
+            if current is not None and current.status == "escalated":
+                raise WrongStatus(
+                    "Your emergency contacts have already been sent an alert: tap "
+                    "'I'm back' so they get an all-clear"
+                )
             trip.check_ins[hike_ref] = self._checkin.extend(
                 hike_ref, new_return, self.clock()
             )
