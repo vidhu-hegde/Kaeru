@@ -23,3 +23,6 @@ data/snapshots/probe/
 
 # Test results (made by `python -m eval.run_all`; regenerate at report time)
 eval/results/
+
+# Notifier sent-alert log (SQLite, local)
+data/notifier_sent.db

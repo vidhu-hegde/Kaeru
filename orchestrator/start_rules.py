@@ -34,7 +34,8 @@ class StartPlan:
 
 
 def _clock(t: datetime) -> str:
-    return t.strftime("%-I:%M %p").lower()
+    # Not strftime("%-I"): that flag does not exist on Windows.
+    return f"{t.hour % 12 or 12}:{t.minute:02d} {'am' if t.hour < 12 else 'pm'}"
 
 
 def plan_start(
