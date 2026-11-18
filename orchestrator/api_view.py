@@ -11,12 +11,14 @@ from __future__ import annotations
 
 import argparse
 import json
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 from . import fakes
 from .plan_notes import plan_notes
 from .service import Orchestrator, hike_refs
+from .start_rules import StartRefused, plan_start
 from .state import TripRecord
 from .status import TripStatus
 from .stubs import StubMonitor, make_stub_agents
@@ -47,8 +49,9 @@ _ACTIONS: dict[TripStatus, tuple[str, ...]] = {
 }
 
 
-def can_start_hike(trip: TripRecord) -> bool:
-    """The same conditions the service checks before it starts a hike."""
+def can_start_hike(trip: TripRecord, now: datetime | None = None) -> bool:
+    """The same conditions the service checks before it starts a hike. With `now`, at least one
+    hike must also be startable at this moment (its own day, and back before sunset)."""
     return bool(
         trip.status == S.PLAN_READY
         and trip.plan is not None
@@ -60,12 +63,32 @@ def can_start_hike(trip: TripRecord) -> bool:
         and trip.review.verdict == "approved"
         and trip.review.plan_revision == trip.plan.revision
         and trip.conditions
+        and (now is None or _some_hike_startable(trip, now))
     )
 
 
-def allowed_actions(trip: TripRecord) -> list[str]:
+def _some_hike_startable(trip: TripRecord, now: datetime) -> bool:
+    assert trip.plan is not None
+    for day in trip.plan.days:
+        sun = next((c for c in trip.conditions if c.date == day.date), None)
+        for hike in day.hikes:
+            try:
+                plan_start(
+                    day.date,
+                    hike.start_time,
+                    hike.expected_return,
+                    sun.sunset if sun else None,
+                    now,
+                )
+            except StartRefused:
+                continue
+            return True
+    return False
+
+
+def allowed_actions(trip: TripRecord, now: datetime | None = None) -> list[str]:
     actions = list(_ACTIONS[trip.status])
-    if can_start_hike(trip):
+    if can_start_hike(trip, now):
         actions.insert(0, "start_hike")
     return actions
 
@@ -74,14 +97,14 @@ def _dump(value: Any) -> Any:
     return value.model_dump(mode="json") if hasattr(value, "model_dump") else value
 
 
-def trip_view(trip: TripRecord) -> dict[str, Any]:
+def trip_view(trip: TripRecord, now: datetime | None = None) -> dict[str, Any]:
     """The whole TripView. Contacts are a reference and a name only: phone numbers never leave
-    the server."""
+    the server. With `now`, `allowed_actions` also knows whether a hike can start right now."""
     return {
         "trip_id": trip.trip_id,
         "status": trip.status.value,
         "updated_at": trip.updated_at.isoformat() if trip.updated_at else None,
-        "allowed_actions": allowed_actions(trip),
+        "allowed_actions": allowed_actions(trip, now),
         "profile": _dump(trip.profile),
         "emergency_contacts": [c.model_dump(mode="json") for c in trip.contacts],
         "watch": _dump(trip.watch),
@@ -111,6 +134,8 @@ def example_views() -> dict[str, dict[str, Any]]:
     out["awaiting_confirmation"] = trip_view(orch.get("t-1"))
     orch.confirm("t-1", list(fakes.ALL_FIELDS))
     out["plan_ready"] = trip_view(orch.get("t-1"))
+    first = orch.get("t-1").plan.days[0].hikes[0]
+    orch.clock = lambda: first.start_time  # a hike only starts on its own day
     orch.start_hike("t-1", hike_refs(orch.get("t-1").plan)[0])
     out["hike_active"] = trip_view(orch.get("t-1"))
     return out

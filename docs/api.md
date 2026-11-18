@@ -184,6 +184,13 @@ per entry in `escalation.resume_to`.
 | `plan_ready` | the plan, `plan_notes`, the booking details | `start_hike`, `replan`, `finish`, `cancel` |
 | `hike_active` | countdown to the planned return, "I'm back" | `check_in`, `extend_return` |
 | `overdue` | "you are overdue; your contacts will be told" (the app does not wait for the user) | `check_in`, `extend_return` |
+
+**When a hike can start.** The late-hiker timer runs on when the hiker really starts, so `POST .../hikes/{hike_ref}/start` follows these rules (a refusal is a `409` in plain words):
+- Only on the hike's own day, in park time. Tomorrow's hike cannot start today; a hike whose day has passed has to be planned again.
+- A late start moves "back by" by the same delay, so the hiker is not reported late while still walking at the planned pace. The new time is in `check_ins[...].expected_return_at`: show it as "Be back by". An early start keeps the planned return.
+- A late start that would end after sunset is refused ("plan again for an earlier or shorter hike").
+- The contacts' alert says when the hiker really left.
+- `allowed_actions` contains `start_hike` only when at least one hike can start right now.
 | `escalated` | `escalation.message` and its choices | `resolve_escalation`, `cancel` |
 | `completed`, `cancelled` | summary; location data is already deleted | none |
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from orch_helpers import REF, to_plan_ready
+from orch_helpers import REF, start_on_time, to_plan_ready
 
 from orchestrator import (
     Orchestrator,
@@ -118,7 +118,7 @@ def test_trips_come_back_after_a_restart_and_can_carry_on():
     after = restarted.get("t-1")
     assert after == before
     assert after.status == S.PLAN_READY
-    restarted.start_hike("t-1", REF)  # a trip that was saved can still start its hike
+    start_on_time(restarted)  # a trip that was saved can still start its hike
     assert restarted.get("t-1").status == S.HIKE_ACTIVE
     assert REF in agents.checkin.started
 
@@ -172,7 +172,7 @@ def test_the_profile_must_belong_to_the_user():
 def test_no_emergency_contact_can_be_removed_while_a_hike_is_running():
     orch, _ = _orch()
     to_plan_ready(orch)
-    orch.start_hike("t-1", REF)
+    start_on_time(orch)
     profile = orch.get("t-1").profile
     with pytest.raises(WrongStatus, match="I'm back"):
         orch.update_profile("user-1", profile, fakes.make_contacts(0))
@@ -203,7 +203,7 @@ def test_deleting_an_account_removes_everything_stored_for_it():
 def test_an_account_cannot_be_deleted_during_a_hike_because_the_late_alert_would_stop():
     orch, agents = _orch()
     to_plan_ready(orch)
-    orch.start_hike("t-1", REF)
+    start_on_time(orch)
     with pytest.raises(WrongStatus, match="I'm back"):
         orch.delete_user("user-1")
     assert orch.get("t-1").status == S.HIKE_ACTIVE
@@ -233,7 +233,7 @@ def test_a_trip_that_ends_tells_intake_to_forget_it():
     intake = StubIntake()
     orch, _ = _orch(agents={"intake": intake})
     to_plan_ready(orch)
-    orch.start_hike("t-1", REF)
+    start_on_time(orch)
     orch.check_in("t-1", REF)
     assert intake.forgotten == ["t-1"]
 

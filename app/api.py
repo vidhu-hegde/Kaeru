@@ -194,6 +194,10 @@ def create_app(
     app = FastAPI(title="TrailMate", lifespan=lifespan)
     app.state.orchestrator, app.state.auth = orch, auth
 
+    def view(trip: Any) -> dict[str, Any]:
+        """The TripView at the Orchestrator's own clock (whether a hike can start depends on it)."""
+        return trip_view(trip, orch.clock())
+
     # ---- errors -------------------------------------------------------------------------
     @app.exception_handler(ApiError)
     async def _api_error(_: Request, e: ApiError) -> JSONResponse:
@@ -336,11 +340,11 @@ def create_app(
 
     @api.post("/trips", status_code=201)
     def create_trip(me: Me) -> dict[str, Any]:
-        return trip_view(orch.create_trip(user_id=me.user_id))
+        return view(orch.create_trip(user_id=me.user_id))
 
     @api.get("/trips/{trip_id}")
     def get_trip(trip_id: str, me: Me) -> dict[str, Any]:
-        return trip_view(orch.owned(trip_id, me.user_id))
+        return view(orch.owned(trip_id, me.user_id))
 
     @api.get("/trips/{trip_id}/events")
     def trip_events(trip_id: str, me: Me) -> dict[str, Any]:
@@ -362,7 +366,7 @@ def create_app(
         orch.owned(trip_id, me.user_id)
         result = orch.handle_intake(trip_id, body.message)
         return {
-            **trip_view(orch.get(trip_id)),
+            **view(orch.get(trip_id)),
             "intake": {  # the chat reply; contacts and numbers stay out
                 "reply": result.reply,
                 "question": result.question.model_dump(mode="json")
@@ -377,51 +381,49 @@ def create_app(
     @api.post("/trips/{trip_id}/booking-email")
     def booking_email(trip_id: str, body: BookingEmailBody, me: Me) -> dict[str, Any]:
         orch.owned(trip_id, me.user_id)
-        return trip_view(orch.submit_booking_email(trip_id, body.email_text))
+        return view(orch.submit_booking_email(trip_id, body.email_text))
 
     @api.post("/trips/{trip_id}/confirm")
     def confirm(trip_id: str, body: ConfirmBody, me: Me) -> dict[str, Any]:
         orch.owned(trip_id, me.user_id)
-        return trip_view(
+        return view(
             orch.confirm(trip_id, body.confirmed_fields, body.corrections, body.cancel)
         )
 
     @api.post("/trips/{trip_id}/replan")
     def replan(trip_id: str, me: Me, body: ReplanBody | None = None) -> dict[str, Any]:
         orch.owned(trip_id, me.user_id)
-        return trip_view(orch.replan(trip_id, body.reason if body else ""))
+        return view(orch.replan(trip_id, body.reason if body else ""))
 
     @api.post("/trips/{trip_id}/escalation/resolve")
     def resolve(trip_id: str, body: ResolveBody, me: Me) -> dict[str, Any]:
         orch.owned(trip_id, me.user_id)
-        return trip_view(
-            orch.resolve_escalation(trip_id, body.choice, reason=body.reason)
-        )
+        return view(orch.resolve_escalation(trip_id, body.choice, reason=body.reason))
 
     @api.post("/trips/{trip_id}/hikes/{hike_ref}/start")
     def start_hike(trip_id: str, hike_ref: str, me: Me) -> dict[str, Any]:
         orch.owned(trip_id, me.user_id)
-        return trip_view(orch.start_hike(trip_id, hike_ref))
+        return view(orch.start_hike(trip_id, hike_ref))
 
     @api.post("/trips/{trip_id}/hikes/{hike_ref}/check-in")
     def check_in(trip_id: str, hike_ref: str, me: Me) -> dict[str, Any]:
         orch.owned(trip_id, me.user_id)
-        return trip_view(orch.check_in(trip_id, hike_ref))
+        return view(orch.check_in(trip_id, hike_ref))
 
     @api.post("/trips/{trip_id}/hikes/{hike_ref}/extend")
     def extend(trip_id: str, hike_ref: str, body: ExtendBody, me: Me) -> dict[str, Any]:
         orch.owned(trip_id, me.user_id)
-        return trip_view(orch.extend_return(trip_id, hike_ref, body.new_return))
+        return view(orch.extend_return(trip_id, hike_ref, body.new_return))
 
     @api.post("/trips/{trip_id}/finish")
     def finish(trip_id: str, me: Me) -> dict[str, Any]:
         orch.owned(trip_id, me.user_id)
-        return trip_view(orch.finish_trip(trip_id))
+        return view(orch.finish_trip(trip_id))
 
     @api.post("/trips/{trip_id}/cancel")
     def cancel(trip_id: str, me: Me) -> dict[str, Any]:
         orch.owned(trip_id, me.user_id)
-        return trip_view(orch.cancel(trip_id))
+        return view(orch.cancel(trip_id))
 
     # ---- the user's own account ---------------------------------------------------------
     def my_profile(user_id: str) -> dict[str, Any]:

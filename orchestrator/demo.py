@@ -43,6 +43,14 @@ def run(storm: bool = False, loop: bool = False) -> Orchestrator:
         print(f"\nESCALATED ({trip.escalation.reason}): {trip.escalation.message}")
     else:
         ref = hike_refs(trip.plan)[0]  # the plan may have changed after a safety flag
+        # A hike can only start on its own day: the demo clock moves to the planned start.
+        planned = next(
+            h.start_time
+            for d in trip.plan.days
+            for h in d.hikes
+            if f"{d.date.isoformat()}|{h.trail_id}" == ref
+        )
+        orch.clock = orch.graph.clock = lambda: planned
         orch.start_hike("t-1", ref)
         show("hike started")
         orch.check_in("t-1", ref)

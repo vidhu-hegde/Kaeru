@@ -33,6 +33,18 @@ def build(**agents):
     return orch, auth, app
 
 
+def hike_day(orch, ref=REF):
+    """Move the Orchestrator's clock to the hike's planned start: a hike only starts on its day."""
+    hike = next(
+        h
+        for t in orch.trips.values()
+        for d in t.plan.days
+        for h in d.hikes
+        if f"{d.date.isoformat()}|{h.trail_id}" == ref
+    )
+    orch.clock = lambda: hike.start_time
+
+
 class Client:
     """A browser: keeps the cookie and sends the CSRF token the way the web app does."""
 
@@ -168,11 +180,14 @@ def test_every_unsafe_request_needs_the_csrf_token(world):
 
 # ---- trips: the whole flow ------------------------------------------------------------------
 def test_a_user_goes_from_booking_email_to_a_checked_in_hike(world):
-    _, _, _, c = world
+    orch, _, _, c = world
     trip_id = to_plan_ready(c)
     view = c.get(f"/trips/{trip_id}").json()
-    assert view["allowed_actions"][0] == "start_hike"
+    assert "start_hike" not in view["allowed_actions"]  # the hike is days away
     assert view["plan"] and view["safety"]["status"] == "pass"
+    hike_day(orch)
+    view = c.get(f"/trips/{trip_id}").json()
+    assert view["allowed_actions"][0] == "start_hike"
     r = c.post(f"/trips/{trip_id}/hikes/{REF}/start")
     assert r.json()["status"] == "hike_active"
     assert (
@@ -388,9 +403,10 @@ def test_at_most_two_emergency_contacts_and_a_stranger_contact_id_is_refused(wor
 
 
 def test_an_emergency_contact_cannot_be_removed_during_a_hike(world):
-    _, _, _, c = world
+    orch, _, _, c = world
     c.put("/me/profile", PROFILE)
     trip_id = to_plan_ready(c)
+    hike_day(orch)
     c.post(f"/trips/{trip_id}/hikes/{REF}/start")
     only_me = {**PROFILE, "contacts": PROFILE["contacts"][:1]}
     r = c.put("/me/profile", only_me)
@@ -401,6 +417,7 @@ def test_deleting_the_account_needs_the_password_and_waits_for_a_hike(world):
     orch, _, app, c = world
     assert c.delete("/me", {"password": "wrong password!"}).status_code == 403
     trip_id = to_plan_ready(c)
+    hike_day(orch)
     c.post(f"/trips/{trip_id}/hikes/{REF}/start")
     assert c.delete("/me", {"password": PASSWORD}).status_code == 409
     c.post(f"/trips/{trip_id}/hikes/{REF}/check-in")

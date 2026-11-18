@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from orch_helpers import REF, to_awaiting_confirmation, to_plan_ready
+from orch_helpers import REF, start_on_time, to_awaiting_confirmation, to_plan_ready
 
 from orchestrator import TripStatus, WrongStatus
 from orchestrator.api_view import _ACTIONS, allowed_actions, trip_view
@@ -33,20 +33,20 @@ def test_no_emergency_contact_means_no_start_hike(make):
     trip.contacts = ()
     assert "start_hike" not in allowed_actions(trip)
     with pytest.raises(WrongStatus):
-        orch.start_hike("t-1", REF)  # the service agrees with the view
+        start_on_time(orch)  # the service agrees with the view
 
 
 def test_a_running_hike_offers_check_in_and_never_cancel(make):
     orch, _ = make()
     to_plan_ready(orch)
-    trip = orch.start_hike("t-1", REF)
+    trip = start_on_time(orch)
     assert allowed_actions(trip) == ["check_in", "extend_return"]
 
 
 def test_cancelling_during_a_hike_is_refused_because_it_would_stop_the_late_alert(make):
     orch, agents = make()
     to_plan_ready(orch)
-    orch.start_hike("t-1", REF)
+    start_on_time(orch)
     with pytest.raises(WrongStatus, match="I'm back"):
         orch.cancel("t-1")
     assert orch.get("t-1").status == S.HIKE_ACTIVE
@@ -56,7 +56,7 @@ def test_cancelling_during_a_hike_is_refused_because_it_would_stop_the_late_aler
 def test_a_finished_trip_offers_nothing(make):
     orch, _ = make()
     to_plan_ready(orch)
-    orch.start_hike("t-1", REF)
+    start_on_time(orch)
     trip = orch.check_in("t-1", REF)
     assert trip.status == S.COMPLETED
     assert allowed_actions(trip) == []
