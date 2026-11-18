@@ -120,7 +120,7 @@ def check_plan(
                 rules.season(trail, d),
                 rules.icy(trail, d, profile),
                 rules.altitude(trail, profile),
-                rules.tide(trail),
+                rules.tide(trail, hike),
             ]
             if c is not None:
                 per_hike += [

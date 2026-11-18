@@ -10,10 +10,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 TRAILS_CSV = ROOT / "data" / "clean" / "trails.csv"
 
-# Trails that can only be walked near low tide (RULES.md, `tide`). Becomes a trails.csv
-# column once data request D5 is done.
-NEEDS_LOW_TIDE = frozenset({"acad-bar-island"})
-
 
 @dataclass(frozen=True)
 class Trail:
@@ -32,10 +28,9 @@ class Trail:
     access_extra_months: frozenset[int] = frozenset()
     access_extra_miles: float = 0.0
     access_extra_gain_ft: float = 0.0
-
-    @property
-    def needs_low_tide(self) -> bool:
-        return self.trail_id in NEEDS_LOW_TIDE
+    # Tidal crossing (Bar Island): only safe this many hours either side of low tide (D5).
+    needs_low_tide: bool = False
+    tide_window_hours: float = 0.0
 
     def miles_and_gain(self, month: int) -> tuple[float, float]:
         """Distance and climb for a hike in this month, including any extra walk to the trailhead."""
@@ -87,6 +82,8 @@ def load_trails(path: Path = TRAILS_CSV) -> dict[str, Trail]:
             access_extra_months=_months(r["access_extra_months"]),
             access_extra_miles=_float(r["access_extra_miles"]),
             access_extra_gain_ft=_float(r["access_extra_gain_ft"]),
+            needs_low_tide=_bool(r["needs_low_tide"]),
+            tide_window_hours=_float(r["tide_window_hours"]),
         )
         for r in rows
     }
