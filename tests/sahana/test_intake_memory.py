@@ -9,6 +9,7 @@ from __future__ import annotations
 import os
 import re
 import uuid
+from datetime import timedelta
 from typing import Any
 
 import pytest
@@ -33,10 +34,11 @@ class FakeConnection:
     """Understands the 4 statements PostgresSessionStore sends, and keeps rows in a dict
     the way Postgres would (jsonb comes back already parsed)."""
 
-    def __init__(self) -> None:
+    def __init__(self, clock=None) -> None:
         import json
 
         self._json = json
+        self._clock = clock or (lambda: NOW)  # stands in for Postgres's now()
         self.rows: dict[str, dict[str, Any]] = {}
         self.statements: list[str] = []
 
@@ -50,8 +52,24 @@ class FakeConnection:
             return FakeCursor([(row["data"],)] if row else [])
         if text.startswith("INSERT INTO orch_intake_sessions"):
             trip_id, user_id, data = params
-            self.rows[trip_id] = {"user_id": user_id, "data": self._json.loads(data)}
+            self.rows[trip_id] = {
+                "user_id": user_id,
+                "data": self._json.loads(data),
+                "updated_at": self._clock(),
+            }
             return FakeCursor(rowcount=1)
+        if text.startswith(
+            "DELETE FROM orch_intake_sessions WHERE updated_at < %s AND NOT COALESCE"
+        ):
+            (cutoff,) = params
+            stale = [
+                k
+                for k, row in self.rows.items()
+                if row["updated_at"] < cutoff and not row["data"].get("confirmed")
+            ]
+            for k in stale:
+                del self.rows[k]
+            return FakeCursor(rowcount=len(stale))
         if text.startswith("DELETE FROM orch_intake_sessions WHERE trip_id"):
             found = self.rows.pop(params[0], None) is not None
             return FakeCursor(rowcount=int(found))
@@ -167,4 +185,113 @@ def test_on_a_real_postgres():
         assert db.get(trip) is None
     finally:
         conn.execute("DELETE FROM orch_intake_sessions WHERE trip_id = %s", (trip,))
+        conn.close()
+
+
+# ---- unfinished conversations are deleted after 30 days (Supriya, #46) ---------------------
+class Clock:
+    """A clock the test moves forward, shared by the agent and the store."""
+
+    def __init__(self) -> None:
+        self.now = NOW
+
+    def __call__(self):
+        return self.now
+
+    def days_later(self, days: float) -> None:
+        self.now += timedelta(days=days)
+
+
+@pytest.fixture(params=["memory", "postgres-offline"])
+def timed(request):
+    clock = Clock()
+    if request.param == "memory":
+        store = InMemoryStore(clock=clock)
+    else:
+        store = PostgresSessionStore(FakeConnection(clock=clock))
+    return IntakeAgent(store=store, clock=clock), store, clock
+
+
+def test_an_abandoned_conversation_is_deleted_after_30_days(timed):
+    a, store, clock = timed
+    answer_first(a, "t-1", len(WATCH_TRIP))  # phone numbers given, never confirmed
+    clock.days_later(31)
+    assert a.forget_unfinished() == 1
+    assert store.get("t-1") is None
+
+
+def test_a_recent_one_is_kept(timed):
+    a, store, clock = timed
+    answer_first(a, "t-1", 5)
+    clock.days_later(29)
+    assert a.forget_unfinished() == 0
+    assert store.get("t-1")["answers"]["name"] == "Maya"
+
+
+def test_coming_back_restarts_the_30_days(timed):
+    a, store, clock = timed
+    answer_first(a, "t-1", 5)
+    clock.days_later(25)
+    a.handle("t-1", "4")  # answers the next question: saved again today
+    clock.days_later(25)  # 50 days after starting, 25 after the last answer
+    assert a.forget_unfinished() == 0
+    assert store.get("t-1") is not None
+
+
+def test_a_finished_conversation_is_kept_however_old(timed):
+    """Finished ones belong to a real trip: `forget` removes them when the trip ends or the
+    account is deleted, not this cleanup."""
+    a, store, clock = timed
+    a.handle("t-1", "hello")
+    for _, value in WATCH_TRIP:
+        a.handle("t-1", value)
+    assert a.handle("t-1", "save").complete
+    answer_first(a, "t-2", 3)  # another user, never finished
+    clock.days_later(90)
+    assert a.forget_unfinished() == 1
+    assert store.get("t-1") is not None and store.get("t-2") is None
+
+
+def test_after_the_cleanup_the_user_starts_again(timed):
+    a, _, clock = timed
+    answer_first(a, "t-1", 5)
+    clock.days_later(31)
+    a.forget_unfinished()
+    r = a.handle("t-1", "hello")
+    assert r.question.id == "name" and r.profile is None
+
+
+def test_the_window_can_be_changed(timed):
+    a, _, clock = timed
+    answer_first(a, "t-1", 3)
+    clock.days_later(8)
+    assert a.forget_unfinished(older_than=timedelta(days=7)) == 1
+
+
+@pytest.mark.live
+def test_the_cleanup_on_a_real_postgres():
+    url = os.environ.get("DATABASE_URL")
+    if not url:
+        pytest.skip("set DATABASE_URL (see .env.example) to run against Postgres")
+    pytest.importorskip("psycopg")
+    from agents.intake.postgres import connect
+
+    conn = connect(url)
+    old, new = (f"test-{uuid.uuid4().hex[:8]}" for _ in range(2))
+    try:
+        db = PostgresSessionStore(conn)
+        answer_first(agent(db), old, 3)
+        answer_first(agent(db), new, 3)
+        conn.execute(  # pretend `old` was last touched 40 days ago
+            "UPDATE orch_intake_sessions SET updated_at = now() - interval '40 days' "
+            "WHERE trip_id = %s",
+            (old,),
+        )
+        from datetime import UTC, datetime
+
+        db.delete_unfinished_before(datetime.now(UTC) - timedelta(days=30))
+        assert db.get(old) is None and db.get(new) is not None
+    finally:
+        for trip in (old, new):
+            conn.execute("DELETE FROM orch_intake_sessions WHERE trip_id = %s", (trip,))
         conn.close()

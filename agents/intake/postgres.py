@@ -15,6 +15,7 @@ Needs a running database, so the real-database test is marked `live`.
 from __future__ import annotations
 
 import json
+from datetime import datetime
 from typing import Any
 
 SCHEMA = """
@@ -64,6 +65,18 @@ class PostgresSessionStore:
             "DELETE FROM orch_intake_sessions WHERE trip_id = %s", (trip_id,)
         )
         return cur.rowcount > 0
+
+    def delete_unfinished_before(self, cutoff: datetime) -> int:
+        """Delete conversations never confirmed by the user and not saved since `cutoff`."""
+        cur = self.conn.execute(
+            """
+            DELETE FROM orch_intake_sessions
+            WHERE updated_at < %s
+              AND NOT COALESCE((data->>'confirmed')::boolean, false)
+            """,
+            (cutoff,),
+        )
+        return cur.rowcount
 
 
 def _as_dict(value: Any) -> dict[str, Any]:

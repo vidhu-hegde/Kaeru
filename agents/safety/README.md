@@ -73,10 +73,12 @@ short walk, an iron-rung trail for someone who rarely hikes, a closure that has 
 
 ## Not done yet
 
-- **LLM explanation.** The plan says the AI explains each flag in plain words. That needs the
-  shared runner in `llm/` (not built yet) and a prompt in `prompts/`. Until then the
-  templates in `explain.py` are used; they stay as the fallback when the LLM call fails.
-  The LLM will get only the failed rule results and their numbers (CLAUDE.md, context
-  management), never the user's contacts or location.
+- **LLM explanation.** `ai_text.explain_with_ai(check, runner)` asks the shared runner
+  (`llm/`, agent `safety_explainer`, prompt `prompts/safety_explanation_v1.md`) to reword the
+  template. The answer is used only if it passes `text_guard.check_text` (numbers only from
+  the facts, no links, no "someone was contacted", at most 900 characters); otherwise, or
+  with no runner, the template in `explain.py` is shown. The LLM gets only the failed rule
+  results and their numbers (CLAUDE.md, context management), never the user's contacts or
+  location, and it can never change pass or flag.
 - **Reviewer** and **Check-in Monitor** (due Fri Nov 20).
 - Data requests D2 to D5 in `RULES.md` (hourly forecast, access roads, shared profile, tides).

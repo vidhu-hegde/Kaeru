@@ -1,22 +1,20 @@
 """Orchestrator-local models: things that are NOT shared formats (yet).
 
-Shared formats live in `schemas/` (Francesca). These small models are used only between the
-Orchestrator and the agents until the team decides to promote them to shared formats:
-  - Profile / Contact: the user's profile (Intake open question O6 / Safety request D4)
-  - (the Confirmation Reader's result is the shared ConfirmationResult in schemas/)
-    that `Reservation` cannot express (it requires all six fields)
-  - IntakeResult, PendingConfirmation, Escalation
+Shared formats live in `schemas/` (Francesca). The user's profile, contacts and watch are the
+shared `UserProfile`, `Contact` and `Watch`, and Intake's result is `agents.intake.models`. What is
+left here is used only by the Orchestrator itself:
+  - ContactRef: an emergency contact without a phone number or email
+  - PendingConfirmation, Escalation
 
 All are frozen and reject unknown fields, like the shared formats.
 """
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Any
 
 from pydantic import AwareDatetime, Field
 
-from schemas import Watch
 from schemas.base import NonEmptyStr, Part
 
 from .status import TripStatus
@@ -29,33 +27,14 @@ PARK_OF: dict[int, str] = {
     234674: "acad",
 }
 
-FitnessLevel = Literal["beginner", "moderate", "good", "very_good"]
-Experience = Literal["rarely", "few_per_year", "monthly", "weekly"]
 
+class ContactRef(Part):
+    """An emergency contact as the Orchestrator keeps it: an ID and a name. The phone number and
+    email stay in the user store and are looked up by the Notifier and the Check-in Monitor at send
+    time, so a trip record, a plan or a view never carries them."""
 
-class Contact(Part):
-    """An emergency contact. Only an ID: phone numbers are looked up at send time."""
-
-    contact_ref: NonEmptyStr
+    contact_id: NonEmptyStr
     name: NonEmptyStr
-
-
-class Profile(Part):
-    user_ref: NonEmptyStr
-    display_name: NonEmptyStr
-    fitness_level: FitnessLevel
-    experience: Experience
-    recent_longest_miles: float | None = None
-    recent_climb_ft: float | None = None
-    contacts: tuple[Contact, ...] = Field(default=(), max_length=2)
-
-
-class IntakeResult(Part):
-    reply: str  # what to say to the user next
-    complete: bool  # profile and watch/booking are finished
-    profile: Profile | None = None
-    watch: Watch | None = None
-    has_booking: bool = False
 
 
 class PendingConfirmation(Part):
