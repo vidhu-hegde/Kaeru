@@ -58,11 +58,11 @@ class AlertHeld(Exception):
     """The Notifier held a campsite alert back on purpose (quiet hours, and the contact has no
     email), so nothing was sent. The Orchestrator tells the user why. Any other exception from
     `notify_opening` means the alert could not be sent. For now an exception whose message starts
-    with "alert held" counts too, which is what the Notifier raises today."""
+    with "alert held: quiet hours" counts too, which is what the Notifier raises for that case."""
 
 
 def alert_was_held(err: Exception) -> bool:
-    return isinstance(err, AlertHeld) or str(err).startswith("alert held")
+    return isinstance(err, AlertHeld) or str(err).startswith("alert held: quiet hours")
 
 
 class NoSafeHikes(Exception):

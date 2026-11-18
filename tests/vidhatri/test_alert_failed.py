@@ -64,5 +64,10 @@ def test_the_error_text_never_reaches_the_user(make):
 
 def test_what_counts_as_held():
     assert alert_was_held(AlertHeld("x"))
-    assert alert_was_held(Exception("alert held: anything"))
+    assert alert_was_held(Exception("alert held: quiet hours and no email address"))
+    # Only the quiet-hours case counts: the Notifier once used the same prefix for a contact with
+    # no phone or email, which must read as "could not send" (Francesca, #67 and #76).
+    assert not alert_was_held(
+        Exception("alert held: this contact has no phone or email")
+    )
     assert not alert_was_held(RuntimeError("SMS provider is down"))

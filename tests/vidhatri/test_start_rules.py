@@ -143,3 +143,13 @@ def test_the_start_button_is_offered_only_when_a_hike_can_start_now():
     assert "start_hike" not in allowed_actions(
         trip, datetime(2026, 12, 4, 16, tzinfo=PST)
     )
+
+
+@pytest.mark.parametrize(
+    ("hour", "minute", "text"),
+    [(0, 0, "12:00 am"), (9, 5, "9:05 am"), (12, 5, "12:05 pm"), (16, 55, "4:55 pm")],
+)
+def test_the_clock_wording_is_the_same_on_every_system(hour, minute, text):
+    from orchestrator.start_rules import _clock
+
+    assert _clock(datetime(2026, 12, 4, hour, minute, tzinfo=PST)) == text

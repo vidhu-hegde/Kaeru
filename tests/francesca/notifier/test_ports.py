@@ -4,8 +4,6 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-import pytest
-
 from agents.checkin import CheckInMonitor, Contact, HikeDetails
 from notifier.directory import InMemoryDirectory
 from notifier.sent_log import InMemorySentLog
@@ -61,12 +59,8 @@ def test_a_late_hiker_alert_from_the_real_monitor_reaches_the_contact_once() -> 
     assert [m[0] for m in sms.sent].count(HIKER.phone) == 1  # the hiker's own reminder
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Check-in Monitor stops at the first failed send: if the hiker's reminder fails, "
-    "the emergency contacts are never alerted (issue for Supriya)",
-)
 def test_a_failing_hiker_reminder_must_not_stop_the_emergency_alert() -> None:
+    """Fixed in #68 (issue #66): each send is tried on its own."""
     try:
         sms, _ = run_hike(
             [MOM]

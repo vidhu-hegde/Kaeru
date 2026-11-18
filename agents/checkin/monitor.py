@@ -20,12 +20,15 @@ Rules from CLAUDE.md that apply here:
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from typing import Literal, Protocol
 
 from . import messages
+
+log = logging.getLogger(__name__)
 
 # Team choice (README): how long after the planned return we wait before alerting contacts.
 # People stop for breaks and photos, and longer hikes drift more, so longer hikes get more.
@@ -250,7 +253,8 @@ class CheckInMonitor:
             return record  # pressing twice is harmless
         if record.status == "escalated":
             for contact in record.contacts:
-                self._send(
+                # The hiker is safe either way: a failed all-clear never stops the check-in.
+                self._try_send(
                     record,
                     "all_clear",
                     contact.contact_ref,
@@ -300,19 +304,22 @@ class CheckInMonitor:
     def _advance(self, record: CheckInRecord, now: datetime) -> CheckInRecord:
         if record.status == "escalated" or now < record.expected_return_at:
             return record
+        # Every message is tried on its own (#66): the hiker's reminder failing never stops
+        # the contacts' alert, and one contact failing never stops the others.
         if not record.reminded:
-            self._send(
+            sent = self._try_send(
                 record,
                 "checkin_reminder",
                 record.hiker_ref,
                 messages.reminder(record.details, record.alert_at),
                 now,
             )
-            record = replace(record, reminded=True)
+            record = replace(record, reminded=sent)  # not sent: tried again next tick
         if now < record.alert_at:
             return replace(record, status="overdue")
+        reached = 0
         for contact in record.contacts:
-            self._send(
+            reached += self._try_send(
                 record,
                 "late_hiker",
                 contact.contact_ref,
@@ -325,6 +332,9 @@ class CheckInMonitor:
                 ),
                 now,
             )
+        if not reached:
+            # Nobody got the alert: stay overdue so the next tick (a minute later) tries again.
+            return replace(record, status="overdue")
         return replace(record, status="escalated")
 
     # ---- off-route check (demo: replayed GPS) -----------------------------------------
@@ -342,7 +352,8 @@ class CheckInMonitor:
         if record.status == "checked_in" or record.off_route_since == away_since:
             return record  # back already, or already warned about this wrong turn
         local = away_since.astimezone(record.expected_return_at.tzinfo)
-        self._send(
+        # Recorded even if the warning can't be sent, so a later alert still says it.
+        self._try_send(
             record,
             "off_route_warning",
             record.hiker_ref,
@@ -394,6 +405,33 @@ class CheckInMonitor:
             return self.alert_writer(*args)
         except Exception:  # noqa: BLE001 - an alert is never skipped because of the writer
             return messages.late_hiker(*args)
+
+    def _try_send(
+        self,
+        record: CheckInRecord,
+        kind: MessageKind,
+        recipient_ref: str,
+        body: str,
+        now: datetime,
+        episode: str | None = None,
+    ) -> bool:
+        """Send one message; on any failure log it and carry on. True if it went out.
+
+        The log has no phone numbers or message text: only the kind, the hike and the
+        contact's reference (an ID, not a number).
+        """
+        try:
+            self._send(record, kind, recipient_ref, body, now, episode)
+        except Exception as e:  # noqa: BLE001 - a failed send must never stop the others
+            log.warning(
+                "check-in %s for %s to %s was not sent (%s)",
+                kind,
+                record.hike_ref,
+                recipient_ref,
+                type(e).__name__,
+            )
+            return False
+        return True
 
     def _send(
         self,
