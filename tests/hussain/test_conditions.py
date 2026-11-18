@@ -423,6 +423,25 @@ def test_tools_5_and_6_through_call_tool(saved_sources) -> None:
         call_tool("get_conditions", {"park_code": "glac", "date": "2026-12-03"})
 
 
+def test_impassable_and_not_accessible_count_as_closures() -> None:
+    # Supriya's two examples on #57.
+    ice = alert_closures(
+        "yose", alerts(("Yosemite Falls Trail is impassable due to ice", ""))
+    )
+    assert {cl.trail_id for cl in ice} == {
+        "yose-columbia-rock",
+        "yose-upper-yosemite-fall",
+        "yose-lower-yosemite-fall",
+    }
+    lot = alert_closures("acad", alerts(("Bubble Rock parking lot not accessible", "")))
+    assert [cl.trail_id for cl in lot] == ["acad-bubbles"]
+
+
+def test_yosemite_falls_flags_all_three_falls_hikes() -> None:
+    out = alert_closures("yose", alerts(("Yosemite Falls closed for rockfall", "")))
+    assert len(out) == 3 and all(cl.kind == "trail" for cl in out)
+
+
 # ---------- live (run with: python -m pytest -m live tests/hussain/test_conditions.py) ----------
 
 

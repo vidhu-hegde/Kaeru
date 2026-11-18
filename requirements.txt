@@ -6,6 +6,7 @@ pydantic==2.14.3
 httpx==0.28.1
 pytest==9.2.0
 ruff==0.17.4
+twilio==9.13.0   # SMS in the Notifier (notifier/channels.py); Python 3.13 or older
 # Timezone database for zoneinfo; Windows has none built in
 tzdata==2026.6
 

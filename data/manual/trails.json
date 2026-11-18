@@ -1469,10 +1469,17 @@
       "hazards": [
         "Steep open granite ledges that are slick when wet."
       ],
-      "seasonal": null,
+      "seasonal": "Park Loop Road is closed to cars Dec 1 to Apr 15 (NPS hours page); in winter only the section from the Entrance Station to Otter Cliff Road stays open, plus Jordan Pond Road and Schooner Head Road. This trailhead is on a closed section, so it can only be reached on foot or by bike along the closed road.",
       "technical": false,
-      "closed_months": [],
-      "uncertain_months": [],
+      "closed_months": [
+        12,
+        1,
+        2,
+        3
+      ],
+      "uncertain_months": [
+        4
+      ],
       "icy_months": [],
       "nps_seasons": [
         "Spring",
@@ -1483,6 +1490,8 @@
       "storm_exposure": true,
       "access_extra": null,
       "season_sources": [
+        "https://www.nps.gov/acad/planyourvisit/hours.htm",
+        "https://www.nps.gov/acad/planyourvisit/park-loop-road.htm",
         "https://www.nps.gov/thingstodo/hike-bubbles.htm (season)"
       ],
       "tide_window_hours": null
@@ -1574,10 +1583,17 @@
       "hazards": [
         "Mostly exposed; carry a headlamp for sunrise or sunset hikes."
       ],
-      "seasonal": null,
+      "seasonal": "Park Loop Road is closed to cars Dec 1 to Apr 15 (NPS hours page); in winter only the section from the Entrance Station to Otter Cliff Road stays open, plus Jordan Pond Road and Schooner Head Road. This trailhead is on a closed section, so it can only be reached on foot or by bike along the closed road.",
       "technical": false,
-      "closed_months": [],
-      "uncertain_months": [],
+      "closed_months": [
+        12,
+        1,
+        2,
+        3
+      ],
+      "uncertain_months": [
+        4
+      ],
       "icy_months": [],
       "nps_seasons": [
         "Winter",
@@ -1589,6 +1605,8 @@
       "storm_exposure": true,
       "access_extra": null,
       "season_sources": [
+        "https://www.nps.gov/acad/planyourvisit/hours.htm",
+        "https://www.nps.gov/acad/planyourvisit/park-loop-road.htm",
         "https://www.nps.gov/thingstodo/hike-cadillac-north-ridge-trail.htm (season)"
       ],
       "tide_window_hours": null
@@ -1775,9 +1793,12 @@
       "hazards": [
         "Iron rungs, open cliff faces and sheer drops: not for wet weather, small children or fear of heights. Do not descend the Precipice."
       ],
-      "seasonal": "Precipice Trail is closed every year for nesting peregrine falcons: from March 1 in 2026 (NPS news release, Mar 2, 2026), usually reopening in late July or early August once the chicks have fledged (e.g. Aug 3 in 2017). Entering a closed area is a federal violation. Check current NPS conditions.",
+      "seasonal": "Precipice Trail is closed every year for nesting peregrine falcons: from March 1 in 2026 (NPS news release, Mar 2, 2026), usually reopening in late July or early August once the chicks have fledged (e.g. Aug 3 in 2017). Entering a closed area is a federal violation. Check current NPS conditions. Also: Park Loop Road is closed to cars Dec 1 to Apr 15 (NPS hours page); in winter only the section from the Entrance Station to Otter Cliff Road stays open, plus Jordan Pond Road and Schooner Head Road. This trailhead is on a closed section, so it can only be reached on foot or by bike along the closed road.",
       "technical": true,
       "closed_months": [
+        12,
+        1,
+        2,
         3,
         4,
         5,
@@ -1796,6 +1817,8 @@
       "storm_exposure": true,
       "access_extra": null,
       "season_sources": [
+        "https://www.nps.gov/acad/planyourvisit/hours.htm",
+        "https://www.nps.gov/acad/planyourvisit/park-loop-road.htm",
         "https://www.nps.gov/acad/learn/news/20260302.htm",
         "https://www.nps.gov/acad/learn/news/peregrine-falcon-nesting-areas-reopen-in-acadia-national-park.htm",
         "https://www.nps.gov/thingstodo/hike-precipice-loop.htm (season)"

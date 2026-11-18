@@ -33,6 +33,12 @@ Example: a 3-hour hike, planned return **3:00 pm**, so the grace period is **60 
   even if the timer runs again or the server restarts.
 - **Missed timer runs:** if the server was down, the alert goes out on the first run after it
   comes back (late, but not lost).
+- **A failed send never stops the others (#66):** each message is tried on its own. If the
+  hiker's reminder can't be sent, contacts are still alerted; if one contact can't be reached,
+  the other still is. If **no** contact was reached, the check-in stays overdue and the next
+  run (a minute later) tries again. "I'm back" always works, even if the all-clear can't be
+  sent. Failures are logged with no phone numbers or message text.
+  Known limit: once one contact is reached, a contact who failed is not tried again.
 
 ## Rules it follows (CLAUDE.md)
 

@@ -55,7 +55,11 @@ MONTH_NAMES = [
     "December",
 ]
 
-_CLOSED_WORD = re.compile(r"\bclos(ed|es|ing|ure|ures)\b")
+# Words that mean "you can't go there". Supriya (#57): "impassable" and "not accessible" count
+# too. Flagging too much is the safe side.
+_CLOSED_WORD = re.compile(
+    r"\b(clos(ed|es|ing|ure|ures)|impassable|inaccessible|not (accessible|passable))\b"
+)
 
 
 class AlertsUnavailable(Exception):
@@ -138,7 +142,7 @@ def is_closure(alert: dict[str, Any]) -> bool:
 
 
 def alert_closures(park_code: str, alerts: Alerts) -> list[Closure]:
-    """NPS alerts -> Closures. Only alerts that say something is closed count."""
+    """NPS alerts -> Closures. Only alerts that say something is closed or impassable count."""
     rules = _matching()
     out: list[Closure] = []
     for alert in alerts.items:

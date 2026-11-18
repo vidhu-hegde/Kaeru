@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from tools.tides import crossing_windows, fits_a_window
+from tools.tides import crossing_windows, fits_a_window, window_hours
 from tools.trail_data import ToolError
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -93,3 +93,21 @@ def test_only_bar_island_needs_low_tide() -> None:
         if r["needs_low_tide"] == "True"
     }
     assert tidal == {"acad-bar-island": "1.5"}
+
+
+def test_window_length_comes_from_trails_csv() -> None:
+    # Sahana and Vidhatri on #55: the 1.5 hours lives in one place, the trail's row.
+    assert window_hours("acad-bar-island") == 1.5
+    w = crossing_windows(date(2026, 12, 3))[0]
+    assert w.end - w.start == timedelta(hours=3)
+    with pytest.raises(ToolError, match="does not need a low tide"):
+        crossing_windows(date(2026, 12, 3), trail_id="acad-beehive")
+
+
+def test_night_windows_are_returned_so_daylight_must_still_be_checked() -> None:
+    # Vidhatri on #55: a night window exists on Dec 3; tide alone doesn't make a hike safe.
+    windows = crossing_windows(date(2026, 12, 3))
+    night = [w for w in windows if w.start.hour >= 20 or w.end.hour < 6]
+    assert len(night) == 2  # 22:13 (Dec 2) to 01:13, and 23:11 to 02:11 (Dec 4)
+    late = night[-1]
+    assert fits_a_window(late.start, late.start + timedelta(minutes=50)) == late
