@@ -1,4 +1,4 @@
-"""Once the emergency contacts have been texted, the return time can no longer move: the page
+"""Once the emergency contacts have been sent an alert, the return time can no longer move: the page
 must not offer the button, and a call that comes anyway gets a plain 409, not a crash."""
 
 from __future__ import annotations
@@ -48,7 +48,7 @@ def test_overdue_but_not_yet_alerted_still_offers_it():
     assert orch.extend_return("t-1", REF, later).status == S.HIKE_ACTIVE
 
 
-def test_once_contacts_are_texted_the_button_goes_and_i_am_back_stays():
+def test_once_contacts_are_alerted_the_button_goes_and_i_am_back_stays():
     orch, _, sink, expected = _hike()
     trip = _tick_to(orch, expected, 61)
     assert [m.kind for m in sink.messages][-1] == "late_hiker"
