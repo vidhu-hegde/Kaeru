@@ -1,0 +1,101 @@
+{
+  "_about": "NPS published hike durations in hours [shortest, longest], trailhead to trailhead. Yosemite: the NPS trail pages (valleyhikes.htm, glacierhikes.htm, mg.htm); Acadia: the 'duration' field of each NPS 'Things To Do' hike page (nps_url in trails.csv). Used as known answers for hike_times (tests/hussain/test_real_tools.py and tools/evaluate.py). Copied 2026-11-14.",
+  "hours": {
+    "yose-vernal-footbridge": [
+      1,
+      1.5
+    ],
+    "yose-mist-vernal": [
+      3,
+      3
+    ],
+    "yose-mist-nevada": [
+      5,
+      6
+    ],
+    "yose-sentinel-dome": [
+      1,
+      2
+    ],
+    "yose-taft-point": [
+      1,
+      2
+    ],
+    "yose-dewey-point": [
+      4,
+      5
+    ],
+    "yose-mirror-lake": [
+      1,
+      1
+    ],
+    "yose-lower-yosemite-fall": [
+      0.5,
+      0.5
+    ],
+    "yose-grizzly-giant": [
+      1.5,
+      2
+    ],
+    "acad-beehive": [
+      1,
+      3
+    ],
+    "acad-wonderland": [
+      0.5,
+      1
+    ],
+    "acad-ship-harbor": [
+      0.5,
+      1
+    ],
+    "acad-ocean-path": [
+      2,
+      4
+    ],
+    "acad-great-head": [
+      2,
+      4
+    ],
+    "acad-st-sauveur-acadia": [
+      2,
+      4
+    ],
+    "acad-precipice": [
+      2,
+      3
+    ],
+    "acad-jordan-pond-path": [
+      1,
+      3
+    ],
+    "acad-gorham-mountain": [
+      1,
+      3
+    ],
+    "acad-flying-mountain": [
+      1,
+      2
+    ],
+    "acad-cadillac-south-ridge": [
+      2,
+      4
+    ],
+    "acad-cadillac-north-ridge": [
+      2,
+      4
+    ],
+    "acad-bubbles": [
+      1,
+      1.5
+    ],
+    "acad-beech-mountain": [
+      1,
+      2
+    ],
+    "acad-bar-island": [
+      0.75,
+      1.5
+    ]
+  }
+}

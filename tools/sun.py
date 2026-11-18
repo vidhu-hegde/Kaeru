@@ -7,7 +7,7 @@ definition the US Naval Observatory uses. Mountains and cliffs are NOT included:
 Valley the sun drops behind the walls earlier than the astronomical sunset.
 
 Checked against the US Naval Observatory for both parks on 5 dates (within 2 minutes), see
-tests/hussain/fixtures/usno_sun_times.json.
+data/manual/usno_sun_times.json.
 """
 
 from __future__ import annotations

@@ -13,7 +13,6 @@ from tools import call_tool, real, sun, tobler
 from tools.trail_data import profile, trails
 
 ROOT = Path(__file__).resolve().parents[2]
-FIXTURES = Path(__file__).parent / "fixtures"
 TZ = {"yose": ZoneInfo("America/Los_Angeles"), "acad": ZoneInfo("America/New_York")}
 
 # ---------- Tobler's hiking function: exact answers from the formula ----------
@@ -50,7 +49,9 @@ def test_tobler_caps_elevation_glitches_at_45_degrees() -> None:
 
 # ---------- sunrise and sunset: US Naval Observatory answers ----------
 
-USNO = json.loads((FIXTURES / "usno_sun_times.json").read_text(encoding="utf-8"))
+USNO = json.loads(
+    (ROOT / "data" / "manual" / "usno_sun_times.json").read_text(encoding="utf-8")
+)
 
 
 @pytest.mark.parametrize(
@@ -77,32 +78,12 @@ def test_demo_day_sunset_in_yosemite_is_1639() -> None:
 
 # ---------- hike times: NPS published times ----------
 
-# NPS published durations in hours: Yosemite trail pages; Acadia "Things To Do" duration field.
+# NPS published durations in hours (sources in the file): data/manual/nps_hike_times.json.
 NPS_HOURS = {
-    "yose-vernal-footbridge": (1, 1.5),
-    "yose-mist-vernal": (3, 3),
-    "yose-mist-nevada": (5, 6),
-    "yose-sentinel-dome": (1, 2),
-    "yose-taft-point": (1, 2),
-    "yose-dewey-point": (4, 5),
-    "yose-mirror-lake": (1, 1),
-    "yose-lower-yosemite-fall": (0.5, 0.5),
-    "yose-grizzly-giant": (1.5, 2),
-    "acad-beehive": (1, 3),
-    "acad-wonderland": (0.5, 1),
-    "acad-ship-harbor": (0.5, 1),
-    "acad-ocean-path": (2, 4),
-    "acad-great-head": (2, 4),
-    "acad-st-sauveur-acadia": (2, 4),
-    "acad-precipice": (2, 3),
-    "acad-jordan-pond-path": (1, 3),
-    "acad-gorham-mountain": (1, 3),
-    "acad-flying-mountain": (1, 2),
-    "acad-cadillac-south-ridge": (2, 4),
-    "acad-cadillac-north-ridge": (2, 4),
-    "acad-bubbles": (1, 1.5),
-    "acad-beech-mountain": (1, 2),
-    "acad-bar-island": (0.75, 1.5),
+    t: tuple(r)
+    for t, r in json.loads(
+        (ROOT / "data" / "manual" / "nps_hike_times.json").read_text(encoding="utf-8")
+    )["hours"].items()
 }
 
 
@@ -221,3 +202,14 @@ def test_the_walk_makes_the_footbridge_hike_longer_than_the_trail_alone() -> Non
         "yose-vernal-footbridge", datetime(2027, 7, 10, 8, 0, tzinfo=TZ["yose"])
     )
     assert out.est_duration_minutes >= 120
+
+
+def test_tools_evaluation_meets_every_target() -> None:
+    # The "Tools and trail data" row of the test sets (eval/suites.py, agreed on #40).
+    from tools import evaluate
+
+    checks = {c.name: c for c in evaluate.run()}
+    assert all(c.passed for c in checks.values()), [c.misses for c in checks.values()]
+    assert checks["sun vs USNO"].text() == "sun vs USNO 10/10"
+    assert checks["hike times in NPS range"].right == 21
+    assert checks["trail distances"].text() == "trail distances 30/30"

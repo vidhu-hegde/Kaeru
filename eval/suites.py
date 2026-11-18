@@ -210,6 +210,18 @@ def availability_replay() -> SuiteResult:
     return SuiteResult(NOT_READY, detail="add a replay check once snapshots exist")
 
 
+def tools_data() -> SuiteResult:
+    """Hussain's tools and trail data against outside answers (USNO, NPS, Tobler; #40)."""
+    from tools import evaluate
+
+    checks = evaluate.run()
+    measured = ", ".join(c.text() for c in checks)
+    failed = tuple(m for c in checks if not c.passed for m in c.misses)
+    if failed:
+        return SuiteResult(FAIL, measured, "missed a target", failed)
+    return SuiteResult(PASS, measured)
+
+
 SUITES: tuple[Suite, ...] = (
     Suite("tests", "Offline test suite", "everyone", "0 failed", offline_tests),
     Suite(
@@ -260,6 +272,14 @@ SUITES: tuple[Suite, ...] = (
         "Sahana",
         ">= 90% of hikes within the fitness band",
         planner_fitness,
+    ),
+    Suite(
+        "tools",
+        "Tools and trail data",
+        "Hussain",
+        "Tobler exact; sun within 2 min of USNO; >= 20 of 24 hike times in NPS range; "
+        "all 30 trail distances within 15% (or 0.3 mi) of NPS or marked review",
+        tools_data,
     ),
     Suite(
         "monitor",
