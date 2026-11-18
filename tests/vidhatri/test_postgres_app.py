@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 from datetime import timedelta
+from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
@@ -81,3 +82,17 @@ def test_passwords_are_never_stored_in_the_clear(conn):
     auth.sign_up("a@example.com", "correct horse battery", "Alex")
     stored = conn.execute("SELECT password_hash FROM app_accounts").fetchone()[0]
     assert "correct horse battery" not in stored and stored.startswith("scrypt$")
+
+
+def test_the_intake_conversation_lives_in_postgres_too(conn):
+    """A restart must not lose what the user already told Intake (name, phone, trip dates)."""
+    from agents.intake.postgres import PostgresSessionStore
+
+    env = {"DATABASE_URL": URL, "SCHEDULER": "off"}
+    runtime = build_runtime(env)
+    assert isinstance(runtime.orch.agents.intake.store, PostgresSessionStore)
+    trip_id = f"t-pg-{uuid4().hex[:8]}"  # the intake table is not dropped between runs
+    runtime.orch.create_trip(trip_id)
+    runtime.orch.handle_intake(trip_id, "Upper Pines in early December")
+    restarted = build_runtime(env).orch.agents.intake.store
+    assert restarted.get(trip_id) is not None

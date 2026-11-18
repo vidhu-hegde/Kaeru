@@ -69,3 +69,13 @@ def test_replacing_contacts_removes_the_old_ones(conn):
     users.save("user-1", fakes.make_profile(), fakes.make_contacts(2))
     users.save("user-1", None, fakes.make_contacts(1))
     assert [c.contact_id for c in users.contacts("user-1")] == ["contact-1", "user-1"]
+
+
+def test_a_contact_is_found_by_its_id_whoever_it_belongs_to(conn):
+    users = PostgresUserStore(conn)
+    users.save("user-1", fakes.make_profile(), fakes.make_contacts(2))
+    assert users.contact("contact-2").name == "Sam"
+    assert users.contact("user-1").role == "self"
+    assert users.contact("nobody") is None
+    users.delete("user-1")
+    assert users.contact("contact-2") is None

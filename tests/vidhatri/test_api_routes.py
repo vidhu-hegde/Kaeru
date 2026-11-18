@@ -493,7 +493,8 @@ def test_health_is_open_and_says_what_is_real():
     assert http.get("/health").json() == {"ok": True}
     status = http.get("/api/v1/status").json()
     assert status["alerts_reach_people"] is False
-    assert "planner" in status["stub_agents"] and "intake" not in status["stub_agents"]
+    assert "monitor" in status["stub_agents"] and "intake" not in status["stub_agents"]
+    assert "planner" not in status["stub_agents"]  # the real Planner is plugged in
 
 
 def test_a_failing_tick_is_counted_and_never_stops_the_timer():

@@ -7,10 +7,21 @@ Environment (see `.env.example`):
 - `COOKIE_SECURE`: `true` (default). Set `false` only for plain-http local development.
 - `SCHEDULER`: `on` (default) runs the check-in, availability and daily housekeeping ticks; `off` for tests.
 
-Agents: Intake, Reviewer and Check-in are the real ones. The rest are still the stubs from
-`orchestrator/stubs.py` until their owners land them, and `/health` says which, so nobody mistakes
-the demo for a live system. The Check-in alerts go to the console, not to a phone, until the real
-Notifier exists: `/health` reports `alerts_reach_people: false`.
+- `AGENTS`: `real` (default) plugs in the real agents that exist; `stub` keeps every agent a stub
+  from `orchestrator/stubs.py` (for a quick look with no data files).
+- `CONDITIONS_SOURCE`: `stub` (default) or `live`. Live asks the National Weather Service and the
+  NPS alerts for the real forecast. A forecast only exists about 7 days ahead, so for a trip
+  further away the Safety Checker flags "data may be out of date" instead of passing it.
+- `TWILIO_*` and `SMTP_*` (see `.env.example`): with a text or email channel set up, the real
+  Notifier sends campsite alerts and the late-hiker alerts. With none, alerts go to the console.
+- `NOTIFIER_LOG_PATH`: the file where the Notifier remembers what it sent (never twice). Put it on
+  a persistent disk, or a redeploy forgets it.
+
+Agents. Real by default: Intake (Postgres when `DATABASE_URL` is set), Reader, Planner, Safety,
+Reviewer and Check-in. Still stubs: the Availability Monitor (its saved answers need a replay clock),
+Conditions (until `CONDITIONS_SOURCE=live`) and the Notifier (until a channel is set up). `/health`
+and `/api/v1/status` say which, and `alerts_reach_people` is true only when a text channel is real,
+so nobody mistakes a demo for a live system.
 """
 
 from __future__ import annotations
@@ -20,23 +31,23 @@ import os
 from collections.abc import Callable, Mapping
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI
 
 from orchestrator import Orchestrator, make_stub_agents
 from orchestrator.scheduler import Scheduler
+from orchestrator.stores import InMemoryUserStore, UserStore
 
 from .api import Settings, create_app
 from .auth import Auth, AuthStore, MemoryAuthStore
 
 log = logging.getLogger("trailmate.app")
 
-REAL = ("intake", "reviewer", "checkin")
-
 
 class ConsoleNotifier:
-    """Stands in for the Notifier (Francesca) in the Check-in Monitor: logs, sends nothing."""
+    """Used by the Check-in Monitor when no text or email channel is set up: logs, sends nothing."""
 
     def __init__(self) -> None:
         self.messages: list[Any] = []
@@ -45,7 +56,7 @@ class ConsoleNotifier:
         self.messages.append(message)  # the full text stays in memory, for tests
         # Never log the text: it holds the hiker's name, trail and times.
         log.warning(
-            "ALERT NOT SENT (console only, no Notifier yet): kind=%s hike_ref=%s",
+            "ALERT NOT SENT (console only, no channel set up): kind=%s hike_ref=%s",
             getattr(message, "kind", "?"),
             getattr(message, "related_id", "?"),
         )
@@ -59,38 +70,112 @@ class Runtime:
     scheduler: Scheduler | None
     stubs: list[str] = field(default_factory=list)
     closers: list[Callable[[], None]] = field(default_factory=list)
+    channels: list[str] = field(
+        default_factory=list
+    )  # real alert channels: "sms", "email"
 
     def status(self) -> dict[str, Any]:
         return {
             "stub_agents": self.stubs,
-            "alerts_reach_people": False,
+            "alerts_reach_people": "sms" in self.channels,
+            "alert_channels": self.channels,
             "storage": "postgres" if self.closers else "memory",
             "scheduler": self.scheduler is not None,
         }
 
 
-def build_agents() -> tuple[Any, list[str]]:
+@dataclass
+class Built:
+    agents: Any
+    real: list[str]
+    channels: list[str]
+
+
+def build_agents(
+    env: Mapping[str, str] | None = None,
+    users: UserStore | None = None,
+    conn: Any = None,
+) -> Built:
+    """The agents the app runs with. `users` is the Orchestrator's own user store (the Notifier
+    reads phone numbers from it at send time); `conn` is the Postgres connection, if any."""
+    env = os.environ if env is None else env
     from agents.checkin import CheckInMonitor, MemoryStore
     from agents.intake import InMemoryStore, IntakeAgent
     from orchestrator.adapters import CheckInAdapter, ReviewerAdapter
 
-    agents = make_stub_agents(
-        intake=IntakeAgent(store=InMemoryStore()),
-        reviewer=ReviewerAdapter(),
-        checkin=CheckInAdapter(CheckInMonitor(ConsoleNotifier(), MemoryStore())),
+    session_store: Any = InMemoryStore()
+    if conn is not None:
+        from agents.intake.postgres import PostgresSessionStore
+
+        session_store = PostgresSessionStore(conn)
+    parts: dict[str, Any] = {
+        "intake": IntakeAgent(store=session_store),
+        "reviewer": ReviewerAdapter(),
+    }
+    real = ["intake", "reviewer", "checkin"]
+
+    if env.get("AGENTS", "real").lower() != "stub":
+        from agents.planner import TripPlanner
+        from agents.reader import ConfirmationReader
+        from orchestrator.adapters import SafetyAdapter
+
+        parts |= {
+            "reader": ConfirmationReader(),
+            "planner": TripPlanner(),
+            "safety": SafetyAdapter(),
+        }
+        real += ["reader", "planner", "safety"]
+        if env.get("CONDITIONS_SOURCE", "stub").lower() == "live":
+            from agents.conditions import ConditionsAgent
+
+            parts["conditions"] = ConditionsAgent()
+            real.append("conditions")
+
+    notifier, channels = _notifier(env, users)
+    if notifier is not None:
+        parts["notifier"] = notifier
+        real.append("notifier")
+    checkin_notifier: Any = notifier if notifier is not None else ConsoleNotifier()
+    parts["checkin"] = CheckInAdapter(CheckInMonitor(checkin_notifier, MemoryStore()))
+    return Built(make_stub_agents(**parts), real, channels)
+
+
+def _notifier(env: Mapping[str, str], users: UserStore | None) -> tuple[Any, list[str]]:
+    """The real Notifier when at least one channel is set up, else (None, [])."""
+    from notifier.channels import SmtpEmailChannel, TwilioSmsChannel
+    from notifier.errors import ChannelError
+
+    if users is None:
+        return None, []
+    channels: dict[str, Any] = {}
+    for name, make in (
+        ("sms", TwilioSmsChannel.from_env),
+        ("email", SmtpEmailChannel.from_env),
+    ):
+        try:
+            channels[name] = make(env)
+        except ChannelError:
+            continue  # not set up: that channel is simply not used
+    if not channels:
+        return None, []
+    from notifier.sent_log import SqliteSentLog
+    from notifier.service import Notifier
+    from orchestrator.directory import UserStoreDirectory
+
+    path = Path(env.get("NOTIFIER_LOG_PATH") or "data/notifier_sent.db")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return Notifier(UserStoreDirectory(users), channels, SqliteSentLog(path)), list(
+        channels
     )
-    stubs = [
-        name for name in vars(agents) if name not in REAL and not name.startswith("_")
-    ]
-    return agents, stubs
 
 
 def build_runtime(env: Mapping[str, str] | None = None) -> Runtime:
     env = os.environ if env is None else env
-    agents, stubs = build_agents()
     closers: list[Callable[[], None]] = []
     auth_store: AuthStore = MemoryAuthStore()
     kwargs: dict[str, Any] = {}
+    users: UserStore = InMemoryUserStore()
+    conn: Any = None
 
     url = env.get("DATABASE_URL")
     if url:
@@ -103,20 +188,28 @@ def build_runtime(env: Mapping[str, str] | None = None) -> Runtime:
         closers.append(conn.close)
         saver = postgres_saver(url)
         closers.append(saver.conn.close)
+        users = PostgresUserStore(conn)
         kwargs = {
             "store": PostgresTripStore(conn),
-            "users": PostgresUserStore(conn),
             "checkpointer": saver,
         }
         auth_store = PostgresAuthStore(conn)
 
-    orch = Orchestrator(agents, **kwargs)
+    built = build_agents(env, users, conn)
+    stubs = [
+        name
+        for name in vars(built.agents)
+        if name not in built.real and not name.startswith("_")
+    ]
+    orch = Orchestrator(built.agents, users=users, **kwargs)
     settings = Settings(
         cookie_secure=env.get("COOKIE_SECURE", "true").lower() != "false",
         internal_key=env.get("INTERNAL_API_KEY") or None,
     )
     scheduler = Scheduler(orch) if env.get("SCHEDULER", "on").lower() != "off" else None
-    return Runtime(orch, Auth(auth_store), settings, scheduler, stubs, closers)
+    return Runtime(
+        orch, Auth(auth_store), settings, scheduler, stubs, closers, built.channels
+    )
 
 
 def create_app_from_env(
