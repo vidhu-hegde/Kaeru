@@ -266,6 +266,24 @@ Pines → an Acadia trail) is rejected with a plain error.
   nearest road point. The walk from there (0.94 mi each way, measured with OpenRouteService
   foot-hiking) is added by `hike_times` all year, through `access_extra` (Sahana, #42).
 
+### Tide windows for Bar Island (helper, Supriya's D5)
+
+Bar Island can only be reached across a gravel bar that is exposed about **1.5 hours before and
+after low tide** (NPS); missing it means waiting about 9 hours. `tools/tides.py` (not an MCP tool;
+Safety and the Planner import it, no web call):
+
+- `crossing_windows(date)` → every low-tide window that day: `low_tide`, `start`, `end`,
+  `height_ft`, `source`, `fetched_at`.
+- `fits_a_window(start_time, expected_return)` → the window that holds the **whole** hike (out and
+  back across the bar), or `None`.
+- Data: `data/clean/tides_bar_harbor.csv`, NOAA tide predictions for station 8413320 (Bar Harbor),
+  Nov 2026 – Dec 2027 (`scripts/fetch_tides.py`). A date outside that range raises an error rather
+  than guessing.
+- `trails.csv`: `needs_low_tide` (True only for `acad-bar-island`) and `tide_window_hours` (1.5).
+
+Example, Dec 3 2026: low tide 12:19, crossing window 10:49–13:49. An 11:00 start (50-minute hike)
+fits; a 13:00 start doesn't.
+
 ### How the real tools were checked (known correct answers)
 
 | Tool | Checked against | Result |

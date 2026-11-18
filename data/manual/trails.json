@@ -14,7 +14,8 @@
     "access_extra: extra walking needed in some months to reach the trailhead (added to distance/climb by the Planner for those months).",
     "hazards: [] means NPS lists none (shown as 'none listed by NPS').",
     "Falcon closures (Precipice, Valley Cove): closed_months 3-7 and uncertain 8, from the NPS news releases in season_sources (closure from March 1; reopening announced each year, usually late July or early August).",
-    "access_extra with all 12 months = a walk needed all year because the trailhead is closed to cars (Happy Isles)."
+    "access_extra with all 12 months = a walk needed all year because the trailhead is closed to cars (Happy Isles).",
+    "tide_window_hours: set only for trails that can be walked only near low tide (Bar Island): the bar is exposed this many hours before and after low tide, per the NPS page in nps_url. Tide times: data/clean/tides_bar_harbor.csv."
   ],
   "trails": [
     {
@@ -58,7 +59,8 @@
       "cliff_exposure": false,
       "storm_exposure": false,
       "access_extra": null,
-      "season_sources": []
+      "season_sources": [],
+      "tide_window_hours": null
     },
     {
       "trail_id": "yose-lower-yosemite-fall",
@@ -113,7 +115,8 @@
       "cliff_exposure": false,
       "storm_exposure": false,
       "access_extra": null,
-      "season_sources": []
+      "season_sources": [],
+      "tide_window_hours": null
     },
     {
       "trail_id": "yose-cooks-meadow",
@@ -171,7 +174,8 @@
       "cliff_exposure": false,
       "storm_exposure": false,
       "access_extra": null,
-      "season_sources": []
+      "season_sources": [],
+      "tide_window_hours": null
     },
     {
       "trail_id": "yose-mirror-lake",
@@ -213,7 +217,8 @@
       "cliff_exposure": false,
       "storm_exposure": false,
       "access_extra": null,
-      "season_sources": []
+      "season_sources": [],
+      "tide_window_hours": null
     },
     {
       "trail_id": "yose-grizzly-giant",
@@ -292,7 +297,8 @@
       },
       "season_sources": [
         "https://www.nps.gov/yose/planyourvisit/mg.htm"
-      ]
+      ],
+      "tide_window_hours": null
     },
     {
       "trail_id": "yose-vernal-footbridge",
@@ -355,7 +361,8 @@
       },
       "season_sources": [
         "https://www.nps.gov/yose/planyourvisit/vernalnevadatrail.htm"
-      ]
+      ],
+      "tide_window_hours": null
     },
     {
       "trail_id": "yose-columbia-rock",
@@ -395,7 +402,8 @@
       "access_extra": null,
       "season_sources": [
         "https://www.nps.gov/yose/planyourvisit/yosemitefallstrail.htm"
-      ]
+      ],
+      "tide_window_hours": null
     },
     {
       "trail_id": "yose-valley-loop-half",
@@ -455,7 +463,8 @@
       "cliff_exposure": false,
       "storm_exposure": false,
       "access_extra": null,
-      "season_sources": []
+      "season_sources": [],
+      "tide_window_hours": null
     },
     {
       "trail_id": "yose-sentinel-dome",
@@ -504,7 +513,8 @@
       "season_sources": [
         "https://www.nps.gov/yose/planyourvisit/glacierhikes.htm",
         "https://www.nps.gov/yose/planyourvisit/winter.htm"
-      ]
+      ],
+      "tide_window_hours": null
     },
     {
       "trail_id": "yose-taft-point",
@@ -553,7 +563,8 @@
       "season_sources": [
         "https://www.nps.gov/yose/planyourvisit/glacierhikes.htm",
         "https://www.nps.gov/yose/planyourvisit/winter.htm"
-      ]
+      ],
+      "tide_window_hours": null
     },
     {
       "trail_id": "yose-dewey-point",
@@ -602,7 +613,8 @@
       "season_sources": [
         "https://www.nps.gov/yose/planyourvisit/glacierhikes.htm",
         "https://www.nps.gov/yose/planyourvisit/winter.htm"
-      ]
+      ],
+      "tide_window_hours": null
     },
     {
       "trail_id": "yose-mist-vernal",
@@ -677,7 +689,8 @@
       "season_sources": [
         "https://www.nps.gov/yose/planyourvisit/vernalnevadatrail.htm",
         "https://www.nps.gov/yose/planyourvisit/winter.htm"
-      ]
+      ],
+      "tide_window_hours": null
     },
     {
       "trail_id": "yose-mist-nevada",
@@ -747,7 +760,8 @@
       "season_sources": [
         "https://www.nps.gov/yose/planyourvisit/vernalnevadatrail.htm",
         "https://www.nps.gov/yose/planyourvisit/winter.htm"
-      ]
+      ],
+      "tide_window_hours": null
     },
     {
       "trail_id": "yose-upper-yosemite-fall",
@@ -798,7 +812,8 @@
       "access_extra": null,
       "season_sources": [
         "https://www.nps.gov/yose/planyourvisit/yosemitefallstrail.htm"
-      ]
+      ],
+      "tide_window_hours": null
     },
     {
       "trail_id": "yose-snow-creek",
@@ -846,7 +861,8 @@
       "cliff_exposure": false,
       "storm_exposure": false,
       "access_extra": null,
-      "season_sources": []
+      "season_sources": [],
+      "tide_window_hours": null
     },
     {
       "trail_id": "acad-ship-harbor",
@@ -922,7 +938,8 @@
       "access_extra": null,
       "season_sources": [
         "https://www.nps.gov/thingstodo/hike-ship-harbor-trail.htm (season)"
-      ]
+      ],
+      "tide_window_hours": null
     },
     {
       "trail_id": "acad-wonderland",
@@ -970,7 +987,8 @@
       "access_extra": null,
       "season_sources": [
         "https://www.nps.gov/thingstodo/hike-wonderland-trail.htm (season)"
-      ]
+      ],
+      "tide_window_hours": null
     },
     {
       "trail_id": "acad-jordan-pond-path",
@@ -1031,7 +1049,8 @@
       "access_extra": null,
       "season_sources": [
         "https://www.nps.gov/thingstodo/hike-jordan-pond-path.htm (season)"
-      ]
+      ],
+      "tide_window_hours": null
     },
     {
       "trail_id": "acad-ocean-path",
@@ -1076,7 +1095,8 @@
       "access_extra": null,
       "season_sources": [
         "https://www.nps.gov/thingstodo/hike-ocean-path-trail.htm (season)"
-      ]
+      ],
+      "tide_window_hours": null
     },
     {
       "trail_id": "acad-great-head",
@@ -1152,7 +1172,8 @@
       "access_extra": null,
       "season_sources": [
         "https://www.nps.gov/thingstodo/hike-great-head-trail.htm (season)"
-      ]
+      ],
+      "tide_window_hours": null
     },
     {
       "trail_id": "acad-bar-island",
@@ -1201,7 +1222,8 @@
       "access_extra": null,
       "season_sources": [
         "https://www.nps.gov/thingstodo/hike-bar-island-trail.htm (season)"
-      ]
+      ],
+      "tide_window_hours": 1.5
     },
     {
       "trail_id": "acad-flying-mountain",
@@ -1263,7 +1285,8 @@
         "https://www.nps.gov/acad/learn/news/20260302.htm",
         "https://www.nps.gov/acad/learn/news/peregrine-falcon-nesting-areas-reopen-in-acadia-national-park.htm",
         "https://www.nps.gov/thingstodo/hike-flying-mountain-loop.htm (season)"
-      ]
+      ],
+      "tide_window_hours": null
     },
     {
       "trail_id": "acad-beech-mountain",
@@ -1320,7 +1343,8 @@
       "access_extra": null,
       "season_sources": [
         "https://www.nps.gov/thingstodo/hike-beech-mountain-trail.htm (season)"
-      ]
+      ],
+      "tide_window_hours": null
     },
     {
       "trail_id": "acad-st-sauveur-acadia",
@@ -1394,7 +1418,8 @@
       "access_extra": null,
       "season_sources": [
         "https://www.nps.gov/thingstodo/hike-st-sauveur-acadia-mountain-loop.htm (season)"
-      ]
+      ],
+      "tide_window_hours": null
     },
     {
       "trail_id": "acad-bubbles",
@@ -1459,7 +1484,8 @@
       "access_extra": null,
       "season_sources": [
         "https://www.nps.gov/thingstodo/hike-bubbles.htm (season)"
-      ]
+      ],
+      "tide_window_hours": null
     },
     {
       "trail_id": "acad-gorham-mountain",
@@ -1511,7 +1537,8 @@
       "access_extra": null,
       "season_sources": [
         "https://www.nps.gov/thingstodo/hike-gorham-mountain-loop.htm (season)"
-      ]
+      ],
+      "tide_window_hours": null
     },
     {
       "trail_id": "acad-cadillac-north-ridge",
@@ -1563,7 +1590,8 @@
       "access_extra": null,
       "season_sources": [
         "https://www.nps.gov/thingstodo/hike-cadillac-north-ridge-trail.htm (season)"
-      ]
+      ],
+      "tide_window_hours": null
     },
     {
       "trail_id": "acad-cadillac-south-ridge",
@@ -1607,7 +1635,8 @@
       "access_extra": null,
       "season_sources": [
         "https://www.nps.gov/thingstodo/hike-cadillac-south-ridge-trail.htm (season)"
-      ]
+      ],
+      "tide_window_hours": null
     },
     {
       "trail_id": "acad-beehive",
@@ -1683,7 +1712,8 @@
       "access_extra": null,
       "season_sources": [
         "https://www.nps.gov/thingstodo/hike-beehive-loop.htm (season)"
-      ]
+      ],
+      "tide_window_hours": null
     },
     {
       "trail_id": "acad-precipice",
@@ -1769,7 +1799,8 @@
         "https://www.nps.gov/acad/learn/news/20260302.htm",
         "https://www.nps.gov/acad/learn/news/peregrine-falcon-nesting-areas-reopen-in-acadia-national-park.htm",
         "https://www.nps.gov/thingstodo/hike-precipice-loop.htm (season)"
-      ]
+      ],
+      "tide_window_hours": null
     }
   ]
 }

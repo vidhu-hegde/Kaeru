@@ -22,6 +22,7 @@ TrailMate is an app that helps people plan a safe camping and hiking trip in a n
 ## Data sources and credits
 - Campgrounds and campsites: [RIDB / Recreation.gov](https://ridb.recreation.gov/) and the [NPS API](https://www.nps.gov/subjects/developer/).
 - Trail routes: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under the Open Database License (ODbL 1.0), routed with [OpenRouteService](https://openrouteservice.org/); driving times from OpenRouteService, with [OSRM](https://project-osrm.org/) for the Glacier Point Road trailheads.
+- Tide times for the Bar Island crossing: [NOAA Tides and Currents](https://tidesandcurrents.noaa.gov/) predictions, station 8413320 (Bar Harbor).
 - Sun times: calculated with the NOAA solar position method, checked against the [US Naval Observatory](https://aa.usno.navy.mil/data/RS_OneDay).
 - Elevation: [USGS 3D Elevation Program](https://www.usgs.gov/3d-elevation-program) (public domain).
 - Weather and weather alerts: [National Weather Service API](https://www.weather.gov/documentation/services-web-api) (public domain).
