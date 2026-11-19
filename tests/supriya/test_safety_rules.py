@@ -209,7 +209,10 @@ def _closure(**kw: object) -> Closure:
             _closure(trail_id="t-other", starts_on=date(2027, 7, 1)),
             True,
         ),  # another trail
-        (_closure(kind="road", trail_id=None), True),  # roads go to the Reviewer
+        (
+            _closure(kind="road", trail_id=None),
+            True,
+        ),  # a road with no trail never blocks
     ],
 )
 def test_closure(closure: Closure, passed: bool) -> None:
@@ -621,3 +624,106 @@ def test_whole_numbers_drop_the_decimal() -> None:
     easy = replace(FLAT, distance_miles=3.0, elevation_gain_ft=400)
     r = rules.fitness_per_day([easy, easy, easy], DAY, BEGINNER)
     assert "daily limit of 100." in explain_result(r)
+
+
+# ---- road alerts that name no trail: pass with the alert text (D3, agreed on #57) -------
+PARK_LOOP = _closure(
+    kind="road",
+    name="Park Loop Road",
+    status="Park Loop Road   closed for the season except Ocean Drive.",
+    trail_id=None,
+)
+
+
+def test_road_alert_with_no_trail_passes_with_a_warning() -> None:
+    r = rules.closure(hike("acad-ocean-path"), DAY, cond(closures=(PARK_LOOP,)))
+    assert r.passed
+    assert r.values == {
+        "warning": "road_alert",
+        "road": "Park Loop Road",
+        "alert_text": "Park Loop Road closed for the season except Ocean Drive.",
+    }
+
+
+def test_road_alert_only_reaches_hikes_on_that_road() -> None:
+    other = rules.closure(hike("acad-bar-island"), DAY, cond(closures=(PARK_LOOP,)))
+    assert other.passed and "warning" not in other.values
+    ended = _closure(**{**PARK_LOOP.__dict__, "ends_on": date(2027, 7, 14)})
+    assert (
+        "warning"
+        not in rules.closure(
+            hike("acad-ocean-path"), DAY, cond(closures=(ended,))
+        ).values
+    )
+
+
+def test_a_trail_closure_still_blocks_even_with_a_road_alert() -> None:
+    closed = _closure(trail_id="acad-ocean-path", name="Ocean Path")
+    r = rules.closure(hike("acad-ocean-path"), DAY, cond(closures=(PARK_LOOP, closed)))
+    assert not r.passed
+
+
+def test_long_alert_text_is_cut_short() -> None:
+    long = _closure(**{**PARK_LOOP.__dict__, "status": "Closed. " * 100})
+    r = rules.closure(hike("acad-ocean-path"), DAY, cond(closures=(long,)))
+    assert len(str(r.values["alert_text"])) == rules.ALERT_TEXT_MAX
+
+
+def test_road_alert_note_names_every_hike_once() -> None:
+    from agents.safety.trails import load_trails
+
+    trails = load_trails()
+    day = HikeDay(
+        DAY,
+        (
+            hike("acad-ocean-path", start=at(8)),
+            hike("acad-gorham-mountain", start=at(11)),
+        ),
+    )
+    check = check_plan([day], {DAY: cond(closures=(PARK_LOOP,))}, GOOD, trails, CHECKED)
+    names = {t: trails[t].name for t in ("acad-ocean-path", "acad-gorham-mountain")}
+    text = warnings_text(check, names)
+    assert text is not None and text.count("Park Loop Road, the road to") == 1
+    assert names["acad-ocean-path"] in text and names["acad-gorham-mountain"] in text
+    assert '"Park Loop Road closed for the season except Ocean Drive."' in text
+    assert "check that you can drive to the trailhead" in text
+
+
+def test_works_with_hussains_real_alert_matching() -> None:
+    """An NPS alert about Park Loop Road, matched by tools.closures, reaches Safety."""
+    from tools.closures import Alerts, alert_closures
+
+    alert = {
+        "title": "Park Loop Road closed for winter",
+        "description": "Ocean Drive open.",
+    }
+    found = alert_closures("acad", Alerts((alert,), CHECKED))
+    assert [(c.kind, c.name, c.trail_id) for c in found] == [
+        ("road", "Park Loop Road", None)
+    ]
+    r = rules.closure(hike("acad-bubbles"), DAY, cond(closures=tuple(found)))
+    assert r.passed and r.values["warning"] == "road_alert"
+    assert r.values["alert_text"] == "Park Loop Road closed for winter"
+
+
+@pytest.mark.parametrize(
+    ("text", "shown"),
+    [
+        (
+            "Road closed. Call (207) 288-3338 or 207.288.3338 for updates.",
+            "Road closed. Call [number removed] or [number removed] for updates.",
+        ),
+        (
+            "Details at https://www.nps.gov/acad/x.htm and nps.gov/acad.",
+            "Details at [link removed] and [link removed]",
+        ),
+        ("Email help@example.com today.", "Email [link removed] today."),
+        (
+            "Closed Dec 1, 2026 to April 14, 2027 except Ocean Drive.",
+            "Closed Dec 1, 2026 to April 14, 2027 except Ocean Drive.",
+        ),
+    ],
+)
+def test_quoted_alert_drops_links_and_phone_numbers(text: str, shown: str) -> None:
+    """Vidhu's #71 note: an alert must not hand the hiker a link or a number to call."""
+    assert rules.quoted_alert(text) == shown

@@ -12,12 +12,14 @@ objects in `agents.safety.plan` both work.
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Literal, Protocol
 
 from agents.checkin.monitor import grace_for
+from tools.closures import access_road
 from tools.tides import crossing_windows, fits_a_window, window_hours
 from tools.trail_data import ToolError
 
@@ -58,6 +60,25 @@ NOT_FIXABLE = frozenset({"data_fresh"})
 ICY_WARNING = "icy_footing"
 # Thunder soon after the planned return, within the Check-in grace period (Hussain, #36).
 STORM_AFTER_WARNING = "storm_after_return"
+# An NPS alert about the road to the trailhead that names no trail (e.g. a partial Park Loop
+# Road closure): the hike passes, with the alert text beside it (D3, agreed on #57).
+ROAD_ALERT_WARNING = "road_alert"
+ALERT_TEXT_MAX = 200  # NPS alert text is data shown to the hiker; keep it short
+# Web addresses, emails and phone numbers are taken out of quoted alert text: an alert (or
+# something pretending to be one) must not hand the hiker a link or a number to call
+# (Vidhu, #71). Links are built by code only (CLAUDE.md).
+_ALERT_LINK = re.compile(
+    r"https?://\S+|www\.\S+|\b[\w.-]+\.(?:gov|com|org|net|us|io)\b\S*|\S+@\S+",
+    re.IGNORECASE,
+)
+_ALERT_PHONE = re.compile(r"(?:\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b")
+
+
+def quoted_alert(text: str) -> str:
+    """Alert text safe to quote to the hiker: no links or phone numbers, one line, short."""
+    text = _ALERT_PHONE.sub("[number removed]", _ALERT_LINK.sub("[link removed]", text))
+    return " ".join(text.split())[:ALERT_TEXT_MAX]
+
 
 # Fitness ladder (NPS Shenandoah difficulty score). Index 4 = no limit, very_good only.
 LADDER = (50.0, 100.0, 150.0, 200.0, math.inf)
@@ -339,6 +360,29 @@ def closure(hike: HikeLike, day: date, c: ConditionsLike) -> RuleResult:
                     "closure_status": cl.status,
                     "starts_on": cl.starts_on.isoformat() if cl.starts_on else "",
                     "ends_on": cl.ends_on.isoformat() if cl.ends_on else "",
+                },
+            )
+    # A road closure with no trail (partial, e.g. Park Loop Road) doesn't block, but every
+    # hike reached by that road gets the alert text beside it, so it is never lost.
+    road = access_road(hike.trail_id)
+    for cl in c.closures:
+        started = cl.starts_on is None or cl.starts_on <= day
+        not_ended = cl.ends_on is None or day <= cl.ends_on
+        if (
+            road is not None
+            and cl.kind == "road"
+            and cl.trail_id is None
+            and cl.name == road
+            and started
+            and not_ended
+        ):
+            return RuleResult(
+                "closure",
+                True,
+                {
+                    "warning": ROAD_ALERT_WARNING,
+                    "road": road,
+                    "alert_text": quoted_alert(cl.status),
                 },
             )
     return RuleResult("closure", True, {})
