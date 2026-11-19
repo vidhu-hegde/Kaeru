@@ -101,7 +101,7 @@ def test_a_late_start_runs_the_timer_on_the_real_start():
     real_start = START + timedelta(hours=3)  # 11:00, three hours late
     at(orch, real_start)
     orch.start_hike("t-1", REF)
-    record = monitor.store.get(REF)
+    record = monitor.store.get(f"t-1|{REF}")
     assert (
         record.details.start_time == real_start
     )  # the alert says when they really left
@@ -129,7 +129,7 @@ def test_starting_tomorrows_hike_today_is_refused_and_starts_nothing():
         orch.start_hike("t-1", REF)
     assert orch.get("t-1").status == S.PLAN_READY
     assert orch.get("t-1").check_ins == {}
-    assert monitor.store.get(REF) is None and sink.messages == []
+    assert monitor.store.get(f"t-1|{REF}") is None and sink.messages == []
 
 
 def test_the_start_button_is_offered_only_when_a_hike_can_start_now():

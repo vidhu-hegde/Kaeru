@@ -300,7 +300,7 @@ class StubCheckIn:
         self.started[hike_ref] = rec
         return rec
 
-    def check_in(self, hike_ref: str, now: datetime) -> CheckIn:
+    def check_in(self, trip_id: str, hike_ref: str, now: datetime) -> CheckIn:
         old = self.started[hike_ref]
         rec = self._make(
             old.trip_id, hike_ref, old.expected_return_at, "checked_in", now, now
@@ -309,7 +309,11 @@ class StubCheckIn:
         return rec
 
     def extend(
-        self, hike_ref: str, new_expected_return_at: datetime, now: datetime
+        self,
+        trip_id: str,
+        hike_ref: str,
+        new_expected_return_at: datetime,
+        now: datetime,
     ) -> CheckIn:
         old = self.started[hike_ref]
         rec = self._make(old.trip_id, hike_ref, new_expected_return_at, "pending", now)

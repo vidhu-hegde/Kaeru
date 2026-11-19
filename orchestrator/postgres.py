@@ -13,9 +13,14 @@ Needs a running database, so it is only exercised by tests marked `live`.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import json
+from collections.abc import Iterable, Sequence
+from dataclasses import asdict
+from datetime import datetime
 from typing import Any
 
+from agents.checkin.monitor import CheckInRecord, HikeDetails
+from agents.checkin.monitor import Contact as CheckInContact
 from schemas import Contact, UserProfile
 
 from .state import TripRecord
@@ -150,3 +155,82 @@ def _text(value: Any) -> str:
     import json
 
     return value if isinstance(value, str) else json.dumps(value)
+
+
+# ---- the Check-in Monitor's store -----------------------------------------------------------
+CHECKIN_SCHEMA = """
+CREATE TABLE IF NOT EXISTS orch_checkins (
+    hike_ref text PRIMARY KEY,
+    trip_id  text NOT NULL,
+    status   text NOT NULL,
+    data     jsonb NOT NULL
+);
+CREATE INDEX IF NOT EXISTS orch_checkins_trip ON orch_checkins (trip_id);
+"""
+
+
+def checkin_to_json(record: CheckInRecord) -> str:
+    return json.dumps(
+        asdict(record),
+        default=lambda o: o.isoformat() if isinstance(o, datetime) else str(o),
+    )
+
+
+def checkin_from_json(text: str) -> CheckInRecord:
+    def when(value: str | None) -> datetime | None:
+        return datetime.fromisoformat(value) if value else None
+
+    d = json.loads(text)
+    details = d.pop("details")
+    details["start_time"] = when(details["start_time"])
+    contacts = tuple(CheckInContact(**c) for c in d.pop("contacts"))
+    for name in (
+        "expected_return_at",
+        "checked_in_at",
+        "sunset",
+        "off_route_since",
+        "off_route_until",
+    ):
+        d[name] = when(d.get(name))
+    return CheckInRecord(contacts=contacts, details=HikeDetails(**details), **d)
+
+
+class PostgresCheckInStore:
+    """The Check-in Monitor's `Store` (agents/checkin/monitor.py) on Postgres, so a server restart
+    in the middle of a hike does not lose the late-hiker timer. Same behaviour as `MemoryStore`.
+
+    A record holds the hiker's first name, the trail and times, and the contacts' IDs (never a
+    phone number). `delete_trip` removes it when the trip ends (CLAUDE.md: delete after the trip).
+    """
+
+    def __init__(self, conn: Any) -> None:
+        self.conn = conn
+        conn.execute(CHECKIN_SCHEMA)
+
+    def get(self, hike_ref: str) -> CheckInRecord | None:
+        row = self.conn.execute(
+            "SELECT data FROM orch_checkins WHERE hike_ref = %s", (hike_ref,)
+        ).fetchone()
+        return checkin_from_json(_text(row[0])) if row else None
+
+    def put(self, record: CheckInRecord) -> None:
+        self.conn.execute(
+            """
+            INSERT INTO orch_checkins (hike_ref, trip_id, status, data)
+            VALUES (%s, %s, %s, %s::jsonb)
+            ON CONFLICT (hike_ref) DO UPDATE SET
+                trip_id = EXCLUDED.trip_id, status = EXCLUDED.status, data = EXCLUDED.data
+            """,
+            (record.hike_ref, record.trip_id, record.status, checkin_to_json(record)),
+        )
+
+    def active(self) -> Iterable[CheckInRecord]:
+        rows = self.conn.execute(
+            "SELECT data FROM orch_checkins WHERE status <> 'checked_in' ORDER BY hike_ref"
+        ).fetchall()
+        return [checkin_from_json(_text(r[0])) for r in rows]
+
+    def delete_trip(self, trip_id: str) -> int:
+        return self.conn.execute(
+            "DELETE FROM orch_checkins WHERE trip_id = %s", (trip_id,)
+        ).rowcount

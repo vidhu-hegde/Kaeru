@@ -62,7 +62,7 @@ def test_a_late_extend_call_is_a_plain_409_not_a_crash():
     _tick_to(orch, expected, 61)
     with pytest.raises(WrongStatus, match="I'm back"):
         orch.extend_return("t-1", REF, expected + timedelta(hours=3))
-    assert monitor.store.get(REF).status == "escalated"  # nothing changed
+    assert monitor.store.get(f"t-1|{REF}").status == "escalated"  # nothing changed
 
 
 def test_a_hike_that_is_over_offers_nothing_to_extend():
