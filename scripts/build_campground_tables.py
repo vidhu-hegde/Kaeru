@@ -65,14 +65,24 @@ def km_between(lat1, lon1, lat2, lon2):
     return 2 * r * math.asin(math.sqrt(a))
 
 
-def first_closure(operating_hours: list):
-    """Return (start, end, name) of the first listed full closure, if any."""
+def first_closure(operating_hours: list, as_of: date | None = None):
+    """Return (start, end, name) of the NEXT full closure that has not ended on `as_of`.
+
+    NPS can list several (e.g. a short "November Storm Closure" and the winter season). The
+    earliest one still in force or still to come is the one that matters now; the weekly refresh
+    moves on to the next one once it ends.
+    """
+    closures = []
     for block in operating_hours or []:
         for ex in block.get("exceptions") or []:
             hours = ex.get("exceptionHours") or {}
             if hours and all(v == "Closed" for v in hours.values()):
-                return ex.get("startDate"), ex.get("endDate"), ex.get("name")
-    return None, None, None
+                end = ex.get("endDate")
+                if as_of is None or not end or date.fromisoformat(end) >= as_of:
+                    closures.append((ex.get("startDate") or "", end, ex.get("name")))
+    if not closures:
+        return None, None, None
+    return min(closures, key=lambda c: c[0])
 
 
 def write_csv(path, rows: list[dict]):
@@ -85,7 +95,9 @@ def write_csv(path, rows: list[dict]):
 
 # ---------- peak-season dates ----------
 
-PEAK_YEAR = 2027  # the year our trips are planned for; peak dates are computed for it
+# Peak dates are computed for the NEXT peak season that has not ended on the day the data was
+# downloaded (so the year moves forward by itself after each weekly refresh; promised on #29).
+# peak_seasons.csv also lists the season after that, so trips planned across New Year are covered.
 
 
 def nth_weekday(year: int, month: int, weekday: int, n: int) -> date:
@@ -113,6 +125,19 @@ def rule_date(rule: str, year: int) -> date:
     return date(year, month, day)
 
 
+def peak_year(peak_rule: dict, as_of: date) -> int:
+    """The year of the next peak season that has not ended on `as_of`."""
+    year = as_of.year
+    if rule_date(peak_rule["end"], year) < as_of:
+        year += 1
+    return year
+
+
+def downloaded_on(fetched_at: str) -> date:
+    """'2026-11-10 23:08 UTC' -> date(2026, 11, 10)."""
+    return date.fromisoformat(fetched_at[:10])
+
+
 # ---------- build ----------
 
 
@@ -131,6 +156,7 @@ def main() -> None:
                 nps_by_ridb_id[int(tail)] = rec
 
     campgrounds, campsites, sources, checks = [], [], [], []
+    peak_years: dict[str, int] = {}
 
     for fid, cg in CAMPGROUNDS.items():
         ridb_meta, fac = read_raw(RAW / "ridb" / f"facility_{fid}.json")
@@ -145,6 +171,8 @@ def main() -> None:
             nps_meta[cg["park_code"]]["fetched_at"],
         )
         ridb_src = ("RIDB API", ridb_meta["source"], ridb_meta["fetched_at"])
+        year = peak_year(stay["peak_rule"], downloaded_on(ridb_meta["fetched_at"]))
+        peak_years[cg["park_code"]] = year
         manual_src = (
             stay["source_name"],
             stay["source_url"],
@@ -155,7 +183,10 @@ def main() -> None:
         site_fees = [
             float(f["cost"]) for f in fees if "group" not in f.get("title", "").lower()
         ]
-        closed_from, closed_to, _closure_name = first_closure(nps.get("operatingHours"))
+        closed_from, closed_to, _closure_name = first_closure(
+            nps.get("operatingHours"),
+            downloaded_on(nps_meta[cg["park_code"]]["fetched_at"]),
+        )
         amen = nps.get("amenities") or {}
         hours = (nps.get("operatingHours") or [{}])[0]
 
@@ -183,10 +214,10 @@ def main() -> None:
             "stay_limit_peak_scope": stay["peak_scope"],
             "stay_limit_peak_scope_code": stay["peak_scope_code"],
             "stay_limit_peak_start": rule_date(
-                stay["peak_rule"]["start"], PEAK_YEAR
+                stay["peak_rule"]["start"], year
             ).isoformat(),
             "stay_limit_peak_end": rule_date(
-                stay["peak_rule"]["end"], PEAK_YEAR
+                stay["peak_rule"]["end"], year
             ).isoformat(),
             "stay_limit_year_nights": stay["year_nights"],
             "reservation_rules": (nps.get("reservationInfo") or "").strip(),
@@ -314,10 +345,13 @@ def main() -> None:
         )
 
     write_csv(OUT / "campgrounds.csv", campgrounds)
+    # Sorted by ID so the weekly refresh diff shows real changes, not RIDB's answer order.
+    campsites.sort(key=lambda s: (s["campground_id"], int(s["campsite_id"])))
     write_csv(OUT / "campsites.csv", campsites)
     write_csv(OUT / "sources.csv", sources)
+    write_csv(OUT / "peak_seasons.csv", peak_season_rows(stay_limits, peak_years))
     (OUT / "data_quality.md").write_text(
-        quality_report(checks, campsites), encoding="utf-8"
+        quality_report(checks, campsites, peak_years), encoding="utf-8"
     )
     print(
         f"Wrote {len(campgrounds)} campgrounds, {len(campsites)} campsites, "
@@ -325,7 +359,33 @@ def main() -> None:
     )
 
 
-def quality_report(checks: list[dict], campsites: list[dict]) -> str:
+def peak_season_rows(stay_limits: dict, peak_years: dict[str, int]) -> list[dict]:
+    """The next peak season per park and the one after it (for trips across New Year)."""
+    rows = []
+    for park_code in sorted(peak_years):
+        stay = stay_limits[park_code]
+        for year in (peak_years[park_code], peak_years[park_code] + 1):
+            rows.append(
+                {
+                    "park_code": park_code,
+                    "year": year,
+                    "peak_start": rule_date(
+                        stay["peak_rule"]["start"], year
+                    ).isoformat(),
+                    "peak_end": rule_date(stay["peak_rule"]["end"], year).isoformat(),
+                    "peak_nights": stay["peak_nights"],
+                    "peak_scope_code": stay["peak_scope_code"],
+                    "source": f"{stay['source_name']} ({stay['source_url']}), rule "
+                    f"{stay['peak_rule']['start']} to {stay['peak_rule']['end']}",
+                    "checked_on": stay["checked_on"],
+                }
+            )
+    return rows
+
+
+def quality_report(
+    checks: list[dict], campsites: list[dict], peak_years: dict[str, int]
+) -> str:
     lines = [
         "# Campground data quality",
         "",
@@ -393,8 +453,12 @@ def quality_report(checks: list[dict], campsites: list[dict]) -> str:
         "  regular sites $30). The full list is in `fee_details`.",
         "- **Stay limits** are not in either API. They were copied by hand from the official pages listed in",
         "  `data/manual/stay_limits.json` and must be re-checked if the parks change their rules.",
-        f"- **Peak-season dates** (`stay_limit_peak_start` / `_end`) are computed for {PEAK_YEAR} from the",
+        "- **Peak-season dates** (`stay_limit_peak_start` / `_end`) are computed for the next peak season",
+        "  that had not ended on the download date ("
+        + ", ".join(f"{p}: {y}" for p, y in sorted(peak_years.items()))
+        + "), from the",
         "  rule in `stay_limits.json` (Acadia: Friday before Memorial Day to Columbus Day).",
+        "  `peak_seasons.csv` also lists the season after that, for trips planned across New Year.",
         "  `stay_limit_peak_scope_code` says which stays count: `park` (all Acadia campgrounds) or",
         "  `valley_and_wawona` (all Yosemite Valley and Wawona campgrounds). The year limit counts the whole park.",
         "- **Seasonal closures** come from the NPS listing and change every year; refresh before relying on them.",

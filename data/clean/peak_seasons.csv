@@ -1,0 +1,5 @@
+park_code,year,peak_start,peak_end,peak_nights,peak_scope_code,source,checked_on
+acad,2027,2027-05-28,2027-10-11,14,park,"Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages) (https://www.recreation.gov/camping/campgrounds/232508), rule friday_before_memorial_day to columbus_day",2026-11-10
+acad,2028,2028-05-26,2028-10-09,14,park,"Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages) (https://www.recreation.gov/camping/campgrounds/232508), rule friday_before_memorial_day to columbus_day",2026-11-10
+yose,2027,2027-05-01,2027-09-15,7,valley_and_wawona,"Yosemite NPS camping regulations page (https://www.nps.gov/yose/planyourvisit/campregs.htm), rule 05-01 to 09-15",2026-11-10
+yose,2028,2028-05-01,2028-09-15,7,valley_and_wawona,"Yosemite NPS camping regulations page (https://www.nps.gov/yose/planyourvisit/campregs.htm), rule 05-01 to 09-15",2026-11-10

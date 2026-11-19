@@ -1,7 +1,7 @@
 {
   "_meta": {
     "source": "https://ridb.recreation.gov/api/v1/facilities/232447/campsites",
-    "fetched_at": "2026-11-10 23:08 UTC",
+    "fetched_at": "2026-11-18 16:12 UTC",
     "park": "Yosemite"
   },
   "data": [
@@ -22223,8 +22223,8 @@
       "CampsiteLatitude": 37.73737618,
       "CampsiteLongitude": -119.5647416,
       "CampsiteName": "048",
-      "CampsiteReservable": false,
-      "CampsiteType": "MANAGEMENT",
+      "CampsiteReservable": true,
+      "CampsiteType": "STANDARD NONELECTRIC",
       "CreatedDate": "2014-05-02",
       "ENTITYMEDIA": [
         {
@@ -22263,7 +22263,7 @@
         }
       ],
       "FacilityID": "232447",
-      "LastUpdatedDate": "2026-04-28",
+      "LastUpdatedDate": "2026-11-18",
       "Loop": "Upper Pines",
       "PERMITTEDEQUIPMENT": [
         {
