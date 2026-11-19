@@ -108,6 +108,11 @@ def build_agents(
         from agents.intake.postgres import PostgresSessionStore
 
         session_store = PostgresSessionStore(conn)
+    checkin_store: Any = MemoryStore()
+    if conn is not None:  # the late-hiker timer must survive a restart
+        from orchestrator.postgres import PostgresCheckInStore
+
+        checkin_store = PostgresCheckInStore(conn)
     parts: dict[str, Any] = {
         "intake": IntakeAgent(store=session_store),
         "reviewer": ReviewerAdapter(),
@@ -136,7 +141,7 @@ def build_agents(
         parts["notifier"] = notifier
         real.append("notifier")
     checkin_notifier: Any = notifier if notifier is not None else ConsoleNotifier()
-    parts["checkin"] = CheckInAdapter(CheckInMonitor(checkin_notifier, MemoryStore()))
+    parts["checkin"] = CheckInAdapter(CheckInMonitor(checkin_notifier, checkin_store))
     return Built(make_stub_agents(**parts), real, channels)
 
 
