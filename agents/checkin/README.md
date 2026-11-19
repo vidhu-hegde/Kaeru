@@ -69,9 +69,9 @@ phone app could do (proposal: "off-route shown with recorded GPS replay").
   warning went out 5 minutes later (review on #14).
 - **No coordinates are kept.** GPS points are checked and thrown away; the check-in stores only
   the two times.
-- **The warning needs phone signal.** It goes out by text. The overdue timer runs on the server
-  and doesn't need signal, but the off-route warning can only reach the hiker where there is
-  coverage.
+- **The warning needs phone signal.** It goes out by email (or text, with a paid SMS account,
+  #84). The overdue timer runs on the server and doesn't need signal, but the off-route warning
+  can only reach the hiker where there is coverage.
 
 The two recorded hikes are in `eval/gps_tracks/` (one stays on the trail, one takes a wrong
 turn). Both are simulated from the route line; see that folder's README.
