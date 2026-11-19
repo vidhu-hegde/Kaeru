@@ -278,9 +278,86 @@ def test_altitude_beginners_only() -> None:
     assert rules.altitude(replace(DOME, max_elevation_ft=7999), BEGINNER).passed
 
 
-def test_tide() -> None:
-    assert not rules.tide(replace(FLAT, trail_id="acad-bar-island")).passed
+# Bar Island on demo day: NOAA low tide 12:19 pm, so the bar is safe 10:49 am to 1:49 pm.
+EST = timezone(timedelta(hours=-5))
+BAR = replace(
+    FLAT,
+    trail_id="acad-bar-island",
+    park_code="acad",
+    needs_low_tide=True,
+    tide_window_hours=1.5,
+)
+
+
+def bar_hike(
+    start: tuple[int, int], back: tuple[int, int], day: date = date(2026, 12, 3)
+):
+    s = datetime(day.year, day.month, day.day, *start, tzinfo=EST)
+    e = datetime(day.year, day.month, day.day, *back, tzinfo=EST)
+    return Hike("acad-bar-island", s, e, int((e - s).total_seconds() // 60))
+
+
+def test_tide_passes_inside_the_low_tide_window() -> None:
+    r = rules.tide(BAR, bar_hike((11, 0), (12, 15)))
+    assert r.passed and r.values["tide_window_known"] == 1
+    assert r.values["low_tide_at"] == "2026-12-03T12:19:00-05:00"
+    assert r.values["window_start"] == "2026-12-03T10:49:00-05:00"
+    assert r.values["window_end"] == "2026-12-03T13:49:00-05:00"
+    assert "NOAA" in str(r.values["source"]) and r.values["fetched_at"]
+
+
+@pytest.mark.parametrize(
+    ("start", "back"),
+    [
+        ((10, 30), (11, 45)),  # leaves before the bar is uncovered
+        ((13, 0), (14, 0)),  # comes back after it floods again
+        ((10, 49), (13, 50)),  # one minute too late
+    ],
+)
+def test_tide_flags_a_hike_that_does_not_fit(start, back) -> None:
+    r = rules.tide(BAR, bar_hike(start, back))
+    assert not r.passed and r.values["tide_window_known"] == 1
+    # Only that day's window, not the night ones from the day before or after.
+    assert r.values["windows"] == "2026-12-03T10:49:00-05:00/2026-12-03T13:49:00-05:00"
+
+
+def test_tide_just_fits_the_edges() -> None:
+    assert rules.tide(BAR, bar_hike((10, 49), (13, 49))).passed
+
+
+def test_tide_unknown_date_or_no_times_is_flagged() -> None:
+    far = rules.tide(BAR, bar_hike((11, 0), (12, 0), date(2030, 1, 5)))
+    assert not far.passed and far.values["tide_window_known"] == 0
+    assert "2030-01-05" in str(far.values["tide_unknown"])
+    assert not rules.tide(BAR).passed  # no hike times (the Planner's quick check)
+
+
+def test_tide_does_not_touch_other_trails() -> None:
     assert rules.tide(FLAT).passed
+    assert rules.tide(FLAT, hike()).passed
+
+
+def test_tide_explanation_gives_the_safe_window() -> None:
+    r = rules.tide(BAR, bar_hike((9, 0), (10, 15)))
+    text = explain_result(
+        RuleResult(
+            "tide",
+            False,
+            {"trail_id": "acad-bar-island", "date": "2026-12-03"} | r.values,
+        )
+    )
+    assert "1.5 hours either side of low tide" in text
+    assert "Your hike (9 am to 10:15 am) doesn't fit" in text
+    assert text.endswith("within one window that day: 10:49 am to 1:49 pm.")
+
+
+def test_the_real_bar_island_row_is_tidal() -> None:
+    from agents.safety.trails import load_trails
+
+    trails = load_trails()
+    assert trails["acad-bar-island"].needs_low_tide
+    assert trails["acad-bar-island"].tide_window_hours == 1.5
+    assert sum(t.needs_low_tide for t in trails.values()) == 1
 
 
 # ---- data_fresh ------------------------------------------------------------------------
@@ -415,6 +492,7 @@ def test_every_rule_has_an_explanation_that_uses_its_numbers() -> None:
     bad = replace(
         RUNGS,
         trail_id="acad-bar-island",
+        needs_low_tide=True,
         storm_exposure=True,
         max_elevation_ft=9000,
         distance_miles=10,

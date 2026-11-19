@@ -33,7 +33,7 @@ Each rule lists:
 | `heat` | Not too hot | high ≥ 90°F and hike over 2 h, or high ≥ 103°F | NWS heat index categories |
 | `wind` | Not too windy | wind ≥ 30 mph on a cliff- or storm-exposed trail | Team choice |
 | `altitude` | High trails for beginners | trail tops out ≥ 8,000 ft and hiker is `beginner` | CDC (altitude illness threshold) |
-| `tide` | Tidal crossings | trail needs low tide and no tide window is known | NPS trail notes |
+| `tide` | Tidal crossings | trail needs low tide and the hike doesn't fit one low-tide window (or no tide times for the date) | NPS; NOAA tide predictions |
 | `data_fresh` | Data is current | conditions older than 6 h, or hike date beyond the 7-day forecast | CLAUDE.md escalation rule; NWS forecast range |
 
 A hike passes only when **every** rule passes (this matches `SafetyResult`: status is `pass`
@@ -249,12 +249,17 @@ exactly when all rule results passed).
 ### `tide` — tidal crossings
 
 - **Rule:** Bar Island can only be crossed about 1.5 hours either side of low tide.
-- **Flag when:** the trail needs low tide (D5) and the plan has no tide window, **or** the
-  hike falls outside it.
-- **Reads:** trail tide flag (D5); tide times (D5).
-- **Records:** `low_tide_at`, `window_start`, `window_end`.
-- **Source:** NPS note copied into `trails.csv` hazards for `acad-bar-island`.
-- **v1:** We have no tide data, so Bar Island is **always flagged** until D5 is done.
+- **Flag when:** the trail needs low tide and the hike does not go out **and** come back
+  inside one window (low tide ± `tide_window_hours`). Also flagged when there are no tide
+  predictions for the date, or no hike times are given: an unknown window is never safe.
+- **Reads:** `trails.csv needs_low_tide`, `tide_window_hours`; `Hike.start_time`,
+  `Hike.expected_return`; tide windows from `tools.tides.fits_a_window` (NOAA predictions).
+- **Records:** pass: `low_tide_at`, `window_start`, `window_end`, `source`, `fetched_at`.
+  Flag: `windows` (that day's windows, so the hiker sees when it would work) or
+  `tide_unknown`.
+- **Source:** NPS (bar exposed about 1.5 hours either side of low tide); NOAA Tides and
+  Currents, Bar Harbor station 8413320 (D5, Hussain, PR #55).
+- **Demo day:** Dec 3, 2026, low tide 12:19 pm, so Bar Island is safe 10:49 am to 1:49 pm.
 
 ### `data_fresh` — data is current
 
@@ -292,7 +297,7 @@ comment on the right pull request or an issue for its owner.
 | D2 | ~~Hourly forecast in `Conditions`~~ **Format done in #34 (schema 2.1.0); rules use it.** Hussain fills it in the Conditions agent. | `storm_window`, `heat`, `wind` | Francesca (format), Hussain (data) | Whole-day values when hourly is missing |
 | D3 | Access road per trail (e.g. `access_road: Glacier Point Road`), so an *announced* road closure can be matched. Usual yearly closures are already covered by `closed_months` (PR #8). Low priority. | `closure` | Hussain | Announced road closures go to the Reviewer |
 | D4 | A shared **profile** format with `fitness_level`, `experience`, recent hike stats and contacts (Intake O6) | `fitness_*`, `technical_trail`, `altitude`, Check-in | Francesca, Sahana | Safety takes the profile as a plain dict in tests |
-| D5 | A `needs_low_tide` column and tide times (NOAA Tides and Currents, Bar Harbor station) | `tide` | Hussain | Bar Island always flagged |
+| D5 | **Done (PR #55):** `needs_low_tide` and `tide_window_hours` columns and NOAA tide times (Bar Harbor station) | `tide` | Hussain | — |
 
 ## Decisions for Supriya (before the 40 test trips are frozen)
 

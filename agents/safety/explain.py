@@ -103,9 +103,7 @@ TEMPLATES: dict[str, Callable[[dict[str, Value]], str]] = {
         f"{_trail(v)} goes up to {v['max_elevation_ft']:.0f} ft, where altitude sickness can "
         f"start. We don't plan it for beginners."
     ),
-    "tide": lambda v: (
-        f"{_trail(v)} can only be crossed near low tide, and we don't have tide times yet."
-    ),
+    "tide": lambda v: _tide_text(v),
     "data_fresh": lambda v: (
         f"We have no weather data for {v['date']} yet."
         if "missing" in v
@@ -180,6 +178,28 @@ def _clock(iso: Value) -> str:
     hour = t.hour % 12 or 12
     minutes = f":{t.minute:02d}" if t.minute else ""
     return f"{hour}{minutes} {'am' if t.hour < 12 else 'pm'}"
+
+
+def _tide_text(v: dict[str, Value]) -> str:
+    """Bar Island: when the bar is safe to cross, from the recorded windows (D5)."""
+    hours = _num(v.get("window_hours"), 1.5)
+    base = (
+        f"{_trail(v)} crosses a sand bar that is only safe about {hours:g} hours either side "
+        "of low tide"
+    )
+    if "start_time" not in v:
+        return base + ". Give it a start and return time so we can check the tide."
+    if not v.get("tide_window_known"):
+        return base + f", and we don't have tide times for {str(v['start_time'])[:10]}."
+    out_back = f"{_clock(v['start_time'])} to {_clock(v['expected_return'])}"
+    windows = [w.split("/") for w in str(v.get("windows", "")).split() if "/" in w]
+    if not windows:
+        return base + f", and no window that day fits {out_back}."
+    safe = " or ".join(f"{_clock(a)} to {_clock(b)}" for a, b in windows)
+    return (
+        base + f". Your hike ({out_back}) doesn't fit: go out and come back within one "
+        f"window that day: {safe}."
+    )
 
 
 def _storm_after_note(group: list[dict[str, Value]]) -> str:

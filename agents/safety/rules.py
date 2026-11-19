@@ -18,6 +18,8 @@ from datetime import date, datetime, timedelta
 from typing import Literal, Protocol
 
 from agents.checkin.monitor import grace_for
+from tools.tides import crossing_windows, fits_a_window, window_hours
+from tools.trail_data import ToolError
 
 from .trails import Trail, difficulty_score
 
@@ -443,13 +445,57 @@ def altitude(trail: Trail, profile: Profile) -> RuleResult:
     )
 
 
-def tide(trail: Trail) -> RuleResult:
-    # v1 has no tide data (RULES.md D5), so a tidal trail never has a known safe window.
-    return RuleResult(
-        "tide",
-        not trail.needs_low_tide,
-        {"needs_low_tide": int(trail.needs_low_tide), "tide_window_known": 0},
+def tide(trail: Trail, hike: HikeLike | None = None) -> RuleResult:
+    """A tidal crossing (Bar Island) must go out AND come back inside one low-tide window.
+
+    Windows come from NOAA predictions (`tools.tides`, Hussain, D5). Without the hike's times
+    (the Planner's quick check) or without predictions for the date, a tidal trail is flagged:
+    an unknown window is never treated as safe.
+    """
+    if not trail.needs_low_tide:
+        return RuleResult("tide", True, {"needs_low_tide": 0})
+    values: dict[str, Value] = {"needs_low_tide": 1, "tide_window_known": 0}
+    if hike is None:
+        return RuleResult("tide", False, values)
+    values |= {
+        "start_time": hike.start_time.isoformat(),
+        "expected_return": hike.expected_return.isoformat(),
+    }
+    # The window length lives only in trails.csv; tools.tides reads it by trail ID (#72).
+    try:
+        values["window_hours"] = window_hours(trail.trail_id)
+        window = fits_a_window(hike.start_time, hike.expected_return, trail.trail_id)
+        day_windows = crossing_windows(hike.start_time.date(), trail.trail_id)
+    except ToolError as e:
+        return RuleResult("tide", False, values | {"tide_unknown": str(e)})
+    values["tide_window_known"] = 1
+    if window is not None:
+        return RuleResult(
+            "tide",
+            True,
+            values
+            | {
+                "low_tide_at": window.low_tide.isoformat(),
+                "window_start": window.start.isoformat(),
+                "window_end": window.end.isoformat(),
+                "source": window.source,
+                "fetched_at": window.fetched_at,
+            },
+        )
+    # The windows that start and end that day (not the night ones spilling over from the day
+    # before or after), so the Planner and the hiker can see when it would work.
+    day = hike.start_time.date()
+    tz = hike.start_time.tzinfo
+    same_day = [
+        w
+        for w in day_windows
+        if w.start.astimezone(tz).date() == day == w.end.astimezone(tz).date()
+    ] or day_windows
+    windows = " ".join(
+        f"{w.start.astimezone(tz).isoformat()}/{w.end.astimezone(tz).isoformat()}"
+        for w in sorted(same_day, key=lambda w: w.start)
     )
+    return RuleResult("tide", False, values | {"windows": windows})
 
 
 # ---- Rules: one day --------------------------------------------------------------------
