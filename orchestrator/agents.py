@@ -175,10 +175,16 @@ class CheckInPort(Protocol):
         now: datetime,
     ) -> CheckIn: ...
 
-    def check_in(self, hike_ref: str, now: datetime) -> CheckIn: ...
+    # A hike_ref is only "date|trail": two trips can share one. So a check-in is found by the
+    # trip AND the hike_ref, never by the hike_ref alone.
+    def check_in(self, trip_id: str, hike_ref: str, now: datetime) -> CheckIn: ...
 
     def extend(
-        self, hike_ref: str, new_expected_return_at: datetime, now: datetime
+        self,
+        trip_id: str,
+        hike_ref: str,
+        new_expected_return_at: datetime,
+        now: datetime,
     ) -> CheckIn: ...
 
     def tick(self, now: datetime) -> list[CheckIn]:

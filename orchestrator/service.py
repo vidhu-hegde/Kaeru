@@ -606,7 +606,9 @@ class Orchestrator:
             trip = self.get(trip_id)
             self._require(trip, S.HIKE_ACTIVE, S.OVERDUE)
             now = self.clock()
-            trip.check_ins[hike_ref] = self._checkin.check_in(hike_ref, now)
+            trip.check_ins[hike_ref] = self._checkin.check_in(
+                trip.trip_id, hike_ref, now
+            )
             done = trip.plan is not None and all(
                 (ci := trip.check_ins.get(ref)) is not None
                 and ci.status == "checked_in"
@@ -635,7 +637,7 @@ class Orchestrator:
                     "'I'm back' so they get an all-clear"
                 )
             trip.check_ins[hike_ref] = self._checkin.extend(
-                hike_ref, new_return, self.clock()
+                trip.trip_id, hike_ref, new_return, self.clock()
             )
             self._set(trip, S.HIKE_ACTIVE)
             self._touch(trip)

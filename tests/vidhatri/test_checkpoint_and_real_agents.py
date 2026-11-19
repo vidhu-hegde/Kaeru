@@ -221,7 +221,7 @@ def test_start_hike_through_the_real_monitor():
     to_plan_ready(orch)
     trip = start_on_time(orch)
     assert trip.status == S.HIKE_ACTIVE
-    record = monitor.store.get(REF)
+    record = monitor.store.get(f"t-1|{REF}")
     assert record.status == "pending"
     assert [c.name for c in record.contacts] == ["Mom"]
     assert record.details.hiker_name == "Alex"
@@ -235,7 +235,7 @@ def test_the_days_sunset_reaches_the_real_monitor():
     day = next(d for d in trip.plan.days if f"{d.date.isoformat()}|" in REF)
     expected = next(c for c in trip.conditions if c.date == day.date).sunset
     start_on_time(orch)
-    assert monitor.store.get(REF).sunset == expected
+    assert monitor.store.get(f"t-1|{REF}").sunset == expected
 
 
 def test_a_hike_cannot_start_without_sun_times_for_its_day():
@@ -272,7 +272,9 @@ def test_a_late_hiker_is_alerted_even_though_nothing_waits_for_the_user():
     trip = orch.check_in("t-1", REF)
     assert trip.status == S.COMPLETED
     assert [m.kind for m in sink.messages][-1] == "all_clear"
-    assert monitor.store.get(REF) is None  # privacy: the trip's check-ins were deleted
+    assert (
+        monitor.store.get(f"t-1|{REF}") is None
+    )  # privacy: the trip's check-ins were deleted
 
 
 def test_checking_in_on_time_sends_nobody_an_alert():
@@ -292,7 +294,7 @@ def test_extending_the_return_time_moves_the_monitor_timer():
     start_on_time(orch)
     later = orch.get("t-1").check_ins[REF].expected_return_at + timedelta(hours=2)
     orch.extend_return("t-1", REF, later)
-    assert monitor.store.get(REF).expected_return_at == later
+    assert monitor.store.get(f"t-1|{REF}").expected_return_at == later
 
 
 @pytest.mark.parametrize("hours_late", [0, 1])

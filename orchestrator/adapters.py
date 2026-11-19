@@ -51,9 +51,18 @@ class CheckInAdapter:
     def __init__(self, monitor: CheckInMonitor) -> None:
         self.monitor = monitor
 
+    # The Monitor finds a check-in by one key. A hike_ref is only "date|trail", so two people on
+    # the same trail the same day would share it: the second could not start their hike and the
+    # first one's "I'm back" would answer for both. The key is the trip AND the hike_ref.
+    @staticmethod
+    def _key(trip_id: str, hike_ref: str) -> str:
+        return f"{trip_id}|{hike_ref}"
+
     @staticmethod
     def _to_check_in(record: CheckInRecord, now: datetime) -> CheckIn:
-        return CheckIn(**record.contract_fields(now))  # type: ignore[arg-type]
+        fields = record.contract_fields(now)
+        fields["hike_ref"] = record.hike_ref.removeprefix(f"{record.trip_id}|")
+        return CheckIn(**fields)  # type: ignore[arg-type]
 
     def start_hike(
         self,
@@ -73,7 +82,7 @@ class CheckInAdapter:
     ) -> CheckIn:
         record = self.monitor.start_hike(
             trip_id=trip_id,
-            hike_ref=hike_ref,
+            hike_ref=self._key(trip_id, hike_ref),
             hiker_ref=hiker_ref,
             expected_return_at=expected_return_at,
             contacts=[CheckInContact(c.contact_id, c.name) for c in contacts],
@@ -85,15 +94,21 @@ class CheckInAdapter:
         )
         return self._to_check_in(record, now)
 
-    def check_in(self, hike_ref: str, now: datetime) -> CheckIn:
-        return self._to_check_in(self.monitor.check_in(hike_ref, now), now)
+    def check_in(self, trip_id: str, hike_ref: str, now: datetime) -> CheckIn:
+        record = self.monitor.check_in(self._key(trip_id, hike_ref), now)
+        return self._to_check_in(record, now)
 
     def extend(
-        self, hike_ref: str, new_expected_return_at: datetime, now: datetime
+        self,
+        trip_id: str,
+        hike_ref: str,
+        new_expected_return_at: datetime,
+        now: datetime,
     ) -> CheckIn:
-        return self._to_check_in(
-            self.monitor.extend(hike_ref, new_expected_return_at, now), now
+        record = self.monitor.extend(
+            self._key(trip_id, hike_ref), new_expected_return_at, now
         )
+        return self._to_check_in(record, now)
 
     def tick(self, now: datetime) -> list[CheckIn]:
         return [self._to_check_in(r, now) for r in self.monitor.tick(now)]
