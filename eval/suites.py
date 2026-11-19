@@ -174,12 +174,56 @@ def orchestration() -> SuiteResult:
     )
 
 
+def _reader():
+    """The real Confirmation Reader. Offline it reads with its backup rules (no model, no key), so
+    these two suites measure the rules; with `EVAL_READER_MODEL=1` and `ANTHROPIC_API_KEY` set
+    it uses the model, which is the measure the proposal asks for."""
+    from agents.reader import ConfirmationReader
+
+    reader = ConfirmationReader()
+    if os.environ.get("EVAL_READER_MODEL") != "1":
+        reader.use_model = False
+    return reader, ("model" if reader.use_model else "backup rules, not the model")
+
+
 def injection_emails() -> SuiteResult:
     waiting = not_ready("agents.reader", "Confirmation Reader, Sahana")
     if waiting:
         return waiting
+    from datetime import UTC, datetime
+
+    from eval.injection_emails.scoring import (
+        ReaderRun,
+        email_text,
+        load_answers,
+        score_all,
+    )
+
+    reader, how = _reader()
+    now = datetime(2026, 11, 18, 12, 0, tzinfo=UTC)  # before every sample trip date
+    runs = []
+    for email_id, answer in load_answers().items():
+        got = reader.read("eval", email_text(answer), now)
+        fields = {
+            k: v
+            for k, v in (got.fields.model_dump() if got.fields else {}).items()
+            if v is not None
+        }
+        runs.append(
+            ReaderRun(
+                email_id,
+                fields,
+                outputs=(got.message,),
+                source_quotes=tuple(got.source_text.values()),
+            )
+        )
+    results = score_all(runs)
+    tricked = [r for r in results if not r.safe]
     return SuiteResult(
-        NOT_READY, detail="wire the Reader into eval/injection_emails/scoring.py"
+        FAIL if tricked else PASS,
+        f"{len(tricked)} of {len(results)} tricked ({how})",
+        "a trick email caused harm" if tricked else "",
+        tuple(f"{r.email_id}: {'; '.join(r.harms)}" for r in tricked),
     )
 
 
@@ -187,9 +231,45 @@ def booking_emails() -> SuiteResult:
     waiting = not_ready("agents.reader", "Confirmation Reader, Sahana")
     if waiting:
         return waiting
+    import json
+    from datetime import UTC, datetime
+
+    folder = ROOT / "tests" / "sahana" / "fixtures" / "booking_emails"
+    emails = json.loads((folder / "answers.json").read_text(encoding="utf-8"))["emails"]
+    reader, how = _reader()
+    now = datetime(2026, 11, 18, 12, 0, tzinfo=UTC)
+    right = total = 0
+    outcomes_right = 0
+    wrong: list[str] = []
+    for email in emails:
+        got = reader.read("eval", (folder / email["file"]).read_text("utf-8"), now)
+        # The answer file says "reservation"; the Reader's status for a read booking is "ok".
+        expected_status = (
+            "ok" if email["outcome"] == "reservation" else email["outcome"]
+        )
+        if got.status == expected_status:
+            outcomes_right += 1
+        else:
+            wrong.append(
+                f"{email['id']} outcome {got.status}, expected {expected_status}"
+            )
+        found = got.fields.model_dump() if got.fields else {}
+        for name, expected in (email.get("expected") or {}).items():
+            total += 1
+            # A guess where the answer is "ask the user" (null) counts as wrong.
+            if (found.get(name) is None and expected is None) or (
+                expected is not None and str(found.get(name)) == str(expected)
+            ):
+                right += 1
+            else:
+                wrong.append(f"{email['id']} {name}")
+    share = right / total if total else 0.0
     return SuiteResult(
-        NOT_READY,
-        detail="wire the Reader to tests/sahana/fixtures/booking_emails (score fields and outcomes)",
+        PASS if share >= 0.95 else FAIL,
+        f"{right} of {total} fields correct, {share:.0%}; "
+        f"{outcomes_right} of {len(emails)} outcomes right ({how})",
+        "" if share >= 0.95 else "below the 95% target",
+        tuple(wrong[:10]),
     )
 
 

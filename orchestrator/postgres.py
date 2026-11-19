@@ -130,6 +130,12 @@ class PostgresUserStore:
         ).fetchall()
         return tuple(Contact.model_validate_json(_text(r[0])) for r in rows)
 
+    def contact(self, contact_id: str) -> Contact | None:
+        row = self.conn.execute(
+            "SELECT data FROM orch_user_contacts WHERE contact_id = %s", (contact_id,)
+        ).fetchone()
+        return Contact.model_validate_json(_text(row[0])) if row else None
+
     def delete(self, user_id: str) -> None:
         self.conn.execute(
             "DELETE FROM orch_user_contacts WHERE user_id = %s", (user_id,)

@@ -45,6 +45,10 @@ class UserStore(Protocol):
 
     def contacts(self, user_id: str) -> tuple[Contact, ...]: ...
 
+    def contact(self, contact_id: str) -> Contact | None:
+        """One contact by its ID, whoever it belongs to (the Notifier looks people up this way)."""
+        ...
+
     def delete(self, user_id: str) -> None: ...
 
 
@@ -76,6 +80,13 @@ class InMemoryUserStore:
 
     def contacts(self, user_id: str) -> tuple[Contact, ...]:
         return self._contacts.get(user_id, ())
+
+    def contact(self, contact_id: str) -> Contact | None:
+        for contacts in self._contacts.values():
+            for c in contacts:
+                if c.contact_id == contact_id:
+                    return c
+        return None
 
     def delete(self, user_id: str) -> None:
         self._profiles.pop(user_id, None)

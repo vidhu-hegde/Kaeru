@@ -5,8 +5,9 @@ and does nothing else. The owner's folder is never edited (CLAUDE.md). Where an 
 has not caught up with a shared-format change yet, the adapter bridges it and says so, so the
 gap is visible and can be deleted later.
 
-Available now: Reviewer (Supriya, #13 and #26) and Check-in Monitor (Supriya, #12).
-Planned: Safety Checker (#11), Trip Planner, Notifier, Monitor, Conditions as they land.
+Available now: Reviewer (Supriya, #13 and #26), Check-in Monitor (Supriya, #12) and Safety Checker
+(Supriya, #11). The Planner, Reader, Conditions and Notifier already match their ports and are
+plugged in directly (app/wiring.py).
 """
 
 from __future__ import annotations
@@ -17,7 +18,17 @@ from datetime import datetime
 from agents.checkin import CheckInMonitor, CheckInRecord, HikeDetails
 from agents.checkin import Contact as CheckInContact
 from agents.reviewer import TrailFacts, load_trail_facts, review
-from schemas import CheckIn, HikePlan, Reservation, ReviewResult, SafetyResult
+from agents.safety import Profile as SafetyProfile
+from agents.safety import Trail, check_plan, explain, load_trails
+from schemas import (
+    CheckIn,
+    Conditions,
+    HikePlan,
+    Reservation,
+    ReviewResult,
+    SafetyResult,
+    UserProfile,
+)
 from schemas.base import Provenance
 
 from .models import ContactRef
@@ -43,6 +54,46 @@ class ReviewerAdapter:
         fields = result.contract_fields(plan.trip_id, plan.revision, now)
         fields["provenance"] = Provenance(source="reviewer agent", fetched_at=now)
         return ReviewResult(**fields)
+
+
+class SafetyAdapter:
+    """The real Safety Checker behind the SafetyCheckerAgent port.
+
+    The rules decide pass or flag; the words come from `explain`, which is templated (the AI
+    wording is a separate switch in Supriya's folder). A day with no Conditions is flagged, never
+    passed.
+    """
+
+    def __init__(self, trails: Mapping[str, Trail] | None = None) -> None:
+        self.trails = dict(trails) if trails is not None else load_trails()
+
+    def check(
+        self,
+        plan: HikePlan,
+        conditions: Sequence[Conditions],
+        profile: UserProfile,
+        now: datetime,
+    ) -> SafetyResult:
+        checked = check_plan(
+            plan.days,
+            {c.date: c for c in conditions},
+            SafetyProfile(
+                profile.fitness_level,
+                profile.experience,
+                profile.recent_longest_miles,
+                profile.recent_climb_ft,
+            ),
+            self.trails,
+            now,
+        )
+        names = {
+            t.trail_id: t.name for t in self.trails.values()
+        }  # "Bar Island Trail", not the ID
+        return SafetyResult(
+            **checked.contract_fields(  # type: ignore[arg-type]
+                plan.trip_id, plan.revision, explain(checked, names), now
+            )
+        )
 
 
 class CheckInAdapter:
