@@ -347,6 +347,7 @@ def main() -> None:
     write_csv(OUT / "campgrounds.csv", campgrounds)
     # Sorted by ID so the weekly refresh diff shows real changes, not RIDB's answer order.
     campsites.sort(key=lambda s: (s["campground_id"], int(s["campsite_id"])))
+    keep_unchanged_fetch_times(campsites, OUT / "campsites.csv")
     write_csv(OUT / "campsites.csv", campsites)
     write_csv(OUT / "sources.csv", sources)
     write_csv(OUT / "peak_seasons.csv", peak_season_rows(stay_limits, peak_years))
@@ -357,6 +358,28 @@ def main() -> None:
         f"Wrote {len(campgrounds)} campgrounds, {len(campsites)} campsites, "
         f"{len(sources)} source rows to {OUT.relative_to(ROOT)}"
     )
+
+
+def keep_unchanged_fetch_times(rows: list[dict], old_file) -> None:
+    """Keep the old `fetched_at` on rows whose values did not change (Francesca, #75).
+
+    Otherwise every weekly refresh rewrites all 841 campsite rows and the diff hides the few
+    real changes. The kept time is still true: those values were fetched then and are the same.
+    """
+    if not old_file.exists():
+        return
+    with old_file.open(encoding="utf-8") as f:
+        old = {r["campsite_id"]: r for r in csv.DictReader(f)}
+
+    def text(row: dict) -> dict:
+        return {
+            k: "" if v is None else str(v) for k, v in row.items() if k != "fetched_at"
+        }
+
+    for row in rows:
+        before = old.get(str(row["campsite_id"]))
+        if before and text(before) == text(row):
+            row["fetched_at"] = before["fetched_at"]
 
 
 def peak_season_rows(stay_limits: dict, peak_years: dict[str, int]) -> list[dict]:
