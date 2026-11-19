@@ -26,9 +26,10 @@ from langgraph.types import Command
 
 from agents.intake.models import IntakeResult
 from schemas import Contact, Event, HikePlan, Opening, UserProfile
+from schemas.base import CAMPGROUND_NAMES
 
 from . import guard
-from .agents import Agents, AvailabilityBlocked
+from .agents import Agents, AvailabilityBlocked, alert_was_held
 from .escalation import EscalationReason, build_escalation
 from .events import (
     EVENT_TRIGGERS,
@@ -327,9 +328,23 @@ class Orchestrator:
             alert = self.agents.notifier.notify_opening(
                 opening, trip.watch, self.clock()
             )
-        except Exception:  # noqa: BLE001 - a failed alert must never crash the trip
-            self._escalate(trip, EscalationReason.NOTIFY_FAILED)
-            return "the alert could not be sent"
+        except Exception as err:  # noqa: BLE001 - a failed alert must never crash the trip
+            held = alert_was_held(err)
+            self._escalate(
+                trip,
+                EscalationReason.NOTIFY_FAILED,
+                {
+                    "campground": CAMPGROUND_NAMES.get(
+                        opening.campground_id, str(opening.campground_id)
+                    ),
+                    "site": opening.site_name,
+                    "arrival": opening.start_date.isoformat(),
+                    "departure": opening.end_date.isoformat(),
+                    "why": "held_quiet_hours" if held else "send_failed",
+                },
+                extra_message=_opening_note(opening, held),
+            )
+            return "the alert was held" if held else "the alert could not be sent"
         trip.opening = opening
         self.events.append(
             make_event(
@@ -816,11 +831,12 @@ class Orchestrator:
         reason: EscalationReason,
         details: dict[str, str] | None = None,
         from_status: TripStatus | None = None,
+        extra_message: str = "",
     ) -> None:
         if from_status is not None and from_status != trip.status:
             trip.status = from_status
         self._set(trip, S.ESCALATED)
-        trip.escalation = build_escalation(reason, self.clock(), details)
+        trip.escalation = build_escalation(reason, self.clock(), details, extra_message)
         self._touch(trip)
 
     def _cleanup(self, trip: TripRecord) -> None:
@@ -848,3 +864,19 @@ __all__ = [
     "WrongStatus",
     "hike_refs",
 ]
+
+
+def _opening_note(opening: Opening, held: bool) -> str:
+    """Which site the failed alert was about, in plain words, so the user can look for it."""
+    what = (
+        f"The opening was {CAMPGROUND_NAMES.get(opening.campground_id, 'a campground')}, "
+        f"site {opening.site_name}, {opening.start_date:%b} {opening.start_date.day} to "
+        f"{opening.end_date:%b} {opening.end_date.day} ({opening.nights} "
+        f"night{'s' if opening.nights != 1 else ''}). "
+    )
+    why = (
+        "We did not text you because it is quiet hours and we have no email address for you. "
+        if held
+        else ""
+    )
+    return (what + why + "It may be gone by now, so check Recreation.gov.").strip()
