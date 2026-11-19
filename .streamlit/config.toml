@@ -1,4 +1,4 @@
-# Streamlit settings for the TrailMate web app (app/web/streamlit_app.py).
+# Streamlit settings for the Kaeru web app (app/web/streamlit_app.py).
 [browser]
 gatherUsageStats = false   # privacy: send nothing to Streamlit
 

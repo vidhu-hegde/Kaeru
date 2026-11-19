@@ -239,3 +239,90 @@ def park_from_title(title: str | None) -> str | None:
         if name.split(" (")[0].lower() in title.lower():
             return campground_parks().get(cid)
     return None
+
+
+# ---- the trip plan screen ------------------------------------------------------------------
+# What each safety rule checks, in plain words (rule IDs from agents/safety/rules.py).
+RULE_LABELS: dict[str, str] = {
+    "daylight_buffer": "Back well before dark",
+    "storm_window": "No storms while you're out",
+    "storm_after_return": "No storms on the way back",
+    "fitness_per_hike": "Each hike fits your fitness",
+    "fitness_per_day": "Each day fits your fitness",
+    "technical_trail": "Ladders and rungs only when dry",
+    "closure": "No trail closures",
+    "season": "Trail is open this month",
+    "icy": "No ice next to cliff edges",
+    "icy_footing": "Footing (ice)",
+    "heat": "Not too hot",
+    "wind": "Not too windy",
+    "altitude": "Altitude",
+    "tide": "Crossing at low tide",
+    "data_fresh": "Weather and trail data are up to date",
+}
+
+TRAILS_CSV = CAMPGROUNDS_CSV.parent / "trails.csv"
+
+
+def rule_label(rule_id: str) -> str:
+    return RULE_LABELS.get(rule_id, rule_id.replace("_", " ").capitalize())
+
+
+def safety_checks(safety: dict[str, Any] | None) -> list[tuple[str, bool, int]]:
+    """(label, passed, times checked) per rule, in the order the Safety Checker ran them. A rule
+    checked once per hike shows once: flagged if any of its checks failed."""
+    out: dict[str, list[Any]] = {}
+    for r in (safety or {}).get("rule_results", []):
+        rid = str(r.get("rule_id", "?"))
+        entry = out.setdefault(rid, [True, 0])
+        entry[0] = entry[0] and bool(r.get("passed"))
+        entry[1] += 1
+    return [(rule_label(rid), ok, n) for rid, (ok, n) in out.items()]
+
+
+def source_label(provenance: dict[str, Any] | None) -> str:
+    """'mcp:hike_times (Tobler)', fetched 2026-12-01 -> 'hike_times (Tobler), Dec 1'."""
+    if not provenance or not provenance.get("source"):
+        return "unknown source"
+    source = str(provenance["source"]).removeprefix("mcp:")
+    try:
+        when = datetime.fromisoformat(str(provenance.get("fetched_at")))
+    except ValueError:
+        return source
+    return f"{source}, {when:%b} {when.day}"
+
+
+@lru_cache
+def trail_hazards() -> dict[str, list[str]]:
+    """trail_id -> the trail's hazard notes, from Hussain's clean trails data."""
+    try:
+        with TRAILS_CSV.open(newline="", encoding="utf-8") as f:
+            return {
+                r["trail_id"]: [
+                    h.strip() for h in r["hazards"].split(" | ") if h.strip()
+                ]
+                for r in csv.DictReader(f)
+            }
+    except (OSError, KeyError):
+        return {}
+
+
+def hazards_for(trail_id: Any) -> list[str]:
+    return trail_hazards().get(str(trail_id), [])
+
+
+def hike_day(hike: dict[str, Any]) -> date | None:
+    """The day a hike is planned for, in the park's own time."""
+    try:
+        return datetime.fromisoformat(hike["start_time"]).date()
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def starts_today(hike: dict[str, Any], now: datetime) -> bool:
+    """True when the hike is planned for today in park time (a hike only starts on its day)."""
+    try:
+        start = datetime.fromisoformat(hike["start_time"])
+    except (KeyError, TypeError, ValueError):
+        return False
+    return now.astimezone(start.tzinfo).date() == start.date()

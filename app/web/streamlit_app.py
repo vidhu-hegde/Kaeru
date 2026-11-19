@@ -1,4 +1,4 @@
-"""TrailMate web app (Streamlit). Run locally, with the API running on port 8000:
+"""Kaeru web app (Streamlit). Run locally, with the API running on port 8000:
 
     streamlit run app/web/streamlit_app.py
 
@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import os
 import sys
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -38,6 +38,8 @@ from app.web.format import (
     booking_link,
     campground_name,
     field_value,
+    hazards_for,
+    hike_day,
     hikes,
     later_return,
     mask_hint,
@@ -48,12 +50,20 @@ from app.web.format import (
     park_from_title,
     park_of,
     plain,
+    safety_checks,
+    source_label,
+    starts_today,
     status_label,
     trip_title,
     us_phone,
 )
 
 API_URL = os.environ.get("API_URL", "http://localhost:8000")
+
+
+def now() -> datetime:
+    """The time now. Tests set `st.session_state["now"]` to stand on a hike's own day."""
+    return st.session_state.get("now") or datetime.now(UTC)
 
 
 # ---- session helpers ---------------------------------------------------------------------
@@ -102,11 +112,12 @@ def show_flash() -> None:
 def sign_in_page() -> None:
     html(
         theme.hero(
-            "TrailMate",
+            "Kaeru",
             "Plan a safe camping and hiking trip in Yosemite or Acadia.",
             kicker="Your trip copilot",
             photo=theme.PHOTOS["yose"],
             tall=True,
+            with_logo=True,
         )
     )
     html(theme.features())
@@ -389,7 +400,7 @@ def watching_view(trip: dict[str, Any]) -> None:
         if link:
             st.link_button("Book it on Recreation.gov", link, type="primary")
         st.caption(
-            "TrailMate never books or pays for you. Book it yourself, then paste the email."
+            "Kaeru never books or pays for you. Book it yourself, then paste the email."
         )
     elif watch:
         st.info(
@@ -507,6 +518,33 @@ def plan_table(trip: dict[str, Any]) -> None:
                         else ""
                     )
                 )
+                for note in hazards_for(hike.get("trail_id")):
+                    st.warning(plain(note), icon=":material/warning:")
+                st.caption(
+                    f":material/info: Numbers from {plain(source_label(hike.get('provenance')))}"
+                )
+        if day.get("gear"):
+            with st.expander(f"What to pack for {nice_date(day['date'])}"):
+                st.markdown("\n".join(f"- {plain(g)}" for g in day["gear"]))
+
+
+def safety_list(safety: dict[str, Any] | None) -> None:
+    """Every safety rule the plan was checked against, each with a tick or a flag."""
+    checks = safety_checks(safety)
+    if not checks:
+        return
+    with st.expander(
+        f"Safety checks: {sum(ok for _, ok, _ in checks)} of {len(checks)} passed",
+        expanded=any(not ok for _, ok, _ in checks),
+    ):
+        for label, ok, _ in checks:
+            icon = (
+                ":green[:material/check_circle:]" if ok else ":orange[:material/flag:]"
+            )
+            st.markdown(f"{icon} {plain(label)}")
+        prov = (safety or {}).get("provenance")
+        if prov:
+            st.caption(f"Checked by {plain(source_label(prov))}")
 
 
 def plan_view(trip: dict[str, Any]) -> None:
@@ -518,6 +556,7 @@ def plan_view(trip: dict[str, Any]) -> None:
         st.warning(plain(trip["plan_notes"]).replace("\n", "  \n"))
     if safety.get("explanation"):
         st.info(plain(safety["explanation"]))
+    safety_list(safety)
 
     res = trip.get("reservation")
     if res:
@@ -548,15 +587,27 @@ def plan_view(trip: dict[str, Any]) -> None:
     st.divider()
     st.subheader("Going on a hike?")
     can_start = "start_hike" in actions
-    if not can_start:
+    on_today = {ref: starts_today(hike, now()) for ref, hike in hikes(trip)}
+    if not can_start and any(on_today.values()):
         st.caption(
             "Start hike is off until the plan is approved and you have an emergency contact."
         )
     for ref, hike in hikes(trip):
+        today = on_today[ref]
+        day = hike_day(hike)
+        if not today and day:
+            start_tz = datetime.fromisoformat(hike["start_time"]).tzinfo
+            past = day < now().astimezone(start_tz).date()
+            st.caption(
+                f"{plain(hike['name'])}: planned for {nice_date(day.isoformat())}, "
+                "which has passed. Plan again to get a hike for a day still ahead."
+                if past
+                else f"{plain(hike['name'])}: you can start it on {nice_date(day.isoformat())}."
+            )
         if st.button(
             f"Start hike: {hike['name']}",
             key=f"start_{ref}",
-            disabled=not can_start,
+            disabled=not (can_start and today),
             type="primary",
         ) and run(
             api().start_hike,
@@ -774,7 +825,7 @@ def profile_page() -> None:
 # ---- layout ------------------------------------------------------------------------------
 def sidebar() -> None:
     with st.sidebar:
-        st.markdown("## TrailMate")
+        html(theme.brand())
         st.caption(f"Signed in as {plain(api().display_name or 'Hiker')}")
         if st.button("My trips", use_container_width=True):
             go("trips")
@@ -801,7 +852,7 @@ def sidebar() -> None:
 
 
 def main() -> None:
-    st.set_page_config(page_title="TrailMate", page_icon=":material/hiking:")
+    st.set_page_config(page_title="Kaeru", page_icon=str(theme.LOGO_PNG))
     html(theme.CSS)
     if not api().signed_in:
         sign_in_page()

@@ -6,7 +6,7 @@ and the helpers that decide what the user sees have small tests of their own.
 
 from __future__ import annotations
 
-from datetime import time
+from datetime import UTC, datetime, time, timedelta
 from pathlib import Path
 
 import pytest
@@ -18,10 +18,14 @@ from app.web.client import ApiClient, ApiProblem
 from app.web.format import (
     booking_link,
     campground_name,
+    hazards_for,
     hikes,
     later_return,
     open_check_in,
     plain,
+    safety_checks,
+    source_label,
+    starts_today,
     status_label,
     us_phone,
 )
@@ -240,7 +244,7 @@ def shows(at, text: str) -> bool:
 def test_sign_in_page_shows_when_signed_out():
     at = page(None)
     assert not at.exception
-    assert shows(at, "TrailMate")
+    assert shows(at, 'alt="Kaeru"')
 
 
 def test_trips_profile_and_trip_pages_render():
@@ -268,8 +272,19 @@ def test_trips_profile_and_trip_pages_render():
     assert len(at.checkbox) == 6
 
     trip = c.confirm(tid, list(fakes.ALL_FIELDS))
+    at = page(c, page="trip", trip_id=tid)  # plan screen: checks, sources, hazards
+    assert not at.exception
+    assert any(e.label.startswith("Safety checks: 4 of 4 passed") for e in at.expander)
+    assert any("Numbers from" in c.value and "Tobler" in c.value for c in at.caption)
+
     at_hike_start(orch, tid)  # Start is only offered on the hike's own day
-    at = page(c, page="trip", trip_id=tid)
+    hike_start = orch.clock()
+    at = page(c, page="trip", trip_id=tid, now=hike_start - timedelta(days=1))
+    start = [b for b in at.button if b.label.startswith("Start hike")]
+    assert start and start[0].disabled  # the day before: greyed out, and says when
+    assert any("you can start it on Fri Dec 4" in c.value for c in at.caption)
+
+    at = page(c, page="trip", trip_id=tid, now=hike_start)
     assert not at.exception
     start = [b for b in at.button if b.label.startswith("Start hike")]
     assert start and not start[0].disabled
@@ -371,3 +386,49 @@ def test_dates_are_picked_on_one_calendar():
     # Both questions answered in one go: Intake has moved past "leave".
     q = c.send_message(tid, "change resume")["intake"]["question"]
     assert q["id"] not in ("arrive", "leave")
+
+
+# ---- the trip plan screen -------------------------------------------------------------------
+def test_safety_checks_group_each_rule_and_flag_any_failure():
+    safety = {
+        "rule_results": [
+            {"rule_id": "daylight_buffer", "passed": True},
+            {"rule_id": "daylight_buffer", "passed": True},
+            {"rule_id": "fitness_per_hike", "passed": True},
+            {"rule_id": "fitness_per_hike", "passed": False},
+            {"rule_id": "new_rule", "passed": True},
+        ]
+    }
+    assert safety_checks(safety) == [
+        ("Back well before dark", True, 2),
+        ("Each hike fits your fitness", False, 2),
+        ("New rule", True, 1),
+    ]
+    assert safety_checks(None) == []
+
+
+def test_sources_and_hazards_come_from_the_data():
+    prov = {"source": "mcp:hike_times (Tobler)", "fetched_at": "2026-12-01T15:00:00Z"}
+    assert source_label(prov) == "hike_times (Tobler), Dec 1"
+    assert source_label(None) == "unknown source"
+    assert any(h.startswith("TIDE:") for h in hazards_for("acad-bar-island"))
+    assert hazards_for("no-such-trail") == []
+
+
+def test_a_hike_starts_only_on_its_own_day_in_park_time():
+    hike = {"start_time": "2026-12-04T08:00:00-08:00"}
+    # 11 PM on Dec 3 in Yosemite is already Dec 4 in UTC: still the day before.
+    assert not starts_today(hike, datetime(2026, 12, 4, 7, 0, tzinfo=UTC))
+    assert starts_today(hike, datetime(2026, 12, 4, 15, 0, tzinfo=UTC))
+    assert not starts_today(hike, datetime(2026, 12, 5, 9, 0, tzinfo=UTC))
+    assert not starts_today({}, datetime(2026, 12, 4, 15, 0, tzinfo=UTC))
+
+
+def test_the_kaeru_logo_ships_with_the_app():
+    from app.web import theme
+
+    assert theme.LOGO_SVG.is_file() and theme.LOGO_PNG.is_file()
+    mark = theme.logo(40)
+    assert mark.startswith('<img class="tm-logo" src="data:image/svg+xml;base64,')
+    assert 'alt="Kaeru"' in theme.brand()  # the frog on the Summit wordmark
+    assert theme.LOCKUP_SVG.is_file() and theme.LOCKUP_LIGHT_SVG.is_file()
