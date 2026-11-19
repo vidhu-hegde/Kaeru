@@ -1,20 +1,20 @@
 table,record_id,field,source,source_url,fetched_at
-campgrounds,232447,campground_id,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232447,2026-11-10 23:08 UTC
+campgrounds,232447,campground_id,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232447,2026-11-18 16:12 UTC
 campgrounds,232447,name,our project list (scripts/common.py),,
 campgrounds,232447,park,our project list (scripts/common.py),,
 campgrounds,232447,park_code,our project list (scripts/common.py),,
-campgrounds,232447,nps_campground_id,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
-campgrounds,232447,latitude,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232447,2026-11-10 23:08 UTC
-campgrounds,232447,longitude,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232447,2026-11-10 23:08 UTC
-campgrounds,232447,booking_url,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
-campgrounds,232447,nps_page_url,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
-campgrounds,232447,phone,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232447,2026-11-10 23:08 UTC
-campgrounds,232447,reservable,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232447,2026-11-10 23:08 UTC
-campgrounds,232447,fee_min_per_night_usd,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
-campgrounds,232447,fee_details,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
-campgrounds,232447,season,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
-campgrounds,232447,closed_from,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
-campgrounds,232447,closed_to,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
+campgrounds,232447,nps_campground_id,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
+campgrounds,232447,latitude,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232447,2026-11-18 16:12 UTC
+campgrounds,232447,longitude,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232447,2026-11-18 16:12 UTC
+campgrounds,232447,booking_url,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
+campgrounds,232447,nps_page_url,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
+campgrounds,232447,phone,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232447,2026-11-18 16:12 UTC
+campgrounds,232447,reservable,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232447,2026-11-18 16:12 UTC
+campgrounds,232447,fee_min_per_night_usd,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
+campgrounds,232447,fee_details,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
+campgrounds,232447,season,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
+campgrounds,232447,closed_from,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
+campgrounds,232447,closed_to,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
 campgrounds,232447,stay_limit_peak_nights,Yosemite NPS camping regulations page,https://www.nps.gov/yose/planyourvisit/campregs.htm,checked by hand 2026-11-10
 campgrounds,232447,stay_limit_peak_period,Yosemite NPS camping regulations page,https://www.nps.gov/yose/planyourvisit/campregs.htm,checked by hand 2026-11-10
 campgrounds,232447,stay_limit_peak_scope,Yosemite NPS camping regulations page,https://www.nps.gov/yose/planyourvisit/campregs.htm,checked by hand 2026-11-10
@@ -22,31 +22,31 @@ campgrounds,232447,stay_limit_peak_scope_code,Yosemite NPS camping regulations p
 campgrounds,232447,stay_limit_peak_start,Yosemite NPS camping regulations page,https://www.nps.gov/yose/planyourvisit/campregs.htm,checked by hand 2026-11-10
 campgrounds,232447,stay_limit_peak_end,Yosemite NPS camping regulations page,https://www.nps.gov/yose/planyourvisit/campregs.htm,checked by hand 2026-11-10
 campgrounds,232447,stay_limit_year_nights,Yosemite NPS camping regulations page,https://www.nps.gov/yose/planyourvisit/campregs.htm,checked by hand 2026-11-10
-campgrounds,232447,reservation_rules,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
-campgrounds,232447,sites_total_nps,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
-campgrounds,232447,sites_total_ridb,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232447,2026-11-10 23:08 UTC
-campgrounds,232447,sites_reservable_ridb,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232447,2026-11-10 23:08 UTC
-campgrounds,232447,potable_water,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
-campgrounds,232447,toilets,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
-campgrounds,232447,showers,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
-campgrounds,232447,cell_reception,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
-campgrounds,232447,food_storage_lockers,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
-campgrounds,232449,campground_id,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232449,2026-11-10 23:08 UTC
+campgrounds,232447,reservation_rules,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
+campgrounds,232447,sites_total_nps,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
+campgrounds,232447,sites_total_ridb,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232447,2026-11-18 16:12 UTC
+campgrounds,232447,sites_reservable_ridb,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232447,2026-11-18 16:12 UTC
+campgrounds,232447,potable_water,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
+campgrounds,232447,toilets,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
+campgrounds,232447,showers,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
+campgrounds,232447,cell_reception,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
+campgrounds,232447,food_storage_lockers,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
+campgrounds,232449,campground_id,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232449,2026-11-18 16:12 UTC
 campgrounds,232449,name,our project list (scripts/common.py),,
 campgrounds,232449,park,our project list (scripts/common.py),,
 campgrounds,232449,park_code,our project list (scripts/common.py),,
-campgrounds,232449,nps_campground_id,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
-campgrounds,232449,latitude,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232449,2026-11-10 23:08 UTC
-campgrounds,232449,longitude,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232449,2026-11-10 23:08 UTC
-campgrounds,232449,booking_url,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
-campgrounds,232449,nps_page_url,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
-campgrounds,232449,phone,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232449,2026-11-10 23:08 UTC
-campgrounds,232449,reservable,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232449,2026-11-10 23:08 UTC
-campgrounds,232449,fee_min_per_night_usd,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
-campgrounds,232449,fee_details,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
-campgrounds,232449,season,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
-campgrounds,232449,closed_from,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
-campgrounds,232449,closed_to,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
+campgrounds,232449,nps_campground_id,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
+campgrounds,232449,latitude,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232449,2026-11-18 16:12 UTC
+campgrounds,232449,longitude,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232449,2026-11-18 16:12 UTC
+campgrounds,232449,booking_url,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
+campgrounds,232449,nps_page_url,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
+campgrounds,232449,phone,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232449,2026-11-18 16:12 UTC
+campgrounds,232449,reservable,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232449,2026-11-18 16:12 UTC
+campgrounds,232449,fee_min_per_night_usd,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
+campgrounds,232449,fee_details,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
+campgrounds,232449,season,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
+campgrounds,232449,closed_from,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
+campgrounds,232449,closed_to,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
 campgrounds,232449,stay_limit_peak_nights,Yosemite NPS camping regulations page,https://www.nps.gov/yose/planyourvisit/campregs.htm,checked by hand 2026-11-10
 campgrounds,232449,stay_limit_peak_period,Yosemite NPS camping regulations page,https://www.nps.gov/yose/planyourvisit/campregs.htm,checked by hand 2026-11-10
 campgrounds,232449,stay_limit_peak_scope,Yosemite NPS camping regulations page,https://www.nps.gov/yose/planyourvisit/campregs.htm,checked by hand 2026-11-10
@@ -54,31 +54,31 @@ campgrounds,232449,stay_limit_peak_scope_code,Yosemite NPS camping regulations p
 campgrounds,232449,stay_limit_peak_start,Yosemite NPS camping regulations page,https://www.nps.gov/yose/planyourvisit/campregs.htm,checked by hand 2026-11-10
 campgrounds,232449,stay_limit_peak_end,Yosemite NPS camping regulations page,https://www.nps.gov/yose/planyourvisit/campregs.htm,checked by hand 2026-11-10
 campgrounds,232449,stay_limit_year_nights,Yosemite NPS camping regulations page,https://www.nps.gov/yose/planyourvisit/campregs.htm,checked by hand 2026-11-10
-campgrounds,232449,reservation_rules,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
-campgrounds,232449,sites_total_nps,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
-campgrounds,232449,sites_total_ridb,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232449,2026-11-10 23:08 UTC
-campgrounds,232449,sites_reservable_ridb,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232449,2026-11-10 23:08 UTC
-campgrounds,232449,potable_water,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
-campgrounds,232449,toilets,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
-campgrounds,232449,showers,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
-campgrounds,232449,cell_reception,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
-campgrounds,232449,food_storage_lockers,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-10 23:18 UTC
-campgrounds,232508,campground_id,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232508,2026-11-10 23:08 UTC
+campgrounds,232449,reservation_rules,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
+campgrounds,232449,sites_total_nps,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
+campgrounds,232449,sites_total_ridb,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232449,2026-11-18 16:12 UTC
+campgrounds,232449,sites_reservable_ridb,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232449,2026-11-18 16:12 UTC
+campgrounds,232449,potable_water,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
+campgrounds,232449,toilets,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
+campgrounds,232449,showers,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
+campgrounds,232449,cell_reception,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
+campgrounds,232449,food_storage_lockers,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
+campgrounds,232508,campground_id,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232508,2026-11-18 16:12 UTC
 campgrounds,232508,name,our project list (scripts/common.py),,
 campgrounds,232508,park,our project list (scripts/common.py),,
 campgrounds,232508,park_code,our project list (scripts/common.py),,
-campgrounds,232508,nps_campground_id,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
-campgrounds,232508,latitude,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232508,2026-11-10 23:08 UTC
-campgrounds,232508,longitude,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232508,2026-11-10 23:08 UTC
-campgrounds,232508,booking_url,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
-campgrounds,232508,nps_page_url,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
-campgrounds,232508,phone,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232508,2026-11-10 23:08 UTC
-campgrounds,232508,reservable,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232508,2026-11-10 23:08 UTC
-campgrounds,232508,fee_min_per_night_usd,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
-campgrounds,232508,fee_details,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
-campgrounds,232508,season,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
-campgrounds,232508,closed_from,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
-campgrounds,232508,closed_to,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
+campgrounds,232508,nps_campground_id,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
+campgrounds,232508,latitude,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232508,2026-11-18 16:12 UTC
+campgrounds,232508,longitude,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232508,2026-11-18 16:12 UTC
+campgrounds,232508,booking_url,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
+campgrounds,232508,nps_page_url,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
+campgrounds,232508,phone,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232508,2026-11-18 16:12 UTC
+campgrounds,232508,reservable,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232508,2026-11-18 16:12 UTC
+campgrounds,232508,fee_min_per_night_usd,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
+campgrounds,232508,fee_details,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
+campgrounds,232508,season,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
+campgrounds,232508,closed_from,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
+campgrounds,232508,closed_to,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
 campgrounds,232508,stay_limit_peak_nights,Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages),https://www.recreation.gov/camping/campgrounds/232508,checked by hand 2026-11-10
 campgrounds,232508,stay_limit_peak_period,Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages),https://www.recreation.gov/camping/campgrounds/232508,checked by hand 2026-11-10
 campgrounds,232508,stay_limit_peak_scope,Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages),https://www.recreation.gov/camping/campgrounds/232508,checked by hand 2026-11-10
@@ -86,31 +86,31 @@ campgrounds,232508,stay_limit_peak_scope_code,Recreation.gov 'Need to Know' sect
 campgrounds,232508,stay_limit_peak_start,Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages),https://www.recreation.gov/camping/campgrounds/232508,checked by hand 2026-11-10
 campgrounds,232508,stay_limit_peak_end,Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages),https://www.recreation.gov/camping/campgrounds/232508,checked by hand 2026-11-10
 campgrounds,232508,stay_limit_year_nights,Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages),https://www.recreation.gov/camping/campgrounds/232508,checked by hand 2026-11-10
-campgrounds,232508,reservation_rules,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
-campgrounds,232508,sites_total_nps,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
-campgrounds,232508,sites_total_ridb,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232508,2026-11-10 23:08 UTC
-campgrounds,232508,sites_reservable_ridb,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232508,2026-11-10 23:08 UTC
-campgrounds,232508,potable_water,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
-campgrounds,232508,toilets,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
-campgrounds,232508,showers,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
-campgrounds,232508,cell_reception,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
-campgrounds,232508,food_storage_lockers,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
-campgrounds,234674,campground_id,RIDB API,https://ridb.recreation.gov/api/v1/facilities/234674,2026-11-10 23:08 UTC
+campgrounds,232508,reservation_rules,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
+campgrounds,232508,sites_total_nps,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
+campgrounds,232508,sites_total_ridb,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232508,2026-11-18 16:12 UTC
+campgrounds,232508,sites_reservable_ridb,RIDB API,https://ridb.recreation.gov/api/v1/facilities/232508,2026-11-18 16:12 UTC
+campgrounds,232508,potable_water,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
+campgrounds,232508,toilets,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
+campgrounds,232508,showers,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
+campgrounds,232508,cell_reception,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
+campgrounds,232508,food_storage_lockers,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
+campgrounds,234674,campground_id,RIDB API,https://ridb.recreation.gov/api/v1/facilities/234674,2026-11-18 16:12 UTC
 campgrounds,234674,name,our project list (scripts/common.py),,
 campgrounds,234674,park,our project list (scripts/common.py),,
 campgrounds,234674,park_code,our project list (scripts/common.py),,
-campgrounds,234674,nps_campground_id,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
-campgrounds,234674,latitude,RIDB API,https://ridb.recreation.gov/api/v1/facilities/234674,2026-11-10 23:08 UTC
-campgrounds,234674,longitude,RIDB API,https://ridb.recreation.gov/api/v1/facilities/234674,2026-11-10 23:08 UTC
-campgrounds,234674,booking_url,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
-campgrounds,234674,nps_page_url,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
-campgrounds,234674,phone,RIDB API,https://ridb.recreation.gov/api/v1/facilities/234674,2026-11-10 23:08 UTC
-campgrounds,234674,reservable,RIDB API,https://ridb.recreation.gov/api/v1/facilities/234674,2026-11-10 23:08 UTC
-campgrounds,234674,fee_min_per_night_usd,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
-campgrounds,234674,fee_details,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
-campgrounds,234674,season,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
-campgrounds,234674,closed_from,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
-campgrounds,234674,closed_to,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
+campgrounds,234674,nps_campground_id,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
+campgrounds,234674,latitude,RIDB API,https://ridb.recreation.gov/api/v1/facilities/234674,2026-11-18 16:12 UTC
+campgrounds,234674,longitude,RIDB API,https://ridb.recreation.gov/api/v1/facilities/234674,2026-11-18 16:12 UTC
+campgrounds,234674,booking_url,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
+campgrounds,234674,nps_page_url,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
+campgrounds,234674,phone,RIDB API,https://ridb.recreation.gov/api/v1/facilities/234674,2026-11-18 16:12 UTC
+campgrounds,234674,reservable,RIDB API,https://ridb.recreation.gov/api/v1/facilities/234674,2026-11-18 16:12 UTC
+campgrounds,234674,fee_min_per_night_usd,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
+campgrounds,234674,fee_details,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
+campgrounds,234674,season,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
+campgrounds,234674,closed_from,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
+campgrounds,234674,closed_to,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
 campgrounds,234674,stay_limit_peak_nights,Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages),https://www.recreation.gov/camping/campgrounds/232508,checked by hand 2026-11-10
 campgrounds,234674,stay_limit_peak_period,Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages),https://www.recreation.gov/camping/campgrounds/232508,checked by hand 2026-11-10
 campgrounds,234674,stay_limit_peak_scope,Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages),https://www.recreation.gov/camping/campgrounds/232508,checked by hand 2026-11-10
@@ -118,12 +118,12 @@ campgrounds,234674,stay_limit_peak_scope_code,Recreation.gov 'Need to Know' sect
 campgrounds,234674,stay_limit_peak_start,Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages),https://www.recreation.gov/camping/campgrounds/232508,checked by hand 2026-11-10
 campgrounds,234674,stay_limit_peak_end,Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages),https://www.recreation.gov/camping/campgrounds/232508,checked by hand 2026-11-10
 campgrounds,234674,stay_limit_year_nights,Recreation.gov 'Need to Know' section (same text on Blackwoods and Seawall pages),https://www.recreation.gov/camping/campgrounds/232508,checked by hand 2026-11-10
-campgrounds,234674,reservation_rules,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
-campgrounds,234674,sites_total_nps,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
-campgrounds,234674,sites_total_ridb,RIDB API,https://ridb.recreation.gov/api/v1/facilities/234674,2026-11-10 23:08 UTC
-campgrounds,234674,sites_reservable_ridb,RIDB API,https://ridb.recreation.gov/api/v1/facilities/234674,2026-11-10 23:08 UTC
-campgrounds,234674,potable_water,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
-campgrounds,234674,toilets,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
-campgrounds,234674,showers,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
-campgrounds,234674,cell_reception,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
-campgrounds,234674,food_storage_lockers,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-10 23:18 UTC
+campgrounds,234674,reservation_rules,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
+campgrounds,234674,sites_total_nps,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
+campgrounds,234674,sites_total_ridb,RIDB API,https://ridb.recreation.gov/api/v1/facilities/234674,2026-11-18 16:12 UTC
+campgrounds,234674,sites_reservable_ridb,RIDB API,https://ridb.recreation.gov/api/v1/facilities/234674,2026-11-18 16:12 UTC
+campgrounds,234674,potable_water,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
+campgrounds,234674,toilets,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
+campgrounds,234674,showers,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
+campgrounds,234674,cell_reception,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
+campgrounds,234674,food_storage_lockers,NPS API,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC

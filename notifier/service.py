@@ -77,12 +77,13 @@ class Notifier:
                 "campsite_opening", quiet, bool(contact.phone), bool(contact.email)
             )
             if not plan:
-                why = (
-                    "quiet hours and no email address for this contact"
-                    if quiet
-                    else "this contact has no phone or email"
-                )
-                raise NotifyFailed(f"alert held: {why}")
+                if quiet:
+                    # Held on purpose. Only this case starts with "alert held": the
+                    # Orchestrator tells the user "quiet hours" when it sees that prefix.
+                    raise NotifyFailed(
+                        "alert held: quiet hours and no email address for this contact"
+                    )
+                raise NotifyFailed("this contact has no phone or email")
 
             link = booking_link(opening.campsite_id, opening.campground_id)
             body = f"{self.writer.write(opening, watch.nickname)} Book: {link}"

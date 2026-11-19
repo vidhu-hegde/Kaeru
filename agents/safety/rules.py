@@ -12,12 +12,16 @@ objects in `agents.safety.plan` both work.
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Literal, Protocol
 
 from agents.checkin.monitor import grace_for
+from tools.closures import access_road
+from tools.tides import crossing_windows, fits_a_window, window_hours
+from tools.trail_data import ToolError
 
 from .trails import Trail, difficulty_score
 
@@ -56,6 +60,25 @@ NOT_FIXABLE = frozenset({"data_fresh"})
 ICY_WARNING = "icy_footing"
 # Thunder soon after the planned return, within the Check-in grace period (Hussain, #36).
 STORM_AFTER_WARNING = "storm_after_return"
+# An NPS alert about the road to the trailhead that names no trail (e.g. a partial Park Loop
+# Road closure): the hike passes, with the alert text beside it (D3, agreed on #57).
+ROAD_ALERT_WARNING = "road_alert"
+ALERT_TEXT_MAX = 200  # NPS alert text is data shown to the hiker; keep it short
+# Web addresses, emails and phone numbers are taken out of quoted alert text: an alert (or
+# something pretending to be one) must not hand the hiker a link or a number to call
+# (Vidhu, #71). Links are built by code only (CLAUDE.md).
+_ALERT_LINK = re.compile(
+    r"https?://\S+|www\.\S+|\b[\w.-]+\.(?:gov|com|org|net|us|io)\b\S*|\S+@\S+",
+    re.IGNORECASE,
+)
+_ALERT_PHONE = re.compile(r"(?:\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b")
+
+
+def quoted_alert(text: str) -> str:
+    """Alert text safe to quote to the hiker: no links or phone numbers, one line, short."""
+    text = _ALERT_PHONE.sub("[number removed]", _ALERT_LINK.sub("[link removed]", text))
+    return " ".join(text.split())[:ALERT_TEXT_MAX]
+
 
 # Fitness ladder (NPS Shenandoah difficulty score). Index 4 = no limit, very_good only.
 LADDER = (50.0, 100.0, 150.0, 200.0, math.inf)
@@ -339,6 +362,29 @@ def closure(hike: HikeLike, day: date, c: ConditionsLike) -> RuleResult:
                     "ends_on": cl.ends_on.isoformat() if cl.ends_on else "",
                 },
             )
+    # A road closure with no trail (partial, e.g. Park Loop Road) doesn't block, but every
+    # hike reached by that road gets the alert text beside it, so it is never lost.
+    road = access_road(hike.trail_id)
+    for cl in c.closures:
+        started = cl.starts_on is None or cl.starts_on <= day
+        not_ended = cl.ends_on is None or day <= cl.ends_on
+        if (
+            road is not None
+            and cl.kind == "road"
+            and cl.trail_id is None
+            and cl.name == road
+            and started
+            and not_ended
+        ):
+            return RuleResult(
+                "closure",
+                True,
+                {
+                    "warning": ROAD_ALERT_WARNING,
+                    "road": road,
+                    "alert_text": quoted_alert(cl.status),
+                },
+            )
     return RuleResult("closure", True, {})
 
 
@@ -443,13 +489,57 @@ def altitude(trail: Trail, profile: Profile) -> RuleResult:
     )
 
 
-def tide(trail: Trail) -> RuleResult:
-    # v1 has no tide data (RULES.md D5), so a tidal trail never has a known safe window.
-    return RuleResult(
-        "tide",
-        not trail.needs_low_tide,
-        {"needs_low_tide": int(trail.needs_low_tide), "tide_window_known": 0},
+def tide(trail: Trail, hike: HikeLike | None = None) -> RuleResult:
+    """A tidal crossing (Bar Island) must go out AND come back inside one low-tide window.
+
+    Windows come from NOAA predictions (`tools.tides`, Hussain, D5). Without the hike's times
+    (the Planner's quick check) or without predictions for the date, a tidal trail is flagged:
+    an unknown window is never treated as safe.
+    """
+    if not trail.needs_low_tide:
+        return RuleResult("tide", True, {"needs_low_tide": 0})
+    values: dict[str, Value] = {"needs_low_tide": 1, "tide_window_known": 0}
+    if hike is None:
+        return RuleResult("tide", False, values)
+    values |= {
+        "start_time": hike.start_time.isoformat(),
+        "expected_return": hike.expected_return.isoformat(),
+    }
+    # The window length lives only in trails.csv; tools.tides reads it by trail ID (#72).
+    try:
+        values["window_hours"] = window_hours(trail.trail_id)
+        window = fits_a_window(hike.start_time, hike.expected_return, trail.trail_id)
+        day_windows = crossing_windows(hike.start_time.date(), trail.trail_id)
+    except ToolError as e:
+        return RuleResult("tide", False, values | {"tide_unknown": str(e)})
+    values["tide_window_known"] = 1
+    if window is not None:
+        return RuleResult(
+            "tide",
+            True,
+            values
+            | {
+                "low_tide_at": window.low_tide.isoformat(),
+                "window_start": window.start.isoformat(),
+                "window_end": window.end.isoformat(),
+                "source": window.source,
+                "fetched_at": window.fetched_at,
+            },
+        )
+    # The windows that start and end that day (not the night ones spilling over from the day
+    # before or after), so the Planner and the hiker can see when it would work.
+    day = hike.start_time.date()
+    tz = hike.start_time.tzinfo
+    same_day = [
+        w
+        for w in day_windows
+        if w.start.astimezone(tz).date() == day == w.end.astimezone(tz).date()
+    ] or day_windows
+    windows = " ".join(
+        f"{w.start.astimezone(tz).isoformat()}/{w.end.astimezone(tz).isoformat()}"
+        for w in sorted(same_day, key=lambda w: w.start)
     )
+    return RuleResult("tide", False, values | {"windows": windows})
 
 
 # ---- Rules: one day --------------------------------------------------------------------

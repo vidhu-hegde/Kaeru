@@ -81,4 +81,4 @@ short walk, an iron-rung trail for someone who rarely hikes, a closure that has 
   results and their numbers (CLAUDE.md, context management), never the user's contacts or
   location, and it can never change pass or flag.
 - **Reviewer** and **Check-in Monitor** (due Fri Nov 20).
-- Data requests D2 to D5 in `RULES.md` (hourly forecast, access roads, shared profile, tides).
+- Data requests D3 (access roads) and D4 (shared profile) in `RULES.md`. D2 (hourly forecast) and D5 (tides) are done.

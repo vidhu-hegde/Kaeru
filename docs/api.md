@@ -174,6 +174,7 @@ check_ins               {hike_ref: CheckIn}       (schemas/check_in.py)
 
 `escalation.message` is already plain words for the user. Show it as it is, and offer one button
 per entry in `escalation.resume_to`.
+When a campsite alert could not be sent (`reason: notify_failed`), the message also says which site opened and why it was not sent. `details` has `campground`, `site`, `arrival`, `departure` and `why` (`held_quiet_hours` or `send_failed`). The raw error text is never shown.
 
 ### Statuses and what the page shows
 
