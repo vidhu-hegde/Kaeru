@@ -29,3 +29,17 @@ only, never to late-hiker alerts; links are built by code; LLMs write words, not
 - Found while testing: the Monitor stops at the first failed send (`xfail` test `test_ports.py`). If the
   hiker's reminder fails, emergency contacts are not alerted. Issue for Supriya.
 - Twilio trial: only verified numbers can be texted; email covers the rest (`--check-numbers`).
+
+## Update 2026-11-19: the Twilio free trial cannot send our alerts
+Found by trying one real text: Twilio answered error 572006 ("Invalid template name"). Its documentation
+says trial accounts can only use predefined SMS templates (https://www.twilio.com/docs/api/errors/572006.md).
+Our alerts are custom text (site, dates, link), so SMS needs a paid account. We chose not to pay.
+- **Email is the live channel for the demo.** One real email through a free Gmail SMTP login (app password)
+  reached an inbox on 2026-11-19. Leave the three `TWILIO_*` settings empty so the Notifier skips SMS and
+  does not try, fail and fall back on every alert.
+- **The SMS adapter stays**, with its fake-channel tests, so a paid account works with no code change.
+  The report says live SMS was not sent and why.
+- Because email is now the main channel, every user and emergency contact needs an email address. A
+  campsite alert held for quiet hours (decision 2) only goes out when the contact has one.
+- Not decided: a free push channel such as Telegram (recipients must start the bot; the shared
+  `Contact` format has no chat id). Only if there is time, as a demo extra.
