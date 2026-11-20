@@ -22,6 +22,10 @@ PARK_TIMEZONES = {"yose": "America/Los_Angeles", "acad": "America/New_York"}
 
 Season = Literal["open", "closed", "unknown"]
 
+# A closure this long or longer is a season (winter) that comes back every year; anything
+# shorter is a one-off. The winter closures are 5-7 months; storm closures are a few days.
+SEASONAL_CLOSURE_DAYS = 30
+
 
 @dataclass(frozen=True)
 class Campground:
@@ -40,13 +44,21 @@ class Campground:
     def season_on(self, day: date) -> Season:
         """Is the campground open on `day`?
 
-        `closed_from` / `closed_to` hold only the NEXT closure the park has announced. A date in
-        the same part of the year one season later is "unknown": the park hasn't announced it.
+        `closed_from` / `closed_to` hold only the NEXT closure the park has announced. A long
+        (seasonal) closure comes back every year, so a date in the same part of the year one
+        season later is "unknown": the park hasn't announced it. A short closure (a storm,
+        repairs) is a one-off: closed on its own dates, open the rest of the time. A closure
+        with no reopening date announced is closed from its start on, never open (the same as
+        the Conditions agent's `tools.closures`).
         """
-        if self.closed_from is None or self.closed_to is None:
-            return "open"  # open all year (Upper Pines)
+        if self.closed_from is None:
+            return "open"  # no closure announced
+        if self.closed_to is None:  # reopening not announced
+            return "closed" if day >= self.closed_from else "open"
         if self.closed_from <= day <= self.closed_to:
             return "closed"
+        if (self.closed_to - self.closed_from).days + 1 < SEASONAL_CLOSURE_DAYS:
+            return "open"  # one-off closure (Upper Pines storm, Nov 18-20, 2026)
         next_from = _one_year_later(self.closed_from)
         next_to = _one_year_later(self.closed_to)
         if next_from <= day <= next_to:
