@@ -17,6 +17,7 @@ from .errors import ChannelError, NotVerified
 TWILIO_UNVERIFIED = (
     21608  # "The number is unverified": a trial account texting an unknown number
 )
+TWILIO_TRIAL_TEMPLATES_ONLY = 572006  # "Invalid template name": a trial account may only send Twilio's own templates
 
 
 class Channel(Protocol):
@@ -55,6 +56,11 @@ class TwilioSmsChannel:
             if err.code == TWILIO_UNVERIFIED:
                 raise NotVerified(
                     "this number is not verified in the Twilio trial account"
+                ) from None
+            if err.code == TWILIO_TRIAL_TEMPLATES_ONLY:
+                raise ChannelError(
+                    "Twilio trial accounts can only send predefined templates (error 572006); "
+                    "our alerts are custom text, so SMS needs a paid account"
                 ) from None
             raise ChannelError(f"Twilio error {err.code} (HTTP {err.status})") from None
         except Exception as err:  # noqa: BLE001 - network, timeouts, bad credentials...

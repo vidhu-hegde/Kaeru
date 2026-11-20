@@ -66,14 +66,21 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
 
     if args.check_numbers:
+        env = os.environ
+        for var in ("TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN"):
+            if not env.get(var):  # empty counts as not set (a blank .env line)
+                print(f"{var} is not set (see .env.example)", file=sys.stderr)
+                return 2
         try:
             from twilio.rest import Client
 
-            env = os.environ
             client = Client(env["TWILIO_ACCOUNT_SID"], env["TWILIO_AUTH_TOKEN"])
             result = check_numbers(client, args.check_numbers)
-        except KeyError as err:
-            print(f"{err.args[0]} is not set (see .env.example)", file=sys.stderr)
+        except Exception as err:  # noqa: BLE001 - one plain line, never a traceback
+            print(
+                f"could not read the Twilio verified numbers ({type(err).__name__})",
+                file=sys.stderr,
+            )
             return 2
         for n in result.verified:
             print(f"verified      {n}")

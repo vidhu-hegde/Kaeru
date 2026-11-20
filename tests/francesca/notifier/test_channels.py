@@ -67,6 +67,17 @@ def test_other_twilio_errors_become_channel_errors_without_the_phone_number() ->
     assert "30008" in str(err.value) and "+12075550101" not in str(err.value)
 
 
+def test_a_trial_account_that_cannot_send_custom_text_says_so() -> None:
+    """Twilio trials only send predefined templates (error 572006); our alerts are custom text."""
+    ch = TwilioSmsChannel(
+        FakeTwilioClient(twilio_error(572006)), from_number="+12075550000"
+    )
+    with pytest.raises(ChannelError) as err:
+        ch.send("+12075550100", "Campsite open")
+    assert "predefined" in str(err.value) and "paid" in str(err.value)
+    assert "+12075550100" not in str(err.value)
+
+
 def test_a_network_error_is_a_channel_error() -> None:
     ch = TwilioSmsChannel(FakeTwilioClient(OSError("down")), from_number="+12075550000")
     with pytest.raises(ChannelError):

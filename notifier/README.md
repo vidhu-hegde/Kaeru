@@ -43,7 +43,10 @@ sent/failed, newest first) and `forget(recipient_ref)` (delete after the trip).
   (variables in `.env.example`). With no SMTP settings, pass only `{"sms": ...}`.
 - `alerts_reach_people` is true when at least one real channel (text or email) is set up.
 
-## Twilio trial
-The trial account can only text numbers verified in the Twilio console (Verified Caller IDs). A text to
-another number fails with error 21608 (`NotVerified`) and the Notifier falls back to email.
-`--check-numbers` lists which of the team's numbers are not verified yet.
+## Twilio trial: SMS needs a paid account
+A free Twilio trial can only send Twilio's predefined templates (error 572006), and our alerts are custom
+text. So SMS cannot be used on the free trial; the demo uses email (set the five `SMTP_*` variables and
+leave the three `TWILIO_*` ones empty). With a paid account, set the `TWILIO_*` variables and SMS works
+with no code change. Until an account is upgraded, it can only text numbers verified in the Twilio console; a text to
+another number fails with error 21608 (`NotVerified`) and the Notifier falls back to email. `--check-numbers` lists which numbers Twilio knows as verified; an empty or wrong setting prints
+one plain line.
