@@ -8,9 +8,12 @@ Four checks against answers we did not compute ourselves (targets agreed on #40)
 2. Sun: sunrise and sunset within 2 minutes of the US Naval Observatory (data/manual/usno_sun_times.json).
 3. Hike times: within the NPS published range (+/-10%) for the trails NPS gives a time for
    (data/manual/nps_hike_times.json). Target: at least 20 of 24 (21 at the calibrated factor).
+   NOT independent: HIKE_TRAIL_FACTOR (1.4) was calibrated on these same NPS times (#42), so this
+   shows agreement with NPS, not accuracy on hikes we did not tune to.
 4. Trail distances: every trail within 15% (or 0.3 mi) of the NPS distance, or marked `review` in
    trails.csv. Same two limits as scripts/build_trails.py, so a short trail a few hundred feet off
-   (Bridalveil Fall: 0.41 vs 0.5 mi) is not a miss.
+   (Bridalveil Fall: 0.41 vs 0.5 mi) is not a miss. This passes by design (it checks the build
+   applied its own rule), so the result also says how many trails are marked review.
 
 Offline: reads data/ only.
 """
@@ -48,13 +51,15 @@ class Check:
     total: int
     target: int  # how many must be right to pass
     misses: tuple[str, ...]
+    note: str = ""  # what the number does and does not show (Vidhatri, #77)
 
     @property
     def passed(self) -> bool:
         return self.right >= self.target
 
     def text(self) -> str:
-        return f"{self.name} {self.right}/{self.total}"
+        out = f"{self.name} {self.right}/{self.total}"
+        return f"{out} ({self.note})" if self.note else out
 
 
 def _minutes(hhmm: str) -> int:
@@ -110,6 +115,7 @@ def nps_times_check() -> Check:
         len(ranges),
         NPS_TARGET,
         tuple(misses),
+        "calibrated on these NPS times",
     )
 
 
@@ -125,8 +131,14 @@ def distance_check() -> Check:
             misses.append(
                 f"{r['trail_id']}: {pct:.0f}% ({ours - nps:+.2f} mi), not marked review"
             )
+    in_review = sum(r["check"] == "review" for r in rows)
     return Check(
-        "trail distances", len(rows) - len(misses), len(rows), len(rows), tuple(misses)
+        "trail distances",
+        len(rows) - len(misses),
+        len(rows),
+        len(rows),
+        tuple(misses),
+        f"{in_review} marked review",
     )
 
 

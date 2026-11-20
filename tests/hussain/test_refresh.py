@@ -102,3 +102,31 @@ def test_peak_seasons_table_has_this_season_and_the_next() -> None:
         "2028-05-01",
     }
     assert all(r["source"] and r["checked_on"] for r in rows)
+
+
+def test_unchanged_rows_keep_their_fetch_time(tmp_path: Path) -> None:
+    # Francesca on #75: a refresh that changes nothing should not rewrite all 841 rows.
+    from build_campground_tables import keep_unchanged_fetch_times, write_csv
+
+    old = [site("1"), site("2")]
+    write_csv(tmp_path / "campsites.csv", old)
+    new = [
+        site("1", fetched_at="2026-11-24 08:00 UTC"),
+        site("2", max_people="8", fetched_at="2026-11-24 08:00 UTC"),
+        site("3", fetched_at="2026-11-24 08:00 UTC"),
+    ]
+    keep_unchanged_fetch_times(new, tmp_path / "campsites.csv")
+    assert [r["fetched_at"] for r in new] == [
+        "2026-11-10 23:08 UTC",  # same values: old time kept
+        "2026-11-24 08:00 UTC",  # changed
+        "2026-11-24 08:00 UTC",  # new site
+    ]
+
+
+def test_report_says_how_to_reload_the_database() -> None:
+    # Rodrigo on #75: Postgres only loads data/clean on a fresh volume.
+    rows = {"1": site("1")}
+    changed = {"1": site("1", shade="No")}
+    nothing = ([], [], {})
+    text, _ = report("now", nothing, compare(rows, changed), nothing, rows, changed)
+    assert "docker compose down -v" in text

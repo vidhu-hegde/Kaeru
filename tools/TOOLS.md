@@ -296,7 +296,8 @@ do an **early weather check on typical weather for that month**, then check agai
 forecast about 7 days before. `tools/climate.py` (not an MCP tool; Safety imports it, no web call):
 
 - `typical_weather(park_code, month)` → `avg_high_f`, `avg_low_f`, `avg_precip_in` (monthly total),
-  `avg_wet_days` (days with ≥ 0.10 in), `wet_days_years`, `station_name`, `station_elev_ft`,
+  `avg_wet_days` (days with ≥ 0.10 in), `wet_days_years`, `avg_days_90f` (days with a high of
+  90°F or more), `days_90f_years`, `station_name`, `station_elev_ft`,
   `provenance`.
 - Data: `data/clean/climate_by_month.csv` (`scripts/fetch_climate.py`): **NOAA 1991–2020 climate
   normals** for the station in each park, Yosemite Park HQ (USC00049855, Yosemite Valley, 4,018 ft)
@@ -307,6 +308,9 @@ forecast about 7 days before. `tools/climate.py` (not an MCP tool; Safety import
   more than 3 missing days (`wet_days_years` says how many years were used).
 - **Not a forecast.** It never goes into `Conditions`, and the forecast replaces it once it exists.
   One station per park: summits are colder and windier than the station.
+
+Hot days matter in summer: Yosemite Valley's July average high is 89.2°F, but about 14 July days
+reach 90°F (17 in August). Acadia averages at most about 1 such day a month.
 
 Example, December: Yosemite Valley 45.9°F / 27.8°F, 5.6 in, about 7 wet days; Acadia 37.8°F /
 22.4°F, 5.7 in, about 9 wet days.
