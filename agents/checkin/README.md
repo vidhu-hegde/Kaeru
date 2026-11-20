@@ -3,8 +3,9 @@
 **Owner:** Supriya Patil · **Workstream:** Safety and ethics · **Due:** Fri Nov 20
 
 When a hiker taps **Start hike**, a timer starts on the server. If they don't tap
-**I'm back** in time, their emergency contacts get a text with the hike plan. It runs on the
-server, so it works even when the hiker has no phone signal.
+**I'm back** in time, their emergency contacts get an alert (by email, or by text with a paid
+SMS account) with the hike plan. It runs on the server, so it works even when the hiker has no
+phone signal.
 
 ## What happens, step by step
 
@@ -23,7 +24,7 @@ Example: a 3-hour hike, planned return **3:00 pm**, so the grace period is **60 
 | Time | What happens | Status |
 |---|---|---|
 | Start | Hiker taps Start hike | `pending` |
-| 3:00 pm | Hiker gets a reminder: "Tap I'm back. If we don't hear from you by 4:00 pm, we'll text your emergency contacts." | `overdue` |
+| 3:00 pm | Hiker gets a reminder: "Tap I'm back. If we don't hear from you by 4:00 pm, we'll alert your emergency contacts." | `overdue` |
 | 4:00 pm | Each emergency contact gets **one** alert with the hike plan | `escalated` |
 | Any time | Hiker taps I'm back. If contacts were already alerted, they get an "all clear" | `checked_in` |
 
