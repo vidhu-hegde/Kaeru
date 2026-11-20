@@ -76,11 +76,11 @@ def test_a_text_channel_makes_the_notifier_real_and_alerts_reach_people(tmp_path
     assert (tmp_path / "sub" / "sent.db").exists()  # the folder is made for it
 
 
-def test_email_only_is_real_but_does_not_count_as_reaching_people_by_text(tmp_path):
+def test_email_only_is_real_and_counts_as_reaching_people(tmp_path):
     env = {**OFF, **SMTP, "NOTIFIER_LOG_PATH": str(tmp_path / "sent.db")}
     status = build_runtime(env).status()
     assert status["alert_channels"] == ["email"]
-    assert status["alerts_reach_people"] is False
+    assert status["alerts_reach_people"] is True  # email is the demo channel (#83)
     assert "notifier" not in status["stub_agents"]
 
 

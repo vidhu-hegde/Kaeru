@@ -20,7 +20,7 @@ Environment (see `.env.example`):
 Agents. Real by default: Intake (Postgres when `DATABASE_URL` is set), Reader, Planner, Safety,
 Reviewer and Check-in. Still stubs: the Availability Monitor (its saved answers need a replay clock),
 Conditions (until `CONDITIONS_SOURCE=live`) and the Notifier (until a channel is set up). `/health`
-and `/api/v1/status` say which, and `alerts_reach_people` is true only when a text channel is real,
+and `/api/v1/status` say which, and `alerts_reach_people` is true only when a text or email channel is real,
 so nobody mistakes a demo for a live system.
 """
 
@@ -77,7 +77,7 @@ class Runtime:
     def status(self) -> dict[str, Any]:
         return {
             "stub_agents": self.stubs,
-            "alerts_reach_people": "sms" in self.channels,
+            "alerts_reach_people": bool(self.channels),  # a text or an email channel
             "alert_channels": self.channels,
             "storage": "postgres" if self.closers else "memory",
             "scheduler": self.scheduler is not None,
