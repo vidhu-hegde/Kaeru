@@ -47,10 +47,14 @@ class Campground:
         `closed_from` / `closed_to` hold only the NEXT closure the park has announced. A long
         (seasonal) closure comes back every year, so a date in the same part of the year one
         season later is "unknown": the park hasn't announced it. A short closure (a storm,
-        repairs) is a one-off: closed on its own dates, open the rest of the time.
+        repairs) is a one-off: closed on its own dates, open the rest of the time. A closure
+        with no reopening date announced is closed from its start on, never open (the same as
+        the Conditions agent's `tools.closures`).
         """
-        if self.closed_from is None or self.closed_to is None:
+        if self.closed_from is None:
             return "open"  # no closure announced
+        if self.closed_to is None:  # reopening not announced
+            return "closed" if day >= self.closed_from else "open"
         if self.closed_from <= day <= self.closed_to:
             return "closed"
         if (self.closed_to - self.closed_from).days + 1 < SEASONAL_CLOSURE_DAYS:

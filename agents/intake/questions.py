@@ -146,12 +146,18 @@ def _season_problems(ctx: Ctx, days: list[date]) -> tuple[list[str], list[str]]:
     for day in days:
         seasons = {c.name: c.season_on(day) for c in chosen}
         if all(s == "closed" for s in seasons.values()):
-            reopen = max(c.closed_to for c in chosen if c.closed_to) + timedelta(days=1)
             names = " and ".join(seasons)
+            if any(c.closed_to is None for c in chosen):
+                # A campground with no reopening date: never guess one.
+                when = "The park hasn't said when it reopens."
+            else:
+                reopen = max(c.closed_to for c in chosen if c.closed_to) + timedelta(
+                    days=1
+                )
+                when = f"It reopens on {reopen:%b} {reopen.day}, {reopen.year}."
             errors.append(
                 f"{names} {'is' if len(seasons) == 1 else 'are'} closed on "
-                f"{day:%b} {day.day}. It reopens on {reopen:%b} {reopen.day}, {reopen.year}. "
-                "Please pick another day."
+                f"{day:%b} {day.day}. {when} Please pick another day."
             )
             break
         for name, s in seasons.items():

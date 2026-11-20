@@ -90,7 +90,9 @@ until sections 2 and 3 are done.
   `closed_to` in `data/clean/campgrounds.csv`. These columns only hold the **next** closure
   the park has announced, so the check has three answers:
   - **Closed:** the date is between `closed_from` and `closed_to`. Say when it reopens and
-    ask again.
+    ask again. If the park hasn't announced a reopening date (`closed_to` empty), every
+    date from `closed_from` on is closed, and the message says "The park hasn't said when it
+    reopens." instead of a date.
   - **Unknown:** the known closure is seasonal (30 days or longer, like the winter
     closures) and the date is in the same part of the year one year later, or after that
     (e.g. North Pines is closed Oct 26, 2026 – Apr 21, 2027, so Oct 26, 2027 or later
