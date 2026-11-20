@@ -170,7 +170,7 @@ def test_a_late_hiker_alert_goes_on_every_channel_even_at_night() -> None:
     n.send(late(created_at=datetime(2026, 11, 21, 8, 0, tzinfo=T0.tzinfo)))
     assert len(sms.sent) == 1 and len(email.sent) == 1
     assert sms.sent[0][1] == "Alex has not checked in. Please call."
-    assert email.sent[0][2].startswith("TrailMate")
+    assert email.sent[0][2].startswith("Kaeru")
 
 
 def test_a_late_hiker_alert_is_not_sent_twice_on_a_repeat() -> None:
@@ -221,3 +221,13 @@ def test_the_alert_history_lists_what_was_sent_newest_first() -> None:
     rows = n.history("c-self")
     assert len(rows) == 2 and rows[0].created_at > rows[1].created_at
     assert {r.kind for r in rows} == {"campsite_opening"}
+
+
+def test_nothing_the_user_reads_says_trailmate() -> None:
+    """The app is called Kaeru (the rename, #103): subjects, the message text and the default."""
+    from notifier.service import SAFETY_SUBJECTS
+    from notifier.writer import TemplateWriter
+
+    assert all(s.startswith("Kaeru") for s in SAFETY_SUBJECTS.values())
+    text = TemplateWriter().write(make_opening(), "Thanksgiving trip")
+    assert text.startswith("Kaeru:") and "TrailMate" not in text
