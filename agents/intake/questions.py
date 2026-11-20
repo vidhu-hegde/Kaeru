@@ -263,6 +263,27 @@ def _v_contact_phone(n: int) -> Callable[[Any, Ctx], None]:
     return check
 
 
+def _v_contact_email(n: int) -> Callable[[Any, Ctx], None]:
+    """An emergency contact's email: where the late-hiker alert goes (email is the live
+    channel, #84), so it can't be the hiker's own address or the first contact's."""
+
+    def check(value: Any, ctx: Ctx) -> None:
+        email = check_email(value).lower()
+        if ctx.get("self_email") and email == str(ctx.get("self_email")).lower():
+            raise AnswerError(
+                "That's your own email. Please give your contact's email, so the alert "
+                "reaches someone who isn't on the hike."
+            )
+        if (
+            n == 2
+            and ctx.get("ec1_email")
+            and email == str(ctx.get("ec1_email")).lower()
+        ):
+            raise AnswerError("That's the same email as your first contact.")
+
+    return check
+
+
 def _v_nickname(value: Any, ctx: Ctx) -> None:
     text = str(value).strip()
     if not 1 <= len(text) <= MAX_NICKNAME:
@@ -349,6 +370,18 @@ def _contact_questions(n: int) -> list[Spec]:
             applies=applies,
             validate=_v_contact_phone(n),
             depends_on=("self_phone",) + (("ec1_phone",) if second else ()),
+        ),
+        # Email is the channel that reaches people now (a Twilio trial can't send our
+        # alerts, #84), so every emergency contact needs one.
+        Spec(
+            f"ec{n}_email",
+            "contacts",
+            "What's their email address? If you're late back from a hike, this is where we'll "
+            "send the alert.",
+            "email",
+            applies=applies,
+            validate=_v_contact_email(n),
+            depends_on=("self_email",) + (("ec1_email",) if second else ()),
         ),
         Spec(
             f"ec{n}_informed",
@@ -482,14 +515,21 @@ QUESTIONS: list[Spec] = [
         validate=_v_self_phone,
         depends_on=("has_booking",),
     ),
+    # Asked of everyone: email is the channel that reaches people now (a Twilio trial can't
+    # send our alerts, #84), so people with a booking need it for check-in reminders too.
     Spec(
         "self_email",
         "trip",
-        "What's your email address? We'll send the same alert there too, in case a text "
-        "doesn't come through.",
+        lambda c: (
+            "What's your email address? We'll email you when we find a campsite opening, "
+            "and remind you to check in after each hike."
+            if watching(c)
+            else "What's your email address? We'll email you a reminder to check in after "
+            "each hike."
+        ),
         "email",
-        applies=watching,
         validate=_v_email,
+        depends_on=("has_booking",),
     ),
     # 2. Your hiking
     Spec(

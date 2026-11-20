@@ -32,9 +32,9 @@ Each question lists:
 
 ## Order and length
 
-**22 questions at most.** Most users see fewer: people with a booking skip Q4–Q9b and Q11, and
+**23 questions at most.** Most users see fewer: people with a booking skip Q4–Q9b, and
 Q7, Q9b, Q15 and Q20 show only when they apply. Q9b is only for people sleeping in a
-vehicle or trailer, so tent campers see 21 at most.
+vehicle or trailer, so tent campers see 22 at most.
 
 The trip comes first because the campsite alert is what users come for:
 
@@ -162,14 +162,19 @@ until sections 2 and 3 are done.
   `Watch.contact_ref`)
 - Check: valid US mobile number, stored as `+12075551234`.
 
-**Q11. What's your email address? We'll send the same alert there too, in case a text doesn't come through.**
-- Ask when: Q3 = No
+**Q11. What's your email address?**
+- Ask when: always (#84). The text depends on Q3:
+  - Q3 = No: "We'll email you when we find a campsite opening, and remind you to check in
+    after each hike."
+  - Q3 = Yes: "We'll email you a reminder to check in after each hike."
 - Choices: *(email)*
 - Saves to: `Contact.email` on the same `role = "self"` contact
 - Check: valid email address.
-- Why both: the proposal sends campsite alerts by text **and** email, and openings go fast,
-  so both go out at once rather than email only after a text fails. Email also covers the
-  Twilio trial, which only texts verified numbers (see the [Known limits](#known-limits)).
+- Why always: **email is the channel that reaches people now.** A free Twilio trial can't
+  send our alerts (Twilio error 572006: trial accounts only send fixed templates, and ours
+  are custom text; Francesca, #83 and #84). So someone with a booking needs an email for
+  the check-in reminder, not only someone watching for a campsite. Texts still go out too
+  when a paid account is set up.
 - **Not asked; set by default and shown on the review screen (Q21):**
   - **Night alerts:** no campsite texts between 10 pm and 7 am in the park's time zone
     (`Watch.quiet_hours`). Emails still arrive. The user can turn this off on the review
@@ -248,16 +253,27 @@ this on the Q16 screen: "They'll only get this hike's plan, and we delete it aft
 - Check: valid **US** mobile number, stored as `+12075551234`. Non-US numbers are not
   supported in v1 (see the [Known limits](#known-limits)).
 
+**Q18b. What's their email address? If you're late back from a hike, this is where we'll send the alert.**
+- Always asked for every emergency contact (#84).
+- Choices: *(email)*
+- Saves to: `Contact.email` on the `role = "emergency"` contact
+- Check: valid email address, not the user's own email from Q11 (the alert must reach
+  someone who isn't on the hike), and for a second contact not the first contact's email.
+  Capitals don't matter.
+- Why: email is the channel that reaches people now (see Q11), so without it the late-hiker
+  alert, the project's most important feature, can't reach anyone. The phone (Q18) is still
+  kept for texts on a paid account.
+
 **Q19. Have you told them they're your emergency contact?**
 - Choices: Yes, they know · Not yet, I'll tell them before the trip
 - Saves to: `Contact.informed`
-- If "Not yet": remind the user before the trip starts. A text from an unknown number
+- If "Not yet": remind the user before the trip starts. An alert they aren't expecting
   could be ignored.
 
 **Q20. Would you like to add a second emergency contact?**
 - Ask when: only one contact has been added.
 - Choices: Yes · No
-- If Yes: ask Q16–Q19 again for a second `role = "emergency"` contact.
+- If Yes: ask Q16–Q19 (with Q18b) again for a second `role = "emergency"` contact.
 - Check: **two emergency contacts at most.** The `Contact` format doesn't enforce this, so
   Intake does.
 
@@ -406,10 +422,11 @@ never hard-code them. As of Nov 10:
 - **No specific campsite.** A Watch covers whole campgrounds, not one site (O3).
 - **Stay limits are checked for one trip only.** TrailMate can't see the user's other
   bookings in the park.
-- **Twilio trial: texts only reach verified numbers.** On the trial account, a text to an
-  unverified number isn't delivered. That applies to the user (Q10) and to emergency contacts
-  (Q18). Campsite alerts still go by email too, but **late-hiker alerts to contacts are texts**,
-  so for the demo every contact must be a teammate whose number is verified in Twilio.
+- **Email is the only live channel.** A free Twilio trial can't send our alerts at all (error
+  572006: trial accounts only send fixed templates; Francesca, #83 and #84), and we chose
+  not to pay. So every alert, including the late-hiker alert to emergency contacts, goes by
+  email for the demo, and Intake asks everyone for one (Q11, Q18b). Phone numbers (Q10, Q18)
+  are still asked, for texts on a paid account.
 - **US phone numbers only.** Emergency contacts and text alerts need a US mobile number.
   Many Yosemite visitors come from abroad, so international numbers are a likely later
   improvement. Out of scope for the class demo.
@@ -421,7 +438,18 @@ never hard-code them. As of Nov 10:
 
 ## What changed
 
-### After Supriya's safety rules and Francesca's answer (this version)
+### After issue #84: email is the only live channel (this version)
+
+| Change | Why |
+|---|---|
+| New Q18b: an email for every emergency contact | The late-hiker alert goes by email now, so a contact with only a phone can't be reached (Francesca, #84). |
+| Q11 (your email) asked of everyone, not only with a campsite watch | A user with a booking needs it for the check-in reminder (#84). |
+| Q11 wording: no more "in case a text doesn't come through" | Email is the main channel, not a backup (Vidhatri, #84). |
+| Known limits: "Twilio trial" replaced by "Email is the only live channel" | The trial can't send our alerts at all (#83). |
+
+The result: 23 questions at most, 22 for tent campers.
+
+### After Supriya's safety rules and Francesca's answer
 
 | Change | Why |
 |---|---|
