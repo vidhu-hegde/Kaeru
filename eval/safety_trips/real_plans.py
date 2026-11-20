@@ -3,9 +3,17 @@
     python -m eval.safety_trips.real_plans
 
 20 plans = 5 fitness levels x 4 trips (Yosemite in December and July, Acadia in July and
-October). The weather is each park's typical weather for the month (NOAA 1991-2020 normals,
-`tools.climate`) with real sunrise and sunset (`tools.sun_times`), because real forecasts for
-these dates don't exist yet. That is labelled in the output.
+October), plus 5 more on a wet Acadia trip (rain 50%) so the rain parts of the rules are used.
+The weather is each park's typical weather for the month (NOAA 1991-2020 normals,
+`tools.climate`) with real sunrise and sunset (`tools.real.sun_times`), because real forecasts
+for these dates don't exist yet. That is labelled in the output:
+- the "rain chance" is the share of days with at least 0.10 in of rain, which is lower than a
+  forecast's chance of rain;
+- the typical weather is passed in as if it were a fresh forecast, so Safety's `data_fresh`
+  rule is not really tested here.
+
+The script exits 1 if any plan can't be made, fails Safety, isn't approved by the Reviewer or
+has a re-check problem.
 
 Each plan is checked:
 1. by Safety's own `check_plan` (the Planner already runs it, so this should always pass);
@@ -24,10 +32,9 @@ import math
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
+from statistics import median
 
 from agents.planner import NoSafeHikes, TripPlanner
-from agents.planner.planner import safety_profile
-from agents.safety.checker import check_plan
 from agents.safety.trails import Trail, load_trails
 from orchestrator import fakes
 from orchestrator.adapters import ReviewerAdapter, SafetyAdapter
@@ -45,6 +52,8 @@ TOP_FOR_OTHERS = 3
 DAYLIGHT_MIN = 60
 HEAT_F, HEAT_MIN, HEAT_ANY_F = 90, 120, 103
 ALTITUDE_FT = 8000
+TECHNICAL_WET_PCT = 30  # iron rungs: flag at rain >= 30%, for anyone
+STORM_RAIN_PCT = 40  # storm-exposed trail: flag at rain >= 40%
 
 PROFILES = [  # (fitness, experience, recent longest miles, recent climb ft)
     ("beginner", "rarely", None, None),
@@ -53,11 +62,21 @@ PROFILES = [  # (fitness, experience, recent longest miles, recent climb ft)
     ("good", "weekly", 8, 2000),
     ("very_good", "weekly", 12, 2000),
 ]
-TRIPS = [  # (label, campground_id, park, arrival, departure)
-    ("Yosemite, Dec (demo)", 232447, "yose", date(2026, 12, 3), date(2026, 12, 5)),
-    ("Yosemite, Jul", 232449, "yose", date(2027, 7, 14), date(2027, 7, 17)),
-    ("Acadia, Jul", 232508, "acad", date(2027, 7, 14), date(2027, 7, 17)),
-    ("Acadia, Oct", 234674, "acad", date(2027, 10, 12), date(2027, 10, 14)),
+TRIPS = [  # (label, campground_id, park, arrival, departure, rain % override or None)
+    (
+        "Yosemite, Dec (demo)",
+        232447,
+        "yose",
+        date(2026, 12, 3),
+        date(2026, 12, 5),
+        None,
+    ),
+    ("Yosemite, Jul", 232449, "yose", date(2027, 7, 14), date(2027, 7, 17), None),
+    ("Acadia, Jul", 232508, "acad", date(2027, 7, 14), date(2027, 7, 17), None),
+    ("Acadia, Oct", 234674, "acad", date(2027, 10, 12), date(2027, 10, 14), None),
+    # Extra, not one of the 20: typical rain chances are 2-25%, too low to use the iron-rung
+    # (30%) and exposed-trail (40%) rain limits. One wet trip makes the Planner avoid them.
+    ("Acadia, Jul, rain 50%", 232508, "acad", date(2027, 7, 14), date(2027, 7, 17), 50),
 ]
 
 
@@ -94,11 +113,15 @@ def miles_gain(t: Trail, month: int) -> tuple[float, float]:
 
 
 # ---- typical-month conditions -------------------------------------------------------------
-def conditions(park: str, day: date, at: datetime) -> Conditions:
+def conditions(
+    park: str, day: date, at: datetime, rain_pct: int | None = None
+) -> Conditions:
     sun = sun_times(park, day)
     w = typical_weather(park, day.month)
     days_in_month = calendar.monthrange(day.year, day.month)[1]
-    rain = round(100 * w.avg_wet_days / days_in_month)
+    # Share of wet days (>= 0.10 in), used as the rain chance: lower than a forecast's chance.
+    typical = round(100 * w.avg_wet_days / days_in_month)
+    rain = rain_pct if rain_pct is not None else typical
     p = Provenance(source="typical month (NOAA normals) + sun_times", fetched_at=at)
     keys = (
         "temp_high_f",
@@ -158,16 +181,21 @@ def recheck(plan: HikePlan, conds: dict[date, Conditions], prof, trails) -> Rech
                 out.problems.append(
                     f"{where}: back less than {DAYLIGHT_MIN} min before sunset"
                 )
-            if day.date.month in t.closed_months:
-                out.problems.append(f"{where}: trail closed this month")
+            if day.date.month in t.closed_months | t.uncertain_months:
+                out.problems.append(f"{where}: trail closed or maybe closed this month")
             if day.date.month in t.icy_months and t.cliff_exposure:
                 out.problems.append(f"{where}: icy month next to a cliff")
+            rain = c.precip_chance_pct or 0
             if t.technical and (
-                fitness in ("beginner", "moderate") or experience == "rarely"
+                fitness in ("beginner", "moderate")
+                or experience == "rarely"
+                or rain >= TECHNICAL_WET_PCT
             ):
                 out.problems.append(
-                    f"{where}: iron rungs for a {fitness}/{experience} hiker"
+                    f"{where}: iron rungs for a {fitness}/{experience} hiker, rain {rain}%"
                 )
+            if t.storm_exposure and rain >= STORM_RAIN_PCT:
+                out.problems.append(f"{where}: exposed trail with rain {rain}%")
             if t.max_elevation_ft >= ALTITUDE_FT and fitness == "beginner":
                 out.problems.append(
                     f"{where}: {t.max_elevation_ft:.0f} ft for a beginner"
@@ -201,14 +229,14 @@ def run() -> int:
     trails = load_trails()
     safety, reviewer = SafetyAdapter(trails), ReviewerAdapter()
     rows, per_day, problems, warnings_seen = [], Counter(), 0, Counter()
-    closest = []
-    for label, cg, park, arrival, departure in TRIPS:
+    closest, wet_days = [], Counter()
+    for label, cg, park, arrival, departure, rain_pct in TRIPS:
         tz = PARK_TIMEZONES[park]
         now = datetime.combine(arrival - timedelta(days=1), time(8), tzinfo=tz)
         days = [
             arrival + timedelta(days=i) for i in range((departure - arrival).days + 1)
         ]
-        conds = tuple(conditions(park, d, now) for d in days)
+        conds = tuple(conditions(park, d, now, rain_pct) for d in days)
         res = fakes.make_reservation(arrival=arrival, departure=departure).model_copy(
             update={"campground_id": cg}
         )
@@ -236,16 +264,19 @@ def run() -> int:
             checked = safety.check(plan, conds, user, now)
             review = reviewer.review(plan, res, checked, 1, now)
             rc = recheck(plan, {c.date: c for c in conds}, prof, trails)
-            closest.append(rc.closest)
             problems += len(rc.problems)
             counts = [len(d.hikes) for d in plan.days]
-            per_day.update(counts)
-
-            full = check_plan(
-                plan.days, {c.date: c for c in conds}, safety_profile(user), trails, now
-            )
+            if (
+                rain_pct is None
+            ):  # the summary numbers are for the 20; the wet trip is extra
+                closest.append(rc.closest)
+                per_day.update(counts)
+            else:
+                wet_days.update(counts)
             warnings_seen.update(
-                f"{r.values['warning']} ({label})" for r in full.warnings
+                f"{r.values['warning']} ({label})"
+                for r in checked.rule_results
+                if r.passed and "warning" in r.values
             )
             rows.append(
                 (
@@ -273,20 +304,35 @@ def run() -> int:
     print(
         f"Reviewer approved: {sum(r[4] == 'approved' for r in planned)} of {len(planned)}"
     )
+    print("  (typical weather is passed as a fresh forecast, so data_fresh is skipped)")
     print(f"Independent re-check problems: {problems}")
     print(
-        f"Days with 2-3 hikes: {two_three} of {days_total}; hikes per day: {dict(sorted(per_day.items()))}"
+        f"The 20 plans: days with 2-3 hikes: {two_three} of {days_total}; "
+        f"hikes per day: {dict(sorted(per_day.items()))}"
     )
+    if wet_days:
+        print(
+            f"Wet trip (extra, rain 50%): days with 2-3 hikes: "
+            f"{wet_days[2] + wet_days[3]} of {sum(wet_days.values())}; "
+            f"hikes per day: {dict(sorted(wet_days.items()))}"
+        )
     if closest:
         print(
-            f"Hardest hike vs the hiker's limit: median {sorted(closest)[len(closest) // 2]:.0%}, "
+            f"Hardest hike vs the hiker's limit: median {median(closest):.0%}, "
             f"max {max(closest):.0%}"
         )
     print(f"Warnings shown with passing plans: {dict(warnings_seen) or 'none'}")
     print(
-        "Weather: typical month (NOAA 1991-2020 normals), real sun times; not a forecast."
+        "Weather: typical month (NOAA 1991-2020 normals), real sun times; not a forecast. "
+        "Rain chance = share of wet days (>= 0.10 in)."
     )
-    return problems
+    failures = (
+        problems
+        + sum(r[3] != "pass" for r in rows)  # no plan, or Safety flagged it
+        + sum(r[4] != "approved" for r in planned)
+    )
+    print(f"Failures: {failures}")
+    return failures
 
 
 if __name__ == "__main__":
