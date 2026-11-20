@@ -23,7 +23,10 @@ Every number comes from the MCP tools (`list_trails`, `driving_time`, `hike_time
 
 1. **Which trails** are open each day: `list_trails(park, date)`.
 2. **Drop trails Safety would flag** anyway: fitness, season, ice next to a cliff, iron rungs,
-   altitude, tide and wind, using Supriya's own rule functions (`agents/safety/rules.py`).
+   altitude, tide, wind, and **a trail closed that day** in `Conditions.closures` (e.g. the
+   Glacier Point Road alert closing Sentinel Dome, Taft Point and Dewey Point), using
+   Supriya's own rule functions (`agents/safety/rules.py`). A road alert with no trail is
+   kept, with Safety's warning, as Safety does.
 3. **Fill each day with 2 to 3 hikes:**
    - **never the same trail twice in a trip** (the Reviewer's `repeated_trail` rule)
    - if the most rewarding trails leave room for fewer than 2 hikes (often the short arrival
@@ -39,6 +42,13 @@ Every number comes from the MCP tools (`list_trails`, `driving_time`, `hike_time
    - the first hike starts at 8:00 (12:30 on arrival day, after check-in), never before
      sunrise, and at sunrise on a hot day (85°F or more)
    - drive time from the campground or the previous trailhead, plus 15 minutes between hikes
+   - **start time by the weather** (when the day has an hourly forecast): the same hikes are
+     also tried starting 1 and 2 hours later and scored with Hussain's weather comfort score
+     (`weather_window_score`, 0–100: rain, thunder, heat, cold, wind). A later start is used
+     only if the day's least comfortable hike scores **10 or more** higher and every hike is
+     still back an hour before sunset. Only the times move, never the trails, so a dry hour
+     never turns a real hike into a short walk. The score only ranks start times; Safety
+     still decides what is safe.
 4. **Run Safety's full `check_plan`** on the result. A flagged hike is dropped, and the plan
    is made again (6 rounds at most). Only flags no hike choice can fix (e.g. no forecast yet,
    `NOT_FIXABLE`) are left for the Orchestrator. That final check is what makes the plan safe:
@@ -80,6 +90,13 @@ It's added after Safety's checks, so it never changes which hikes are planned.
 - **Daylight buffer** is Safety's own `DAYLIGHT_BUFFER_MIN`, not a copy (Supriya, #48).
 - **Sunrise and sunset** come from `Conditions` when given (what Safety checks), otherwise
   from `sun_times`.
+- **Closures are filtered before choosing** (#57), not only caught by Safety's final check:
+  a closed trail never takes a place in the first plan, so no round is spent dropping it.
+- **The weather score uses the Conditions' own hourly forecast**, through Hussain's scoring
+  code (`tools.conditions.window_score`), not the `weather_window_score` MCP tool, which
+  downloads the NWS forecast again. So the score and Safety always read the same hours, and
+  planning needs no extra web call. With no hourly forecast (beyond ~7 days, or the stub
+  weather) the usual start times are kept.
 
 ## Tests
 
@@ -90,6 +107,13 @@ technical trails; feedback; no safe hikes; no forecast; gear on every day; Safet
 buffer; recommended seasons first; and the Planner running through
 the Orchestrator with the real Reviewer (approved at revision 1).
 
+`tests/sahana/test_planner_conditions.py` (10 tests, made-up weather, no web call): a trail
+closed that day is never chosen and is left out before choosing; a closure only counts on its
+dates; a road alert with no trail still lets the trail be planned; a rainy morning moves the
+same hikes later when they still fit; even weather keeps the usual start; better weather
+never costs a hike (Dec 5); only a clear margin moves the start; no hourly forecast means no
+ranking; the day's comfort is its least comfortable hike.
+
 ```bash
-python -m pytest tests/sahana/test_trip_planner.py -q
+python -m pytest tests/sahana/test_trip_planner.py tests/sahana/test_planner_conditions.py -q
 ```

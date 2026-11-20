@@ -8,7 +8,7 @@ Reads data/clean/climate_by_month.csv (built by scripts/fetch_climate.py; no web
 
     from tools.climate import typical_weather
     t = typical_weather("yose", 12)   # December in Yosemite Valley
-    t.avg_high_f, t.avg_low_f, t.avg_precip_in, t.avg_wet_days, t.provenance
+    t.avg_high_f, t.avg_low_f, t.avg_precip_in, t.avg_wet_days, t.avg_days_90f, t.provenance
 
 The numbers are from one station per park (Yosemite Valley at 4,018 ft, Acadia near park
 headquarters at 470 ft). High trails and summits are colder and windier; `station_elev_ft` says
@@ -38,6 +38,8 @@ class TypicalWeather:
     avg_precip_in: float  # average total for the month
     avg_wet_days: float  # average days with >= 0.10 in of rain or melted snow
     wet_days_years: int  # how many of the 30 years had complete data for that count
+    avg_days_90f: float  # average days with a high of 90 F or more (Supriya, #74)
+    days_90f_years: int
     period: str  # "1991-2020"
     station_name: str
     station_elev_ft: int
@@ -70,6 +72,8 @@ def typical_weather(park_code: str, month: int) -> TypicalWeather:
         avg_precip_in=float(row["avg_precip_in"]),
         avg_wet_days=float(row["avg_wet_days"]),
         wet_days_years=int(row["wet_days_years"]),
+        avg_days_90f=float(row["avg_days_90f"]),
+        days_90f_years=int(row["days_90f_years"]),
         period=row["period"],
         station_name=row["station_name"],
         station_elev_ft=int(row["station_elev_ft"]),
