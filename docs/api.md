@@ -56,7 +56,7 @@ they are real output of the orchestrator running on fakes (`python -m orchestrat
 | Method and path | Does | Body | Allowed when status is |
 |---|---|---|---|
 | `GET /health` | liveness (outside `/api/v1`) | none | any |
-| `GET /status` | which agents are real and which are stubs (`stub_agents`), the real alert channels (`alert_channels`: `sms`, `email`), and whether alerts reach people (`alerts_reach_people`, true only with a real text or email channel). No user data. | none | any |
+| `GET /status` | which agents are real and which are stubs (`stub_agents`), the real alert channels (`alert_channels`: `sms`, `email`), whether alerts reach people (`alerts_reach_people`, true only with a real text or email channel), and where campsite openings come from (`availability`: `replay` of saved answers or `stub`). No user data. | none | any |
 | `POST /auth/signup` | create an account and sign in (201) | `{"email", "password", "display_name"}` | none |
 | `POST /auth/login` | sign in | `{"email", "password"}` | none |
 | `POST /auth/logout` | end the session (204) | none | signed in |
