@@ -19,11 +19,14 @@ plan.days[0].gear
 ## How a plan is made
 
 Every number comes from the MCP tools (`list_trails`, `driving_time`, `hike_times`,
-`sun_times`), never from an LLM (CLAUDE.md).
+`sun_times`), never from an LLM (CLAUDE.md). Low-tide windows come from NOAA predictions
+through `tools.tides`, the same functions Safety's `tide` rule reads.
 
 1. **Which trails** are open each day: `list_trails(park, date)`.
 2. **Drop trails Safety would flag** anyway: fitness, season, ice next to a cliff, iron rungs,
    altitude, tide and wind, using Supriya's own rule functions (`agents/safety/rules.py`).
+   A tidal trail (Bar Island) needs the hike's times for the tide rule, so here it is only
+   kept if there are tide predictions for that day; step 3 checks the window.
 3. **Fill each day with 2 to 3 hikes:**
    - **never the same trail twice in a trip** (the Reviewer's `repeated_trail` rule)
    - if the most rewarding trails leave room for fewer than 2 hikes (often the short arrival
@@ -39,6 +42,14 @@ Every number comes from the MCP tools (`list_trails`, `driving_time`, `hike_time
    - the first hike starts at 8:00 (12:30 on arrival day, after check-in), never before
      sunrise, and at sunrise on a hot day (85°F or more)
    - drive time from the campground or the previous trailhead, plus 15 minutes between hikes
+   - **Bar Island only inside a low-tide window:** once `hike_times` gives the start and
+     return, Safety's `tide` rule must pass (out AND back inside one window, 1.5 hours either
+     side of low tide, from `trails.csv` `tide_window_hours`). If it misses, the hike starts
+     when a later window opens that day (`crossing_windows`), still back an hour before
+     sunset. No window that fits before dark, or no predictions for the date: Bar Island is
+     left out that day. Demo day (Dec 3, 2026): low tide 12:19, safe 10:49 to 13:49, but after
+     the 12:30 check-in and the 34-minute drive the hiker would be back at 13:59, so it goes on
+     a later day (Dec 5, 12:43 to 13:38, inside 12:43 to 15:43).
 4. **Run Safety's full `check_plan`** on the result. A flagged hike is dropped, and the plan
    is made again (6 rounds at most). Only flags no hike choice can fix (e.g. no forecast yet,
    `NOT_FIXABLE`) are left for the Orchestrator. That final check is what makes the plan safe:
@@ -80,6 +91,11 @@ It's added after Safety's checks, so it never changes which hikes are planned.
 - **Daylight buffer** is Safety's own `DAYLIGHT_BUFFER_MIN`, not a copy (Supriya, #48).
 - **Sunrise and sunset** come from `Conditions` when given (what Safety checks), otherwise
   from `sun_times`.
+- **Tides: wait for the window, don't guess it.** Bar Island is never planned on an unknown
+  window, and the Planner asks Safety's `tide` rule itself rather than keeping its own copy
+  of the window check (promised on #55 and #89; Supriya raised it on #89). Greedy order is
+  unchanged, so a day can lose morning time while waiting for a window; Safety's final
+  `check_plan` still checks the tide on every plan.
 
 ## Tests
 
@@ -90,6 +106,11 @@ technical trails; feedback; no safe hikes; no forecast; gear on every day; Safet
 buffer; recommended seasons first; and the Planner running through
 the Orchestrator with the real Reviewer (approved at revision 1).
 
+`tests/sahana/test_planner_tides.py` (6 tests, real NOAA data): Bar Island on the Acadia demo
+trip, inside a window and passing `check_plan`; waiting for the Dec 4 window to open at
+11:49; missing the Dec 3 window on the arrival afternoon; skipped when no window fits before
+dark (Dec 9-10); skipped without predictions (2028); other trails keep the quick tide check.
+
 ```bash
-python -m pytest tests/sahana/test_trip_planner.py -q
+python -m pytest tests/sahana/test_trip_planner.py tests/sahana/test_planner_tides.py -q
 ```
