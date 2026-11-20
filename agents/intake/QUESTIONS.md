@@ -91,12 +91,16 @@ until sections 2 and 3 are done.
   the park has announced, so the check has three answers:
   - **Closed:** the date is between `closed_from` and `closed_to`. Say when it reopens and
     ask again.
-  - **Unknown:** the date is in the same part of the year as the known closure, one year
-    later (e.g. North Pines is closed Oct 26, 2026 – Apr 21, 2027, so Oct 26, 2027 or later
+  - **Unknown:** the known closure is seasonal (30 days or longer, like the winter
+    closures) and the date is in the same part of the year one year later, or after that
+    (e.g. North Pines is closed Oct 26, 2026 – Apr 21, 2027, so Oct 26, 2027 or later
     is unknown). The park hasn't announced that season yet. Keep the date, and tell the
     user "The park hasn't announced its dates for then yet. We'll keep watching, but check
     with the park before you go."
-  - **Open:** anything else, including Upper Pines, which is open all year.
+  - **Open:** anything else. A closure shorter than 30 days is a one-off (a storm or
+    repairs), not a season: the campground is open before and after it, and the same
+    dates next year are open too (e.g. Upper Pines, open all year, closed for a storm
+    Nov 18–20, 2026: Nov 21, 2026 and Nov 18, 2027 are both open).
   - Hussain's weekly data refresh (due Nov 24) keeps these dates current.
 
 **Q6. What day would you like to leave?**
