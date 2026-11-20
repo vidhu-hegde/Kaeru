@@ -211,7 +211,11 @@ def report(
             "- Restart the app, or call `agents.intake.data.refresh()` and "
             "`agents.reader.checks.refresh()`, so they read the new tables."
         ),
-        "- Rodrigo's database loads `data/clean/` at start-up (`db/init/`).",
+        (
+            "- The Postgres database does NOT pick this up by itself: `db/init/` only runs on a "
+            "fresh volume, so run `docker compose down -v` then `docker compose up` to reload "
+            "`data/clean/` (Rodrigo, #75). The agents read the CSV files directly."
+        ),
         "",
     ]
     return "\n".join(lines), True
@@ -243,13 +247,17 @@ def run(offline: bool) -> int:
     old_peaks = read_peaks(CLEAN / "peak_seasons.csv")
 
     def restore(reason: str) -> int:
+        # Put every file back as it was, and remove files that did not exist before
+        # (e.g. a first peak_seasons.csv; Francesca, #75).
         for d in RAW_DIRS:
+            shutil.rmtree(d, ignore_errors=True)
             if (backup / "raw" / d.name).exists():
-                shutil.rmtree(d, ignore_errors=True)
                 shutil.copytree(backup / "raw" / d.name, d)
         for name in CLEAN_FILES:
             if (backup / "clean" / name).exists():
                 shutil.copy2(backup / "clean" / name, CLEAN / name)
+            else:
+                (CLEAN / name).unlink(missing_ok=True)
         print(f"Refresh stopped, old data kept: {reason}")
         return 2
 

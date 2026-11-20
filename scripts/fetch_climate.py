@@ -15,6 +15,9 @@ and "404" on 2026-11-18, so ACIS is used; the numbers are the same NOAA normals.
 - Wet days (precipitation >= 0.10 in): NOAA has no official normal we can get for this, so it is
   calculated here from the same station's monthly counts for 1991-2020, skipping any month with
   more than 3 missing days. `wet_days_years` says how many years each average uses.
+- Hot days (high >= 90 F): same method, from the daily highs (Supriya on #74: Yosemite's July
+  average high is 89.2 F, just under the heat line, but many July days go over it).
+  `days_90f_years` says how many years each average uses.
 
 Stations (the NOAA normals station inside each park):
 - Yosemite: YOSEMITE PARK HEADQUARTERS (USC00049855), Yosemite Valley, 4,018 ft
@@ -91,8 +94,8 @@ def normals_query(sid: str) -> dict:
     }
 
 
-def wet_days_query(sid: str) -> dict:
-    """Days with >= 0.10 in of precipitation in each month, 1991-2020."""
+def counts_query(sid: str) -> dict:
+    """Per month, 1991-2020: days with >= 0.10 in of precipitation, and days with a high >= 90 F."""
     return {
         "sid": sid,
         "sdate": "1991-01",
@@ -104,7 +107,14 @@ def wet_days_query(sid: str) -> dict:
                 "duration": "mly",
                 "reduce": "cnt_ge_0.10",
                 "maxmissing": MAX_MISSING_DAYS,
-            }
+            },
+            {
+                "name": "maxt",
+                "interval": "mly",
+                "duration": "mly",
+                "reduce": "cnt_ge_90",
+                "maxmissing": MAX_MISSING_DAYS,
+            },
         ],
     }
 
@@ -122,7 +132,7 @@ def main() -> None:
     for park, sid in STATIONS.items():
         normals = acis(normals_query(sid))
         time.sleep(1)
-        wet = acis(wet_days_query(sid))
+        counted = acis(counts_query(sid))
         time.sleep(1)
         (RAW / f"climate_{sid}.json").write_text(
             json.dumps(
@@ -130,21 +140,24 @@ def main() -> None:
                     "_meta": {"source": URL, "station": sid, "fetched_at": fetched_at},
                     "normals_query": normals_query(sid),
                     "normals": normals,
-                    "wet_days_query": wet_days_query(sid),
-                    "wet_days": wet,
+                    "counts_query": counts_query(sid),
+                    "counts": counted,
                 }
             ),
             encoding="utf-8",
         )
-        counts: dict[int, list[float]] = {m: [] for m in range(1, 13)}
-        for ym, value in wet["data"]:
-            if value not in ("M", ""):
-                counts[int(ym[5:7])].append(float(value))
+        wet: dict[int, list[float]] = {m: [] for m in range(1, 13)}
+        hot: dict[int, list[float]] = {m: [] for m in range(1, 13)}
+        for ym, wet_days, hot_days in counted["data"]:
+            if wet_days not in ("M", ""):
+                wet[int(ym[5:7])].append(float(wet_days))
+            if hot_days not in ("M", ""):
+                hot[int(ym[5:7])].append(float(hot_days))
         meta = normals["meta"]
         for ym, high, low, precip in normals["data"]:
             month = int(ym[5:7])
-            years = counts[month]
-            if not years:
+            years, hot_years = wet[month], hot[month]
+            if not years or not hot_years:
                 raise SystemExit(f"{sid}: no complete months for {month}; not guessing")
             rows.append(
                 {
@@ -155,13 +168,16 @@ def main() -> None:
                     "avg_precip_in": number(precip),
                     "avg_wet_days": round(sum(years) / len(years), 1),
                     "wet_days_years": len(years),
+                    "avg_days_90f": round(sum(hot_years) / len(hot_years), 1),
+                    "days_90f_years": len(hot_years),
                     "period": "1991-2020",
                     "station_id": sid,
                     "station_name": meta["name"],
                     "station_elev_ft": round(float(meta["elev"])),
                     "source": (
                         "NOAA 1991-2020 climate normals via ACIS (data.rcc-acis.org); "
-                        "wet days (>= 0.10 in) averaged from ACIS monthly counts"
+                        "wet days (>= 0.10 in) and days >= 90 F averaged from ACIS "
+                        "monthly counts"
                     ),
                     "fetched_at": fetched_at,
                 }

@@ -277,10 +277,15 @@ def planner_fitness() -> SuiteResult:
     waiting = not_ready("agents.planner", "Trip Planner, Sahana")
     if waiting:
         return waiting
-    return SuiteResult(
-        NOT_READY,
-        detail="run 20 profiles x trip dates and check each hike's fitness band",
-    )
+    from eval.planner_profiles.run import TARGET
+    from eval.planner_profiles.run import run as run_profiles
+
+    report = run_profiles()
+    failures = tuple(report.no_plan + report.too_hard)
+    if report.passed:
+        return SuiteResult(PASS, report.summary(), failures=failures)
+    reason = "a plan could not be made" if report.no_plan else f"below {TARGET:.0%}"
+    return SuiteResult(FAIL, report.summary(), reason, failures[:10])
 
 
 def availability_replay() -> SuiteResult:

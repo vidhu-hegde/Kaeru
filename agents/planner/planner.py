@@ -4,12 +4,16 @@ How a plan is made (all numbers come from the MCP tools, never from an LLM, CLAU
 
 1. For each day of the stay, ask `list_trails` which trails are open that day.
 2. Drop trails that Safety's single-trail rules would flag anyway (fitness, season, ice next to
-   a cliff, iron rungs, altitude, tide, wind), using Supriya's own rule functions, so the two
-   can never disagree.
+   a cliff, iron rungs, altitude, tide, wind, and a closure in that day's `Conditions.closures`),
+   using Supriya's own rule functions, so the two can never disagree.
 3. Fill the day greedily, trails NPS recommends for that month first: never the same trail
-   twice in a trip (the Reviewer's `repeated_trail` rule), no two overlapping trails on one day, the day's total within Safety's day limit, and every hike
-   back at least an hour before sunset. Drive times and hike times come from `driving_time`
-   and `hike_times`.
+   twice in a trip (the Reviewer's `repeated_trail` rule), no two overlapping trails on one
+   day, the day's total within Safety's day limit, and every hike back at least an hour before
+   sunset. Drive times and hike times come from `driving_time` and `hike_times`.
+   When the day has an hourly forecast, the same hikes are also tried starting 1 and 2 hours
+   later, and a clearly more comfortable start (Hussain's `weather_window_score` scoring)
+   wins, if every hike is still back before dark. Only the times move, never the trails.
+   The score only ranks start times; Safety still decides what is safe.
    A tidal trail (Bar Island) is planned only when the whole hike, out and back, fits one
    low-tide window (Safety's `tide` rule on the hike's times). If the usual start misses the
    window, the hike starts when a later window opens that day; if none fits before dark, or
@@ -28,6 +32,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, time, timedelta
+from types import SimpleNamespace
 from typing import Any, Protocol
 
 from agents.safety import rules
@@ -39,8 +44,10 @@ from schemas import HikePlan
 from schemas.base import Provenance
 from schemas.hike_plan import Hike, HikeDay
 from tools import call_tool
+from tools.conditions import window_score
 from tools.tides import crossing_windows
 from tools.trail_data import ToolError
+from tools.weather import Forecast, Hour
 
 from .gear import gear_for_day
 
@@ -62,6 +69,13 @@ DAYLIGHT_BUFFER = timedelta(minutes=rules.DAYLIGHT_BUFFER_MIN)
 MIN_HIKES = 2  # the task: 2 to 3 hikes a day, when daylight and Safety allow
 MAX_HIKES = 3
 MAX_ROUNDS = 6  # plan, check, drop flagged hikes, plan again
+# Weather comfort (Hussain's `weather_window_score`, 0-100): with an hourly forecast, the day's
+# hikes are also tried starting this many minutes later (same trails, same order). A later
+# start wins only if every hike still fits before dark and the day's worst hike scores at
+# least SCORE_MARGIN higher, so a small difference never moves the plan. Comfort only: Safety
+# still decides what is safe.
+START_SHIFTS = (0, 60, 120)
+SCORE_MARGIN = 10
 
 
 class NoSafeHikes(ValueError):
@@ -221,6 +235,60 @@ class TripPlanner:
         # (`repeated_trail`), so a repeat could only loop.
         safe, off = self._candidates(day, ctx, cond)
         candidates = [t for t in safe if t.trail_id not in used]
+        chosen = self._fill_day(candidates, day, ctx, cap, clock, latest, off)
+        chosen = self._best_start(chosen, day, ctx, clock, latest, off, cond)
+        return HikeDay(date=day, hikes=tuple(chosen)) if chosen else None
+
+    def _best_start(
+        self,
+        chosen: list[Hike],
+        day: date,
+        ctx: _Ctx,
+        clock: datetime,
+        latest: datetime,
+        off: frozenset[str],
+        cond: Any,
+    ) -> list[Hike]:
+        """The same hikes, in the same order, started later when the weather is clearly more
+        comfortable then (Hussain's `weather_window_score` scoring, #57).
+
+        Only the start time moves: the trails stay, so a nicer hour never turns a real hike
+        into a short walk, and a later start is used only if every hike is still back an hour
+        before sunset.
+        """
+        forecast = _hourly_forecast(cond)
+        if forecast is None or not chosen:
+            return chosen
+        trails = [self.trails[h.trail_id] for h in chosen]
+        best, best_comfort = chosen, _comfort(chosen, forecast, ctx.park, day)
+        for shift in START_SHIFTS[1:]:
+            later = self._fill(
+                trails,
+                day,
+                ctx,
+                len(trails),
+                clock + timedelta(minutes=shift),
+                latest,
+                off,
+            )
+            if len(later) != len(chosen):
+                continue  # a hike would no longer be back before dark
+            comfort = _comfort(later, forecast, ctx.park, day)
+            if _clearly_better(comfort, best_comfort):
+                best, best_comfort = later, comfort
+        return best
+
+    def _fill_day(
+        self,
+        candidates: Sequence[Trail],
+        day: date,
+        ctx: _Ctx,
+        cap: int,
+        clock: datetime,
+        latest: datetime,
+        off: frozenset[str],
+    ) -> list[Hike]:
+        """The day's hikes starting at `clock`."""
         # Trails open but outside NPS's recommended season that month (e.g. Beehive in
         # December) go last, and only to reach 2 hikes, never as a 3rd (Hussain, #48).
         # First try: the most rewarding trails that still fit.
@@ -236,7 +304,7 @@ class TripPlanner:
             again = self._fill(shortest, day, ctx, cap, clock, latest, off)
             if len(again) > len(chosen):
                 chosen = again
-        return HikeDay(date=day, hikes=tuple(chosen)) if chosen else None
+        return chosen
 
     def _fill(
         self,
@@ -432,7 +500,15 @@ def _single_trail_ok(
     else:
         checks.append(rules.tide(trail))
     if cond is not None:
-        checks += [rules.technical_trail(trail, cond, profile), rules.wind(trail, cond)]
+        checks += [
+            rules.technical_trail(trail, cond, profile),
+            rules.wind(trail, cond),
+            # A trail closed that day (Conditions.closures, e.g. the Glacier Point Road
+            # alert) is left out before choosing, with Safety's own closure rule (#57). It
+            # reads only the trail ID, not the hike's times. A road alert with no trail
+            # passes with a warning, so it is still planned and shown, as Safety does.
+            rules.closure(SimpleNamespace(trail_id=trail.trail_id), day, cond),  # type: ignore[arg-type]
+        ]
     return all(c.passed for c in checks)
 
 
@@ -442,6 +518,61 @@ def _tide_predicted(trail: Trail, day: date) -> bool:
         return bool(crossing_windows(day, trail.trail_id))
     except ToolError:
         return False
+
+
+def _hourly_forecast(cond: Any) -> Forecast | None:
+    """The day's hourly forecast from Conditions, in the form Hussain's scoring reads.
+
+    The score is worked out from the same Conditions Safety checks, not from a second NWS
+    download (the `weather_window_score` MCP tool fetches its own), so the two always agree and
+    a plan needs no extra web call. None without an hourly forecast (beyond ~7 days, or fake
+    weather): then the usual start time is kept.
+    """
+    if cond is None or not getattr(cond, "forecast_available", False):
+        return None
+    hourly = getattr(cond, "hourly", ())
+    if not hourly:
+        return None
+    prov = cond.field_provenance.get("hourly")
+    return Forecast(
+        hours={
+            h.time.astimezone(UTC): Hour(
+                time=h.time,
+                temp_f=h.temp_f,
+                precip_chance_pct=h.precip_chance_pct,
+                thunder_chance_pct=h.thunder_chance_pct,
+                wind_mph=h.wind_mph,
+                gust_mph=h.gust_mph,
+            )
+            for h in hourly
+        },
+        source=prov.source if prov else "conditions hourly",
+        fetched_at=prov.fetched_at if prov else hourly[0].time,
+        alerts=(),
+    )
+
+
+def _comfort(
+    hikes: Sequence[Hike], forecast: Forecast | None, park: str, day: date
+) -> int | None:
+    """The day's comfort: the score of its least comfortable hike. None when unknown."""
+    if forecast is None or not hikes:
+        return None
+    scores = []
+    for h in hikes:
+        try:
+            s = window_score(forecast, park, day, h.start_time, h.expected_return).score
+        except ToolError:
+            return None
+        if s is None:
+            return None  # some hour has no forecast
+        scores.append(s)
+    return min(scores)
+
+
+def _clearly_better(comfort: int | None, best: int | None) -> bool:
+    """A later start wins only by SCORE_MARGIN or more; unknown scores never move the plan."""
+    return comfort is not None and best is not None and comfort >= best + SCORE_MARGIN
 
 
 def _score(trail: Trail, day: date) -> float:
