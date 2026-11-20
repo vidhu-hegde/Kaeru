@@ -10,7 +10,12 @@ for these dates don't exist yet. That is labelled in the output:
 - the "rain chance" is the share of days with at least 0.10 in of rain, which is lower than a
   forecast's chance of rain;
 - the typical weather is passed in as if it were a fresh forecast, so Safety's `data_fresh`
-  rule is not really tested here.
+  rule is not really tested here;
+- typical weather has no storms, wind or gusts, and its highs stay under 90 F (Yosemite Valley
+  in July: 89.2 F), so the storm, wind and heat rules never fire here (the 40 hand-written
+  trips test them);
+- the re-check is independent logic, not independent data: it reads the same `trails.csv`
+  as Safety, so a wrong flag in the data would pass both.
 
 The script exits 1 if any plan can't be made, fails Safety, isn't approved by the Reviewer or
 has a re-check problem.
@@ -154,7 +159,9 @@ def conditions(
 @dataclass
 class Recheck:
     problems: list[str] = field(default_factory=list)
-    closest: float = 0.0  # highest hike score / limit in the plan
+    # Highest hike score / limit in the plan; None for a hiker with no limit (very good),
+    # whose ratio would always be 0 and pull the median down (Vidhatri's review on #86).
+    closest: float | None = None
 
 
 def recheck(plan: HikePlan, conds: dict[date, Conditions], prof, trails) -> Recheck:
@@ -171,7 +178,8 @@ def recheck(plan: HikePlan, conds: dict[date, Conditions], prof, trails) -> Rech
             m, g = miles_gain(t, day.date.month)
             day_m, day_g = day_m + m, day_g + g
             s = score(m, g)
-            out.closest = max(out.closest, s / h_max if h_max else 0)
+            if math.isfinite(h_max):
+                out.closest = max(out.closest or 0.0, s / h_max)
             where = f"{day.date} {h.trail_id}"
             if s > h_max:
                 out.problems.append(f"{where}: score {s:.0f} > limit {h_max:.0f}")
@@ -269,7 +277,8 @@ def run() -> int:
             if (
                 rain_pct is None
             ):  # the summary numbers are for the 20; the wet trip is extra
-                closest.append(rc.closest)
+                if rc.closest is not None:
+                    closest.append(rc.closest)
                 per_day.update(counts)
             else:
                 wet_days.update(counts)
@@ -318,13 +327,18 @@ def run() -> int:
         )
     if closest:
         print(
-            f"Hardest hike vs the hiker's limit: median {median(closest):.0%}, "
-            f"max {max(closest):.0%}"
+            f"Hardest hike vs the hiker's limit (the {len(closest)} plans for hikers "
+            f"with a limit): median {median(closest):.0%}, max {max(closest):.0%}"
         )
     print(f"Warnings shown with passing plans: {dict(warnings_seen) or 'none'}")
     print(
         "Weather: typical month (NOAA 1991-2020 normals), real sun times; not a forecast. "
         "Rain chance = share of wet days (>= 0.10 in)."
+    )
+    print(
+        "Not tested here: storms, wind and gusts (none in typical weather) and heat "
+        "(typical highs stay under 90 F). The re-check reads the same trails.csv as Safety, "
+        "so a wrong flag in the data would pass both."
     )
     failures = (
         problems
