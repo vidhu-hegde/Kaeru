@@ -160,6 +160,7 @@ updated_at              datetime
 allowed_actions         [string]   what the web app may offer now (table below)
 profile                 UserProfile | null        (schemas/user_profile.py; no numbers, no contacts)
 emergency_contacts      [{contact_id, name}]       an ID and a name, never a number
+contact_warnings        [string]                   one line for each emergency contact with no email address (a late-hiker alert cannot reach them). Only when email is the only real alert channel; otherwise `[]`. Show each beside the contacts. When no contact has an email, `start_hike` is not offered and a start is a 409 ("add an email for at least one contact in your profile").
 watch                   Watch | null              (schemas/watch.py)
 opening                 Opening | null            (schemas/opening.py, includes the booking link)
 pending_confirmation    {fields, source_text, unconfirmed, missing} | null

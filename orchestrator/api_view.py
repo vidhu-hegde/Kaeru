@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -108,16 +109,28 @@ def _dump(value: Any) -> Any:
     return value.model_dump(mode="json") if hasattr(value, "model_dump") else value
 
 
-def trip_view(trip: TripRecord, now: datetime | None = None) -> dict[str, Any]:
+def trip_view(
+    trip: TripRecord,
+    now: datetime | None = None,
+    *,
+    contact_warnings: Sequence[str] = (),
+    start_blocked: bool = False,
+) -> dict[str, Any]:
     """The whole TripView. Contacts are a reference and a name only: phone numbers never leave
-    the server. With `now`, `allowed_actions` also knows whether a hike can start right now."""
+    the server. With `now`, `allowed_actions` also knows whether a hike can start right now.
+    `contact_warnings` names contacts a late-hiker alert cannot reach, and `start_blocked` (no
+    contact can be reached) takes `start_hike` away; the Orchestrator works both out."""
+    actions = allowed_actions(trip, now)
+    if start_blocked and "start_hike" in actions:
+        actions.remove("start_hike")
     return {
         "trip_id": trip.trip_id,
         "status": trip.status.value,
         "updated_at": trip.updated_at.isoformat() if trip.updated_at else None,
-        "allowed_actions": allowed_actions(trip, now),
+        "allowed_actions": actions,
         "profile": _dump(trip.profile),
         "emergency_contacts": [c.model_dump(mode="json") for c in trip.contacts],
+        "contact_warnings": list(contact_warnings),
         "watch": _dump(trip.watch),
         "opening": _dump(trip.opening),
         "pending_confirmation": _dump(trip.pending),
