@@ -354,6 +354,10 @@ def main() -> None:
     (OUT / "data_quality.md").write_text(
         quality_report(checks, campsites, peak_years), encoding="utf-8"
     )
+    # Every announced closure, not only the next one (#88).
+    write_closures(
+        OUT / "campground_closures.csv", closure_rows(nps_by_ridb_id, nps_meta)
+    )
     print(
         f"Wrote {len(campgrounds)} campgrounds, {len(campsites)} campsites, "
         f"{len(sources)} source rows to {OUT.relative_to(ROOT)}"
@@ -487,6 +491,68 @@ def quality_report(
         "- **Seasonal closures** come from the NPS listing and change every year; refresh before relying on them.",
     ]
     return "\n".join(lines) + "\n"
+
+
+CLOSURE_COLUMNS = [
+    "campground_id",
+    "name",
+    "park_code",
+    "closure_name",
+    "starts_on",
+    "ends_on",
+    "days",
+    "source_url",
+    "fetched_at",
+]
+
+
+def closure_rows(nps_by_ridb_id: dict, nps_meta: dict) -> list[dict]:
+    """EVERY full closure NPS has announced for our campgrounds that has not ended yet.
+
+    campgrounds.csv `closed_from` / `closed_to` hold only the next one. NPS can list several (a
+    3-day storm closure, then the winter season), and a reader that sees only the storm would
+    think the campground is open in winter (Sahana, #88). `days` counts both end dates.
+    """
+    rows = []
+    for fid, cg in CAMPGROUNDS.items():
+        nps = nps_by_ridb_id.get(fid) or {}
+        meta = nps_meta[cg["park_code"]]
+        as_of = downloaded_on(meta["fetched_at"])
+        for block in nps.get("operatingHours") or []:
+            for ex in block.get("exceptions") or []:
+                hours = ex.get("exceptionHours") or {}
+                if not (hours and all(v == "Closed" for v in hours.values())):
+                    continue
+                start, end = ex.get("startDate"), ex.get("endDate")
+                if not start or (end and date.fromisoformat(end) < as_of):
+                    continue
+                rows.append(
+                    {
+                        "campground_id": fid,
+                        "name": cg["name"],
+                        "park_code": cg["park_code"],
+                        "closure_name": (ex.get("name") or "").strip(),
+                        "starts_on": start,
+                        "ends_on": end or "",
+                        "days": (
+                            (date.fromisoformat(end) - date.fromisoformat(start)).days
+                            + 1
+                            if end
+                            else ""
+                        ),
+                        "source_url": meta["source"],
+                        "fetched_at": meta["fetched_at"],
+                    }
+                )
+    return sorted(rows, key=lambda r: (r["campground_id"], r["starts_on"]))
+
+
+def write_closures(path, rows: list[dict]) -> None:
+    """Like write_csv, but writes the header even when no closure is announced."""
+    with path.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=CLOSURE_COLUMNS)
+        writer.writeheader()
+        writer.writerows(rows)
 
 
 if __name__ == "__main__":
