@@ -199,7 +199,8 @@ hourly values, NWS alerts, sun times and closures, each with its own source and 
 - **Day values:** high/low = max/min hourly temperature; `precip_chance_pct` and `wind_mph` = the
   highest hourly value. `hourly[].gust_mph` is `None` when NWS has no gust (or one below the wind).
 - **NWS alerts:** event names of active alerts that overlap the day, e.g. `"Winter Storm Warning"`.
-- **Closures:** campground season dates (with `campground_id`), seasonal trail closures
+- **Closures:** every announced campground closure from `data/clean/campground_closures.csv`
+  (storms and seasons, with `campground_id` and dates), seasonal trail closures
   (`trails.csv`), and NPS alerts matched **by code** with `data/manual/closure_matching.json`: one
   `Closure` per affected trail; a closed access road (Glacier Point Road) closes its trails;
   anything unclear stays park-wide (`trail_id = None`).
