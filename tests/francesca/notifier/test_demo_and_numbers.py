@@ -46,3 +46,28 @@ def test_check_numbers_says_which_numbers_cannot_be_texted_yet() -> None:
 def test_check_numbers_ignores_formatting_differences() -> None:
     client = FakeClient(["+12075550101"])
     assert check_numbers(client, ["(207) 555-0101"]).verified == ("+12075550101",)
+
+
+def test_check_numbers_treats_an_empty_setting_as_not_set(monkeypatch, capsys) -> None:
+    """An empty TWILIO_ACCOUNT_SID in .env used to send a request with a blank account."""
+    monkeypatch.setenv("TWILIO_ACCOUNT_SID", "")
+    monkeypatch.setenv("TWILIO_AUTH_TOKEN", "x")
+    assert main(["--check-numbers", "+12075550100"]) == 2
+    assert "TWILIO_ACCOUNT_SID is not set" in capsys.readouterr().err
+
+
+def test_check_numbers_prints_one_line_when_twilio_fails(monkeypatch, capsys) -> None:
+    class Broken:
+        def __init__(self, *a, **k) -> None:
+            self.outgoing_caller_ids = self
+
+        def list(self):
+            raise RuntimeError("HTTP 404 /Accounts//OutgoingCallerIds.json")
+
+    monkeypatch.setenv("TWILIO_ACCOUNT_SID", "ACtest")
+    monkeypatch.setenv("TWILIO_AUTH_TOKEN", "token")
+    monkeypatch.setattr("twilio.rest.Client", Broken)
+    assert main(["--check-numbers", "+12075550100"]) == 2
+    err = capsys.readouterr().err
+    assert "could not read the Twilio verified numbers" in err
+    assert "Traceback" not in err and len(err.strip().splitlines()) == 1

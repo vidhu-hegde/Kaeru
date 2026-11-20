@@ -304,13 +304,16 @@ def test_late_alert_has_the_plan_and_never_promises_rescue() -> None:
     assert "TrailMate has not contacted anyone else" in body
 
 
-def test_reminder_says_when_contacts_will_be_texted() -> None:
+def test_reminder_says_when_contacts_will_be_alerted() -> None:
     n = FakeNotifier()
     m = CheckInMonitor(n)
     start(m)
     m.tick(t(15))
     (reminder,) = n.of("checkin_reminder")
     assert reminder.recipient_ref == "hiker-alex" and "4:00 pm" in reminder.body
+    # Alerts may go by email only (#84), so the reminder must not promise a text.
+    assert "alert your emergency contacts" in reminder.body
+    assert "text your" not in reminder.body
 
 
 @pytest.mark.parametrize(

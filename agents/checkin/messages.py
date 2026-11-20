@@ -31,7 +31,7 @@ def reminder(details: HikeDetails, alert_at: datetime) -> str:
     return (
         f"TrailMate: you planned to be back from {details.trail_name} by now. "
         f"Tap \"I'm back\" in the app. If we don't hear from you by {clock(alert_at)}, "
-        f"we'll text your emergency contacts."
+        f"we'll alert your emergency contacts."
     )
 
 
