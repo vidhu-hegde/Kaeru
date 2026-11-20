@@ -146,6 +146,15 @@ Planner copies its numbers from this one tool and the Reviewer can re-run it wit
    climb and moving time, also with Tobler.
 3. **Rest:** **10 minutes per hour of moving time**, prorated (e.g. 3 h moving → 30 min rest).
 4. `est_duration_minutes` = moving + rest, **rounded up to the next 5 minutes**.
+5. **Never shorter than NPS (Supriya's choice on #82):** for the 24 trails with an NPS published
+   time (`data/manual/nps_hike_times.json`), the trail part is at least NPS's **shortest** time
+   (times `pace_factor` for a slower hiker; a faster hiker still gets the NPS time), plus any
+   access walk. Then `est_duration_minutes` and `expected_return` are raised, `moving_minutes`
+   and `rest_minutes` stay the Tobler numbers, and the source says
+   `mcp:hike_times (Tobler, raised to the NPS minimum time)`. Why: a planned time that is too
+   short makes the before-dark check too optimistic, and the Check-in timer would report a hiker
+   on a normal pace as late (a false alarm to their emergency contacts). Example: Grizzly Giant
+   70 → 90 min in July.
 
 **Output:**
 
