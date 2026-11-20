@@ -31,7 +31,7 @@ Each rule lists:
 | `season` | Trail is open (usual season) | hike month is in the trail's usual or possible closure months | NPS (via `trails.csv`) |
 | `icy` | Ice and snow | hike month is an icy month and the trail has cliff exposure (other icy trails pass with a gear warning) | NPS (via `trails.csv`); team choice |
 | `heat` | Not too hot | high ≥ 90°F and hike over 2 h, or high ≥ 103°F | NWS heat index categories |
-| `wind` | Not too windy | wind ≥ 30 mph on a cliff- or storm-exposed trail | Team choice |
+| `wind` | Not too windy | wind ≥ 30 mph or gusts ≥ 40 mph on a cliff- or storm-exposed trail | Team choice |
 | `altitude` | High trails for beginners | trail tops out ≥ 8,000 ft and hiker is `beginner` | CDC (altitude illness threshold) |
 | `tide` | Tidal crossings | trail needs low tide and the hike doesn't fit one low-tide window (or no tide times for the date) | NPS; NOAA tide predictions |
 | `data_fresh` | Data is current | conditions older than 6 h, or hike date beyond the 7-day forecast | CLAUDE.md escalation rule; NWS forecast range |
