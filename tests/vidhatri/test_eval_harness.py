@@ -152,10 +152,11 @@ def test_the_pytest_suite_never_runs_inside_pytest():
     assert result.status == NOT_READY and "inside pytest" in result.detail
 
 
-def test_the_planner_fitness_row_exists_and_waits_for_the_planner():
+def test_the_planner_fitness_row_runs_the_20_profiles():
     row = next(s for s in SUITES if s.key == "planner")
     assert row.owner == "Sahana" and "90%" in row.target
-    assert row.run().status == NOT_READY
+    result = row.run()  # eval/planner_profiles (Sahana): 20 hikers x 4 trips
+    assert result.status == PASS and "80 of 80 plans" in result.measured
 
 
 def test_the_booking_row_names_the_right_count_and_target():
