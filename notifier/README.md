@@ -41,7 +41,7 @@ sent/failed, newest first) and `forget(recipient_ref)` (delete after the trip).
   Check-in Monitor uses: the emergency contacts **and the hiker** (their own reminder uses `hiker_ref`).
 - Channels: `TwilioSmsChannel.from_env(os.environ)` and `SmtpEmailChannel.from_env(os.environ)`
   (variables in `.env.example`). With no SMTP settings, pass only `{"sms": ...}`.
-- Set `alerts_reach_people` to true only when both are real.
+- `alerts_reach_people` is true when at least one real channel (text or email) is set up.
 
 ## Twilio trial
 The trial account can only text numbers verified in the Twilio console (Verified Caller IDs). A text to

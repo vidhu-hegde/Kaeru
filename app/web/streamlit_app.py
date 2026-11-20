@@ -846,9 +846,12 @@ def sidebar() -> None:
             status.get("stub_agents") or not status.get("alerts_reach_people")
         ):
             st.divider()
-            st.caption(
-                "Demo version: some parts use sample data, and alerts are not sent to phones yet."
-            )
+            notes = []
+            if status.get("stub_agents"):
+                notes.append("some parts use sample data")
+            if not status.get("alerts_reach_people"):
+                notes.append("alerts are not sent to people yet")
+            st.caption("Demo version: " + ", and ".join(notes) + ".")
 
 
 def main() -> None:
