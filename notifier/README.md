@@ -50,3 +50,9 @@ leave the three `TWILIO_*` ones empty). With a paid account, set the `TWILIO_*` 
 with no code change. Until an account is upgraded, it can only text numbers verified in the Twilio console; a text to
 another number fails with error 21608 (`NotVerified`) and the Notifier falls back to email. `--check-numbers` lists which numbers Twilio knows as verified; an empty or wrong setting prints
 one plain line.
+
+## The sent log: SQLite file or Postgres
+`SqliteSentLog(path)` needs a disk that survives a redeploy. The free Render plan has none, so use
+`PostgresSentLog(conn)` there (same methods; `conn` is the app's Postgres connection in autocommit
+mode; it creates the `notifier_attempts` table itself). Run its tests against a real database with
+`DATABASE_URL=... python -m pytest tests/francesca/notifier/test_sent_log.py -m live`.

@@ -150,7 +150,9 @@ class Notifier:
                     )
             if not self.log.any_sent(key):
                 raise NotifyFailed(
-                    f"the {kind} message reached nobody (" + "; ".join(reasons) + ")"
+                    f"the {kind} message reached nobody for {ref} ("
+                    + "; ".join(reasons)
+                    + ")"
                 )
 
     # ---- history, deletion -----------------------------------------------------------

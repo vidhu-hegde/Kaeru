@@ -2,22 +2,38 @@
 
 from __future__ import annotations
 
+import os
+import uuid
 from datetime import datetime, timezone
 
 import pytest
 
-from notifier.sent_log import InMemorySentLog, SqliteSentLog
+from notifier.sent_log import InMemorySentLog, PostgresSentLog, SqliteSentLog
 
 T = datetime(2026, 11, 20, 18, 0, tzinfo=timezone.utc)  # noqa: UP017
 
 
-@pytest.fixture(params=["memory", "sqlite"])
+@pytest.fixture(
+    params=["memory", "sqlite", pytest.param("postgres", marks=pytest.mark.live)]
+)
 def log(request, tmp_path):
-    return (
-        InMemorySentLog()
-        if request.param == "memory"
-        else SqliteSentLog(tmp_path / "s.db")
-    )
+    if request.param == "memory":
+        yield InMemorySentLog()
+    elif request.param == "sqlite":
+        yield SqliteSentLog(tmp_path / "s.db")
+    else:  # needs a database: run with DATABASE_URL set and `-m live`
+        url = os.environ.get("DATABASE_URL")
+        if not url:
+            pytest.skip("DATABASE_URL is not set")
+        import psycopg
+
+        conn = psycopg.connect(url, autocommit=True)
+        table = f"notifier_attempts_test_{uuid.uuid4().hex[:8]}"  # never the real table
+        try:
+            yield PostgresSentLog(conn, table=table)
+        finally:
+            conn.execute(f"DROP TABLE IF EXISTS {table}")
+            conn.close()
 
 
 def test_a_key_is_not_sent_until_a_send_succeeded(log) -> None:
@@ -127,3 +143,41 @@ def test_the_sqlite_log_survives_a_restart(tmp_path) -> None:
         alert_id="a1",
     )
     assert SqliteSentLog(path).was_sent("k", "sms")
+
+
+class RecordingConn:
+    """Stands in for a Postgres connection: keeps every statement, answers nothing."""
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, tuple]] = []
+
+    def execute(self, sql: str, args: tuple = ()):
+        self.calls.append((sql, args))
+        return self
+
+    def fetchone(self):
+        return None
+
+    def fetchall(self):
+        return []
+
+    rowcount = 0
+
+
+def test_the_postgres_log_refuses_an_unsafe_table_name() -> None:
+    with pytest.raises(ValueError):
+        PostgresSentLog(RecordingConn(), table="x; DROP TABLE users")
+
+
+def test_every_postgres_statement_has_as_many_placeholders_as_values() -> None:
+    """Offline check of the SQL text; the real run is the `live` variant of the tests above."""
+    conn = RecordingConn()
+    log = PostgresSentLog(conn)
+    log.record("k", "sms", "sent", T, recipient_ref="c1", kind="x", alert_id="a")
+    log.was_sent("k", "sms")
+    log.any_sent("k")
+    log.alert_json("k")
+    log.history("c1")
+    log.forget("c1")
+    for sql, args in conn.calls:
+        assert sql.count("%s") == len(args), sql
