@@ -13,7 +13,7 @@ The real Trip Planner plans each of the **20 hikers** in `profiles.json` on **4 
 
 | Trip | Dates |
 |---|---|
-| Upper Pines, Yosemite (the demo trip) | Dec 3–5, 2026 |
+| Upper Pines, Yosemite | Dec 3–5, 2026 |
 | North Pines, Yosemite | Jul 14–16, 2027 |
 | Blackwoods, Acadia | Jul 14–16, 2027 |
 | Seawall, Acadia | Oct 5–7, 2027 |
@@ -54,25 +54,27 @@ says "typical weather for the month, not a forecast". The share of days with rai
 for the chance of rain, and the wind is set calm (the normals have no wind). So the storm and
 wind rules are not tested here: fitness is.
 
-## Result (Nov 20, 2026)
+## Result (Nov 21, 2026, on main after #89, #93 and #94)
 
 | | |
 |---|---|
 | Plans made | **80 of 80** |
-| Hikes within the band | **560 of 560 (100%)**, every profile 100% |
+| Hikes within the band | **562 of 562 (100%)**, every profile 100% |
 | Days above the day limit (`fitness_per_day`) | 0 |
-| Days with 2–3 hikes | 232 of 240 |
-| Hardest hike vs the band (hikers with a limit) | median 35%, max 98% |
+| Days with 2–3 hikes | 229 of 240 (232 before #93) |
+| Hardest hike vs the band (hikers with a limit) | median 33%, max 98% |
 
 100% is expected: the Planner filters with Safety's band, so this mostly shows that nothing
 between the filter and the final plan lets a harder hike through (retries, the arrival-day
 fallback to short trails, gear, the 2–3 a day sharing).
 
 **What the numbers also show:**
-- **The 8 one-hike days are all hikers with a 50 band** (P01, P02, P04, P06: 2 days each).
-  Only a few trails fit, and the Planner never repeats a trail, so a day gets 1 hike rather
-  than one too hard. Supriya saw the same on #86.
-- **Most hikes are much easier than the band allows** (median 35%). Hikers with a 200 band
+- **The 11 one-hike days are all hikers with a 50 or 100 band.** P01, P02, P04 and P06
+  (50 band) have 2 each: only a few trails fit, and the Planner never repeats a trail, so a
+  day gets 1 hike rather than one too hard. Supriya saw the same on #86. P03, P05 and P07
+  (100 band) have 1 each since #93: hikes are never shorter than NPS's shortest time now, so
+  one fewer fits before sunset on that day. Both are the safe direction.
+- **Most hikes are much easier than the band allows** (median 33%). Hikers with a 200 band
   (P14, P15, P17) never get anything above about 71% of it. The trail list has few hard day
   hikes in these months, and the Planner shares trails out over 3 days. It is safe, but a
   strong hiker may find the plan easy. A later Planner change could rank by "closest to the
