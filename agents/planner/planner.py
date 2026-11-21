@@ -14,6 +14,10 @@ How a plan is made (all numbers come from the MCP tools, never from an LLM, CLAU
    later, and a clearly more comfortable start (Hussain's `weather_window_score` scoring)
    wins, if every hike is still back before dark. Only the times move, never the trails.
    The score only ranks start times; Safety still decides what is safe.
+   A tidal trail (Bar Island) is planned only when the whole hike, out and back, fits one
+   low-tide window (Safety's `tide` rule on the hike's times). If the usual start misses the
+   window, the hike starts when a later window opens that day; if none fits before dark, or
+   there are no tide predictions for the date, the trail is left out.
 4. Run Safety's whole `check_plan` on the result. Any hike it flags is dropped and the plan is
    made again (a few rounds at most). Only flags no hike choice can fix (e.g. no forecast yet,
    `NOT_FIXABLE`) are left for the Orchestrator.
@@ -41,6 +45,7 @@ from schemas.base import Provenance
 from schemas.hike_plan import Hike, HikeDay
 from tools import call_tool
 from tools.conditions import window_score
+from tools.tides import crossing_windows
 from tools.trail_data import ToolError
 from tools.weather import Forecast, Hour
 
@@ -339,6 +344,11 @@ class TripPlanner:
                 },
             )
             hike = _hike(times)
+            if trail.needs_low_tide and not rules.tide(trail, hike).passed:
+                # Misses the low-tide window: start when a later window opens, or skip.
+                hike = self._in_a_tide_window(trail, day, ctx, start, latest)
+                if hike is None:
+                    continue
             if hike.expected_return > latest:
                 continue  # wouldn't be back an hour before sunset
             chosen.append(hike)
@@ -346,6 +356,35 @@ class TripPlanner:
             clock = hike.expected_return + GAP
             here = {"from_trail_id": trail.trail_id}
         return chosen
+
+    def _in_a_tide_window(
+        self, trail: Trail, day: date, ctx: _Ctx, earliest: datetime, latest: datetime
+    ) -> Hike | None:
+        """The hike started when a later low-tide window opens that day, if it then goes out
+        and comes back inside that window (Safety's own `tide` rule decides) and is back an
+        hour before sunset. Never earlier than `earliest` (the clock plus the drive), which
+        is never before sunrise. None if no window that day fits."""
+        try:
+            windows = crossing_windows(day, trail.trail_id)
+        except ToolError:
+            return None  # no predictions for the date: never guess a window
+        tz = earliest.tzinfo
+        for window in sorted(windows, key=lambda w: w.start):
+            start = window.start.astimezone(tz)
+            if start <= earliest or start.date() != day or start >= latest:
+                continue  # already tried, another day, or too late to be back
+            times = self.call(
+                "hike_times",
+                {
+                    "trail_id": trail.trail_id,
+                    "start_time": start.isoformat(),
+                    "pace_factor": ctx.pace,
+                },
+            )
+            hike = _hike(times)
+            if hike.expected_return <= latest and rules.tide(trail, hike).passed:
+                return hike
+        return None
 
     def _candidates(
         self, day: date, ctx: _Ctx, cond: Any
@@ -445,14 +484,21 @@ def _day_start(day: date, arrival: date, sunrise: datetime, cond: Any) -> dateti
 def _single_trail_ok(
     trail: Trail, day: date, cond: Any, profile: SafetyProfile
 ) -> bool:
-    """Safety's rules that depend only on the trail, the day and the hiker."""
+    """Safety's rules that depend only on the trail, the day and the hiker.
+
+    The tide rule needs the hike's times, so a tidal trail is checked here only for tide
+    predictions that day; `_fill` runs `rules.tide` once the times are known."""
     checks = [
         rules.fitness_per_hike(trail, day, profile),
         rules.season(trail, day),
         rules.icy(trail, day, profile),
         rules.altitude(trail, profile),
-        rules.tide(trail),
     ]
+    if trail.needs_low_tide:
+        if not _tide_predicted(trail, day):
+            return False
+    else:
+        checks.append(rules.tide(trail))
     if cond is not None:
         checks += [
             rules.technical_trail(trail, cond, profile),
@@ -464,6 +510,14 @@ def _single_trail_ok(
             rules.closure(SimpleNamespace(trail_id=trail.trail_id), day, cond),  # type: ignore[arg-type]
         ]
     return all(c.passed for c in checks)
+
+
+def _tide_predicted(trail: Trail, day: date) -> bool:
+    """There are NOAA low-tide windows for this trail on this day (`tools.tides`)."""
+    try:
+        return bool(crossing_windows(day, trail.trail_id))
+    except ToolError:
+        return False
 
 
 def _hourly_forecast(cond: Any) -> Forecast | None:
