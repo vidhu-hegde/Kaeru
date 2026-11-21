@@ -283,7 +283,9 @@ class IntakeSession:
                 (
                     "night_alerts",
                     "Night alerts",
-                    "No campsite texts 10 pm to 7 am" if quiet else "Anytime",
+                    "No campsite texts 10 pm to 7 am (emails still arrive)"
+                    if quiet
+                    else "Texts anytime",
                 )
             )
             rows.append(("nickname", "Trip name", self.nickname()))
@@ -394,10 +396,12 @@ class IntakeSession:
     def contacts(self) -> tuple[Contact, ...]:
         a, uid = self.state.answers, self.state.user_id
         out: list[Contact] = []
-        # The user's own contact: everyone gives a phone (check-in reminders); only people with
-        # a campsite watch give an email (opening alerts), so a hidden email is never used.
-        email_needed = watching(self.ctx)
-        if "self_phone" in a and (not email_needed or "self_email" in a):
+        # The user's own contact: everyone is asked for a phone and an email. Email is the
+        # channel that reaches people now (a Twilio trial can't send our alerts, #84), so the
+        # check-in reminder needs it even without a campsite watch. A conversation saved before
+        # #84 may have no email: the contact is kept with none (never dropped), and the
+        # Orchestrator warns at Start when a contact has no email (Vidhatri, #84).
+        if "self_phone" in a:
             out.append(
                 Contact(
                     contact_id=f"{uid}-self",
@@ -405,7 +409,7 @@ class IntakeSession:
                     role="self",
                     name=a.get("name", "me"),
                     phone=a["self_phone"],
-                    email=a["self_email"] if email_needed else None,
+                    email=a.get("self_email"),
                     provenance=self._prov(),
                 )
             )
@@ -414,15 +418,19 @@ class IntakeSession:
             if n == 2 and a.get("add_second") != "yes":
                 continue
             if all(k in a for k in keys):
+                name, relationship, phone, informed = (a[k] for k in keys)
                 out.append(
                     Contact(
                         contact_id=f"{uid}-ec{n}",
                         user_id=uid,
                         role="emergency",
-                        name=a[keys[0]],
-                        relationship=a[keys[1]],
-                        phone=a[keys[2]],
-                        informed=a[keys[3]] == "yes",
+                        name=name,
+                        relationship=relationship,
+                        phone=phone,
+                        # Where the late-hiker alert goes (#84). Always asked now; a contact
+                        # saved before #84 is kept with none, never dropped (see above).
+                        email=a.get(f"ec{n}_email"),
+                        informed=informed == "yes",
                         provenance=self._prov(),
                     )
                 )
@@ -503,10 +511,12 @@ _LABELS = {
     "ec1_name": "Emergency contact",
     "ec1_relationship": "Relationship",
     "ec1_phone": "Their mobile",
+    "ec1_email": "Their email",
     "ec1_informed": "Told them",
     "add_second": "Second contact",
     "ec2_name": "Second contact",
     "ec2_relationship": "Relationship",
     "ec2_phone": "Their mobile",
+    "ec2_email": "Their email",
     "ec2_informed": "Told them",
 }

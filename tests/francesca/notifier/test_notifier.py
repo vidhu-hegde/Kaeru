@@ -199,6 +199,20 @@ def test_a_safety_alert_that_reaches_nobody_raises() -> None:
         n.send(late())
 
 
+def test_a_phone_only_contact_cannot_be_alerted_when_sms_is_off_and_it_says_who() -> (
+    None
+):
+    """Email is the only live channel (#84). An emergency contact with a phone but no email must
+    fail loudly, naming the contact reference, never the phone number."""
+    mom = make_contact("c-mom", email=None, role="emergency")
+    n = Notifier(Directory(mom), {"email": FakeChannel("email")}, InMemorySentLog())
+    with pytest.raises(NotifyFailed) as err:
+        n.send(late())
+    assert "c-mom" in str(err.value)
+    assert "+12075550101" not in str(err.value)
+    assert n.history("c-mom")[0].status == "failed"  # the failed try is on record
+
+
 def test_a_safety_alert_for_an_unknown_contact_raises() -> None:
     n, *_ = build()
     with pytest.raises(NotifyFailed):
