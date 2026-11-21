@@ -222,3 +222,36 @@ def test_intake_says_when_the_covering_closure_ends(monkeypatch) -> None:
     assert r.question is not None and r.question.id == "arrive"  # asked again
     assert "North Pines is closed on Dec 10" in r.reply
     assert "It reopens on May 3, 2028" in r.reply
+
+
+# ---- only the latest season decides "unknown" (review on #108) -------------------------------
+# Hussain will keep an ended closure in the data for a year (#108), so last winter and the
+# newly announced next winter can both be listed.
+LAST_WINTER = (date(2026, 10, 26), date(2027, 4, 21))
+NEXT_WINTER = (date(2027, 10, 26), date(2028, 4, 21))
+
+
+@pytest.mark.parametrize(
+    ("day", "season"),
+    [
+        (date(2027, 6, 1), "open"),  # between the two winters
+        (date(2027, 12, 10), "closed"),  # next winter, announced
+        (
+            date(2028, 6, 1),
+            "open",
+        ),  # after next winter: was "unknown" because of last winter
+        (date(2028, 10, 26), "unknown"),  # the winter after that: not announced yet
+    ],
+)
+def test_last_winter_says_nothing_once_next_winter_is_announced(
+    day: date, season: str
+) -> None:
+    both = replace(campground(None, None), closures=(LAST_WINTER, NEXT_WINTER))
+    assert both.season_on(day) == season
+
+
+def test_an_ended_winter_alone_still_makes_next_winter_unknown() -> None:
+    """Hussain's gap on #108: after North Pines reopens, the ended winter is all we have."""
+    only_last = replace(campground(None, None), closures=(LAST_WINTER,))
+    assert only_last.season_on(date(2027, 6, 1)) == "open"
+    assert only_last.season_on(date(2027, 12, 10)) == "unknown"

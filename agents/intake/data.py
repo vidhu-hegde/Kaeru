@@ -82,15 +82,19 @@ class Campground:
         year, so a date one season later or after is "unknown": the park hasn't announced it.
         A short closure (a storm, repairs) is a one-off: closed on its own dates, open the rest
         of the time. A closure with no reopening date is closed from its start on, never open.
+
+        Only the latest season decides what is "unknown": once the park has announced next
+        winter, last winter (kept in the data for a year, Hussain on #108) says nothing more.
         """
         if self.closure_on(day) is not None:
             return "closed"
-        for start, end in self.all_closures():
-            seasonal = (
-                end is not None and (end - start).days + 1 >= SEASONAL_CLOSURE_DAYS
-            )
-            if seasonal and day >= _one_year_later(start):
-                return "unknown"  # next season (or later): not announced yet
+        seasons = [
+            start
+            for start, end in self.all_closures()
+            if end is not None and (end - start).days + 1 >= SEASONAL_CLOSURE_DAYS
+        ]
+        if seasons and day >= _one_year_later(max(seasons)):
+            return "unknown"  # the season after the latest one: not announced yet
         return "open"
 
     def in_peak(self, day: date) -> bool | None:
