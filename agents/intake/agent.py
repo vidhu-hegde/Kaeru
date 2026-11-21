@@ -35,7 +35,7 @@ WELCOME = "Hi! Let's plan your trip. I'll ask one question at a time."
 DONE_WATCH = (
     "All saved. Your campsite watch is set. For this class demo, TrailMate checks saved "
     "campsite data and test cancellations, not the live Recreation.gov site. When it finds an "
-    "opening, we'll text and email you."
+    "opening, we'll email you."
 )
 # Unfinished conversations nobody has touched for this long are deleted (Supriya, #46): someone
 # who stops halfway never reaches a trip end or an account deletion, so `forget` never runs.
