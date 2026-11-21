@@ -137,3 +137,88 @@ def test_no_reopening_date_refuses_the_day_without_making_one_up(monkeypatch):
 def test_a_reopening_date_is_still_given_when_there_is_one(monkeypatch):
     r = ask_arrival(monkeypatch, date(2027, 4, 21), "North Pines")
     assert "It reopens on Apr 22, 2027" in r.reply
+
+
+# ---- every announced closure, not only the next one (#94) --------------------------------------
+# Hussain's case on #88: a short storm closure announced before the winter one. The next
+# closure in campgrounds.csv is the storm; campground_closures.csv lists both.
+SEP_STORM = (date(2027, 9, 10), date(2027, 9, 12))
+WINTER_27 = (date(2027, 10, 22), date(2028, 5, 2))
+STORM_THEN_WINTER = replace(campground(*SEP_STORM), closures=(SEP_STORM, WINTER_27))
+
+
+@pytest.mark.parametrize(
+    ("day", "season"),
+    [
+        (date(2027, 9, 11), "closed"),  # the storm
+        (date(2027, 10, 1), "open"),  # between the two
+        (
+            date(2027, 12, 10),
+            "closed",
+        ),  # the winter: was "open" with only the storm known
+        (date(2028, 5, 3), "open"),  # reopens
+        (date(2028, 10, 22), "unknown"),  # the next winter, not announced yet
+    ],
+)
+def test_a_storm_before_the_winter_cannot_make_the_winter_look_open(
+    day: date, season: str
+) -> None:
+    assert STORM_THEN_WINTER.season_on(day) == season
+
+
+def test_without_the_closures_file_only_the_next_closure_is_known() -> None:
+    # What #94 fixes: with the storm alone, December looked open.
+    assert campground(*SEP_STORM).season_on(date(2027, 12, 10)) == "open"
+
+
+def test_the_reopening_day_follows_back_to_back_closures() -> None:
+    assert STORM_THEN_WINTER.reopens_on(date(2027, 12, 10)) == date(2028, 5, 3)
+    assert STORM_THEN_WINTER.reopens_on(date(2027, 9, 11)) == date(2027, 9, 13)
+    back_to_back = replace(
+        campground(None, None),
+        closures=(
+            (date(2027, 1, 1), date(2027, 1, 10)),
+            (date(2027, 1, 11), date(2027, 2, 1)),
+        ),
+    )
+    assert back_to_back.reopens_on(date(2027, 1, 5)) == date(2027, 2, 2)
+    no_end = replace(
+        campground(None, None),
+        closures=((date(2027, 1, 1), date(2027, 1, 10)), (date(2027, 1, 11), None)),
+    )
+    assert no_end.reopens_on(date(2027, 1, 5)) is None  # never guessed
+
+
+def test_the_real_closures_file_is_read() -> None:
+    by_name = {c.name: c for c in data.campgrounds().values()}
+    upper = by_name["Upper Pines"]
+    assert (date(2026, 11, 18), date(2026, 11, 20)) in upper.closures
+    assert upper.season_on(date(2026, 11, 19)) == "closed"
+    assert upper.season_on(date(2026, 11, 21)) == "open"
+    assert by_name["North Pines"].season_on(date(2026, 12, 10)) == "closed"
+
+
+def test_intake_says_when_the_covering_closure_ends(monkeypatch) -> None:
+    """Arriving in the winter of the storm-then-winter campground: refused, and the reopening
+    date is the winter's end, not the storm's."""
+    real = data.campgrounds()
+    north = next(c for c in real.values() if c.name == "North Pines")
+    changed = {
+        **real,
+        north.campground_id: replace(
+            north,
+            closed_from=SEP_STORM[0],
+            closed_to=SEP_STORM[1],
+            closures=(SEP_STORM, WINTER_27),
+        ),
+    }
+    monkeypatch.setattr(questions, "campgrounds", lambda: changed)
+    agent = IntakeAgent(clock=lambda: NOW)
+    r = agent.handle("t-1", "hello")
+    for _, value in UP_TO_ARRIVAL:
+        r = agent.handle("t-1", value)
+    agent.handle("t-1", "North Pines")
+    r = agent.handle("t-1", "2027-12-10")
+    assert r.question is not None and r.question.id == "arrive"  # asked again
+    assert "North Pines is closed on Dec 10" in r.reply
+    assert "It reopens on May 3, 2028" in r.reply
