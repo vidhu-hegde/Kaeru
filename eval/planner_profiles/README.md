@@ -54,12 +54,12 @@ says "typical weather for the month, not a forecast". The share of days with rai
 for the chance of rain, and the wind is set calm (the normals have no wind). So the storm and
 wind rules are not tested here: fitness is.
 
-## Result (Nov 21, 2026, on main after #89, #93 and #94)
+## Result (Nov 21, 2026, on main after #89, #93, #94 and #96)
 
 | | |
 |---|---|
 | Plans made | **80 of 80** |
-| Hikes within the band | **562 of 562 (100%)**, every profile 100% |
+| Hikes within the band | **576 of 576 (100%)**, every profile 100% |
 | Days above the day limit (`fitness_per_day`) | 0 |
 | Days with 2–3 hikes | 229 of 240 (232 before #93) |
 | Hardest hike vs the band (hikers with a limit) | median 33%, max 98% |
@@ -74,6 +74,9 @@ fallback to short trails, gear, the 2–3 a day sharing).
   day gets 1 hike rather than one too hard. Supriya saw the same on #86. P03, P05 and P07
   (100 band) have 1 each since #93: hikes are never shorter than NPS's shortest time now, so
   one fewer fits before sunset on that day. Both are the safe direction.
+- **Bar Island is now planned** (#96): 11 times across the Acadia trips, each inside a low-tide
+  window. With it the hike total went from 562 to 576, and the days with 2–3 hikes stayed at
+  229.
 - **Most hikes are much easier than the band allows** (median 33%). Hikers with a 200 band
   (P14, P15, P17) never get anything above about 71% of it. The trail list has few hard day
   hikes in these months, and the Planner shares trails out over 3 days. It is safe, but a
