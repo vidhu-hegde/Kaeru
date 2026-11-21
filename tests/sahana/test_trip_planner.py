@@ -249,6 +249,21 @@ def test_a_storm_warning_every_day_means_no_safe_hikes():
         planner().plan(req)
 
 
+def test_no_safe_hikes_is_the_orchestrators_own_error_by_type():
+    """#103: the Planner's NoSafeHikes subclasses the port's, so the Orchestrator recognises
+    it by type, not only by its name. It is still a ValueError, as before."""
+    from orchestrator.agents import NoSafeHikes as PortNoSafeHikes
+    from orchestrator.agents import is_no_safe_hikes
+
+    days = [DEMO[0] + timedelta(days=i) for i in range(3)]
+    req = request(profile("moderate"), conds=conditions(days, storm=True))
+    with pytest.raises(PortNoSafeHikes) as raised:
+        planner().plan(req)
+    assert isinstance(raised.value, ValueError)
+    assert is_no_safe_hikes(raised.value)
+    assert issubclass(NoSafeHikes, PortNoSafeHikes)
+
+
 def test_no_forecast_yet_is_left_for_the_orchestrator():
     """A trip weeks away fails Safety's data_fresh rule, which no hike choice can fix. The
     Planner still returns its plan instead of looping or giving up (Supriya, #20)."""
