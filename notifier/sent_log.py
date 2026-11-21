@@ -7,12 +7,13 @@ return the same Alert). `forget` deletes everything about a person (CLAUDE.md: d
 
 from __future__ import annotations
 
+import re
 import sqlite3
 import threading
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol
 
 
 @dataclass(frozen=True)
@@ -185,4 +186,87 @@ class SqliteSentLog:
         with self._lock, self._db:
             return self._db.execute(
                 "DELETE FROM attempts WHERE recipient_ref=?", (recipient_ref,)
+            ).rowcount
+
+
+class PostgresSentLog:
+    """The same log in the app's Postgres, for hosts with no disk (the free Render plan forgets a
+    SQLite file on every redeploy, so a restart could send the same alert twice).
+
+    `conn` is an open psycopg connection in autocommit mode (what `orchestrator.postgres.connect`
+    makes). The table is created on first use. `table` exists so the tests never touch the real one.
+    Stores no phone numbers, addresses or message text, same as the other logs.
+    """
+
+    def __init__(self, conn: Any, table: str = "notifier_attempts") -> None:
+        if not re.fullmatch(r"[a-z_][a-z0-9_]{0,62}", table):
+            raise ValueError(f"not a safe table name: {table!r}")
+        self._conn, self._table = conn, table
+        self._lock = threading.Lock()
+        with self._lock:
+            conn.execute(
+                f"CREATE TABLE IF NOT EXISTS {table} (id bigserial PRIMARY KEY,"
+                " key text NOT NULL, channel text NOT NULL, status text NOT NULL,"
+                " created_at timestamptz NOT NULL, recipient_ref text NOT NULL,"
+                " kind text NOT NULL, alert_id text NOT NULL, error text, alert_json text)"
+            )
+            conn.execute(f"CREATE INDEX IF NOT EXISTS {table}_key ON {table} (key)")
+            conn.execute(
+                f"CREATE INDEX IF NOT EXISTS {table}_person ON {table} (recipient_ref)"
+            )
+
+    def record(
+        self, key, channel, status, created_at, *, recipient_ref, kind, alert_id,
+        error=None, alert_json=None,
+    ) -> None:  # fmt: skip
+        with self._lock:
+            self._conn.execute(
+                f"INSERT INTO {self._table} (key, channel, status, created_at, recipient_ref,"
+                " kind, alert_id, error, alert_json) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+                (key, channel, status, created_at.astimezone(UTC), recipient_ref, kind,
+                 alert_id, error, alert_json),
+            )  # fmt: skip
+
+    def _one(self, sql: str, args: tuple) -> tuple | None:
+        with self._lock:
+            return self._conn.execute(sql, args).fetchone()
+
+    def was_sent(self, key: str, channel: str) -> bool:
+        return (
+            self._one(
+                f"SELECT 1 FROM {self._table} WHERE key=%s AND channel=%s AND status='sent'",
+                (key, channel),
+            )
+            is not None
+        )
+
+    def any_sent(self, key: str) -> bool:
+        return (
+            self._one(
+                f"SELECT 1 FROM {self._table} WHERE key=%s AND status='sent'", (key,)
+            )
+            is not None
+        )
+
+    def alert_json(self, key: str) -> str | None:
+        row = self._one(
+            f"SELECT alert_json FROM {self._table}"
+            " WHERE key=%s AND status='sent' AND alert_json IS NOT NULL",
+            (key,),
+        )
+        return row[0] if row else None
+
+    def history(self, recipient_ref: str) -> list[HistoryRow]:
+        with self._lock:
+            rows = self._conn.execute(
+                f"SELECT alert_id, kind, channel, created_at, status FROM {self._table}"
+                " WHERE recipient_ref=%s ORDER BY created_at DESC, id DESC",
+                (recipient_ref,),
+            ).fetchall()
+        return [HistoryRow(a, k, c, t, s) for a, k, c, t, s in rows]
+
+    def forget(self, recipient_ref: str) -> int:
+        with self._lock:
+            return self._conn.execute(
+                f"DELETE FROM {self._table} WHERE recipient_ref=%s", (recipient_ref,)
             ).rowcount
