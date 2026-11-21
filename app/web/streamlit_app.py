@@ -59,6 +59,9 @@ from app.web.format import (
 )
 
 API_URL = os.environ.get("API_URL", "http://localhost:8000")
+# Profile form limits (miles and feet climbed on the longest recent hike).
+MAX_MILES = 100.0
+MAX_CLIMB_FT = 30000
 
 
 def now() -> datetime:
@@ -714,18 +717,21 @@ def profile_page() -> None:
             else 1,
             format_func=FITNESS.get,
         )
+        # Generous limits so real hikes (even a 50-mile ultra with 15,000 ft of climbing) save.
+        # The range is in the label: on a phone Streamlit's "too big" warning is only a red
+        # box with no text, so people can't tell why Save didn't keep their number.
         miles = st.number_input(
-            "Longest hike in the last 6 months (miles)",
+            f"Longest hike in the last 6 months (miles, 0 to {MAX_MILES:g})",
             min_value=0.0,
-            max_value=40.0,
-            value=float(prof.get("recent_longest_miles") or 0.0),
+            max_value=MAX_MILES,
+            value=min(float(prof.get("recent_longest_miles") or 0.0), MAX_MILES),
             step=0.5,
         )
         climb = st.number_input(
-            "Biggest climb on it (feet)",
+            f"Biggest climb on it (feet, 0 to {MAX_CLIMB_FT:,})",
             min_value=0,
-            max_value=10000,
-            value=int(prof.get("recent_climb_ft") or 0),
+            max_value=MAX_CLIMB_FT,
+            value=min(int(prof.get("recent_climb_ft") or 0), MAX_CLIMB_FT),
             step=100,
         )
 
@@ -736,6 +742,7 @@ def profile_page() -> None:
         )
         new_contacts = []
         bad_phones: list[str] = []
+        unreachable: list[str] = []
         rel_keys = list(RELATIONSHIPS)
         for i in range(2):
             old = emergency[i] if i < len(emergency) else {}
@@ -767,6 +774,11 @@ def profile_page() -> None:
                 typed_phone = phone.strip()
                 if typed_phone and us_phone(typed_phone) is None:
                     bad_phones.append(f"Contact {i + 1}")
+                # The server needs a way to reach each contact; without this check it only
+                # answered "Please check: your input".
+                has_saved = old.get("phone") or old.get("email")
+                if c_name.strip() and not (typed_phone or email.strip() or has_saved):
+                    unreachable.append(f"Contact {i + 1}")
                 if c_name.strip():
                     new_contacts.append(
                         {
@@ -790,6 +802,11 @@ def profile_page() -> None:
             st.error(
                 f"{', '.join(bad_phones)}: that doesn't look like a US mobile number. "
                 "Please type 10 digits, like 607 555 0123."
+            )
+        elif saved and unreachable:
+            st.error(
+                f"{', '.join(unreachable)}: please add a mobile number or an email, "
+                "so we can reach them if you're late back."
             )
         elif saved:
             body = {

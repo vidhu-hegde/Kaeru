@@ -247,6 +247,33 @@ def test_sign_in_page_shows_when_signed_out():
     assert shows(at, 'alt="Kaeru"')
 
 
+def test_profile_saves_a_long_recent_hike():
+    """A 50-mile hike with 15,000 ft of climbing used to be over the form's limits (40 mi,
+    10,000 ft), so on a phone the boxes just turned red and Save kept the old numbers."""
+    _, app = make_api()
+    c = signed_up(app, email="alex.test@example.com")
+    at = page(c, page="profile")
+    miles, climb = at.number_input[0], at.number_input[1]
+    assert "0 to 100" in miles.label and "0 to 30,000" in climb.label
+    miles.set_value(50.0)
+    climb.set_value(15000)
+    at.text_input[1].input("Jordan Test")  # emergency contact 1, fake data
+    at.button[0].click().run()  # the form's Save button
+    assert not at.exception
+    # A contact with only a name gets a clear message instead of "Please check: your input"
+    assert any(
+        "Contact 1: please add a mobile number or an email" in e.value for e in at.error
+    )
+    assert c.profile()["profile"] is None
+    at.text_input[2].input("607 555 0123")  # fake 555 number
+    at.button[0].click().run()
+    assert not at.exception
+    assert not at.error
+    prof = c.profile()["profile"]
+    assert prof["recent_longest_miles"] == 50
+    assert prof["recent_climb_ft"] == 15000
+
+
 def test_trips_profile_and_trip_pages_render():
     orch, app = make_api()
     c = signed_up(app)
