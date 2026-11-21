@@ -32,7 +32,12 @@ One line per phase per workstream: date, phase, state, evidence.
 | 2026-11-13 | 4 Campground IDs with Monitor | done (#38 merged, #32 closed) | Francesca's probe: all 4 IDs answer; 24/24 sample sites match `campsites.csv`; Upper Pines 235 sites both |
 | 2026-11-14 | 7 Real math tools | done (#42 merged) | `tools/real.py`: Tobler, NOAA sun, driving table; `python -m pytest tests/hussain` green (100); sun = USNO on 10/10 dates |
 | 2026-11-16 | Safety data request D5: Bar Island tides | done (#55 merged) | `data/clean/tides_bar_harbor.csv` (NOAA 8413320, Nov 2026–Dec 2027), `tools/tides.py`, `needs_low_tide` in `trails.csv`; `tests/hussain/test_tides.py` green |
-| 2026-11-17 | 8 Conditions agent + tools 5-6 | in review (#57) | `agents/conditions`, `tools/weather.py` (NWS hourly), `tools/closures.py` (NPS alerts, campgrounds, roads), `tools/conditions.py`; 24 tests on saved real NWS/NPS answers + 1 live test passed; full offline suite 1433 passed; ruff clean |
+| 2026-11-17 | 8 Conditions agent + tools 5-6 | done (#57 merged) | `agents/conditions`, `tools/weather.py` (NWS hourly), `tools/closures.py` (NPS alerts, campgrounds, roads), `tools/conditions.py`; 24 tests on saved real NWS/NPS answers + 1 live test passed; full offline suite 1433 passed; ruff clean |
+| 2026-11-18 | Review follow-ups (#55, #57) | done (#72 merged) | tides read `tide_window_hours`; "impassable" / "not accessible" closures and the Yosemite Falls keyword; Park Loop Road winter `closed_months` for Bubbles, Cadillac North Ridge and Precipice |
+| 2026-11-18 | Typical weather by month (#20) | done (#74, #82 merged) | `data/clean/climate_by_month.csv` (24 rows, NOAA 1991-2020 normals), `tools/climate.py`; days of 90 F or more added in #82 (not used by a rule yet) |
+| 2026-11-18 | 9 Weekly RIDB refresh (due Nov 24) | done (#75, #82, #94 merged) | `scripts/refresh_data.py`: change report, rollback on a bad download; first real run found the Upper Pines storm closure (Nov 18-20) and site 048 now bookable; `peak_seasons.csv` 2027 and 2028; `campground_closures.csv` with every announced closure |
+| 2026-11-18 | Tools and trail data in the test sets | done (#77, #82 merged) | `python -m eval.run_all`: Tobler 4/4, sun vs USNO 10/10, hike times 21/24 (calibrated on these NPS times), distances 30/30 (6 marked review) |
+| 2026-11-20 | NPS minimum hike time | done (#93 merged) | planned time never shorter than NPS's shortest published time (Grizzly Giant 70 -> 90 min); 32 of 180 trail x month x pace cases change; Safety trips unchanged (100%); Great Head exemption still Supriya's call |
 
 ## Safety and ethics (Supriya)
 
