@@ -149,14 +149,17 @@ until sections 2 and 3 are done.
   be rare."
 
 **Q10. What's your mobile number?**
-- Ask when: **always** (everyone, booked or not). The Check-in Monitor texts the hiker a
-  reminder when they're due back, so people with a booking need to give their number too
-  (Supriya, #29). It also turns on the "not your own number" check for their contacts.
+- Ask when: **always** (everyone, booked or not). It's kept for texts on a paid SMS account
+  (check-in reminders and campsite openings; Supriya, #29). It also turns on the "not your
+  own number" check for their contacts. Email is the only live channel for now (#84), so the
+  wording never promises a text (Francesca, #97).
 - Wording:
-  - Watch users: "What's your mobile number? We'll text you when we find a campsite opening,
-    and remind you to check in after each hike."
-  - People with a booking: "What's your mobile number? We'll text you a reminder to check in
-    after each hike."
+  - Watch users: "What's your mobile number? Alerts come by email for now. We keep your
+    number so we can also text you about a campsite opening and remind you to check in after
+    each hike once texts are turned on."
+  - People with a booking: "What's your mobile number? Alerts come by email for now. We keep
+    your number so we can also text you a reminder to check in after each hike once texts
+    are turned on."
 - Choices: *(phone number)*
 - Saves to: `Contact.phone` with `role = "self"` (a Watch keeps only its ID,
   `Watch.contact_ref`)
@@ -177,9 +180,12 @@ until sections 2 and 3 are done.
   when a paid account is set up.
 - **Not asked; set by default and shown on the review screen (Q21):**
   - **Night alerts:** no campsite texts between 10 pm and 7 am in the park's time zone
-    (`Watch.quiet_hours`). Emails still arrive. The user can turn this off on the review
-    screen. Show with it: "This is only for campsite alerts. If you miss a hike check-in, we
-    alert your emergency contacts right away, at any hour."
+    (`Watch.quiet_hours`). Emails still arrive right away: quiet hours only hold back texts
+    (`notifier/policy.py`). The user can change it on the review screen, where the question
+    says so: "Emails about campsite openings arrive right away, day or night. Once texts are
+    turned on, can we text you about openings at night too?" (Francesca, #97). Show with it:
+    "This is only for campsite alerts. If you miss a hike check-in, we alert your emergency
+    contacts right away, at any hour."
   - **Trip name:** built by code from the answers, e.g. "Upper Pines, Jun 10–13"
     (`Watch.nickname`). The user can edit it on the review screen. It must not contain
     names, phone numbers or health details: it is the only Watch detail the Notifier's LLM
@@ -227,7 +233,7 @@ Guard use (see [Fitness mapping](#fitness-mapping)).
 
 ## 3. Emergency contacts
 
-Show first: "If you don't check in after a hike, we'll text the people you add here, along
+Show first: "If you don't check in after a hike, we'll email the people you add here, along
 with your hike plan. They don't need an account. We never call rescue services. That's up
 to your contact or you."
 
@@ -296,7 +302,7 @@ already saved, and the trip keeps its `trip_id`.
 | Step | What happens | Trip status |
 |---|---|---|
 | 1 | The Watch is active. | `watching` |
-| 2 | The Monitor finds an opening and the Notifier alerts the user (text and email). | `opening_found` → `awaiting_booking` |
+| 2 | The Monitor finds an opening and the Notifier alerts the user (email; text too on a paid SMS account). | `opening_found` → `awaiting_booking` |
 | 3 | The user books on Recreation.gov themselves. TrailMate never books. | `awaiting_booking` |
 | 4 | The user comes back and taps **"I booked a site"** on their trip, then pastes or forwards the booking email. | → `reading_email` |
 | 5 | The Confirmation Reader reads it into `Reservation` (same `trip_id`), and the user confirms each field. | `awaiting_confirmation` → `confirmed` |
@@ -446,6 +452,7 @@ never hard-code them. As of Nov 10:
 | Q11 (your email) asked of everyone, not only with a campsite watch | A user with a booking needs it for the check-in reminder (#84). |
 | Q11 wording: no more "in case a text doesn't come through" | Email is the main channel, not a backup (Vidhatri, #84). |
 | Known limits: "Twilio trial" replaced by "Email is the only live channel" | The trial can't send our alerts at all (#83). |
+| No question or message promises a text: Q10 (phone), the night-alerts setting, the "watch is set" message and the contacts intro | Email is the only live channel; quiet hours only hold back texts, emails arrive at once (Francesca, #97). |
 
 The result: 23 questions at most, 22 for tent campers.
 

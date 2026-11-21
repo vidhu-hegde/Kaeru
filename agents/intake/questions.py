@@ -502,14 +502,16 @@ QUESTIONS: list[Spec] = [
     Spec(
         "self_phone",
         "trip",
-        # Asked of everyone: the Check-in Monitor texts the hiker a reminder when they're due
-        # back, so people with a booking need to give their number too (Supriya, #29).
+        # Asked of everyone, for texts on a paid SMS account (Supriya, #29). Email is the only
+        # live channel for now (#84), so the question never promises a text (Francesca, #97).
         lambda c: (
-            "What's your mobile number? We'll text you when we find a campsite opening, "
-            "and remind you to check in after each hike."
+            "What's your mobile number? Alerts come by email for now. We keep your number so "
+            "we can also text you about a campsite opening and remind you to check in after "
+            "each hike once texts are turned on."
             if watching(c)
-            else "What's your mobile number? We'll text you a reminder to check in after "
-            "each hike."
+            else "What's your mobile number? Alerts come by email for now. We keep your "
+            "number so we can also text you a reminder to check in after each hike once "
+            "texts are turned on."
         ),
         "phone",
         validate=_v_self_phone,
@@ -598,11 +600,14 @@ QUESTIONS: list[Spec] = [
     Spec(
         "night_alerts",
         "settings",
-        "Can we text you about openings at night?",
+        # Quiet hours hold back texts only: a campsite email goes out right away at any hour
+        # (notifier/policy.py), so the question says so (Francesca, #97).
+        "Emails about campsite openings arrive right away, day or night. Once texts are "
+        "turned on, can we text you about openings at night too?",
         "choice",
         _c(
-            ("anytime", "Yes, anytime. Openings go fast."),
-            ("quiet", "No, not between 10 pm and 7 am."),
+            ("anytime", "Yes, text me anytime. Openings go fast."),
+            ("quiet", "No texts between 10 pm and 7 am, just the email."),
         ),
         applies=watching,
         optional=True,

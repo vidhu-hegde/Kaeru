@@ -283,7 +283,9 @@ class IntakeSession:
                 (
                     "night_alerts",
                     "Night alerts",
-                    "No campsite texts 10 pm to 7 am" if quiet else "Anytime",
+                    "No campsite texts 10 pm to 7 am (emails still arrive)"
+                    if quiet
+                    else "Texts anytime",
                 )
             )
             rows.append(("nickname", "Trip name", self.nickname()))

@@ -201,6 +201,39 @@ def test_every_user_is_asked_for_an_email_and_told_why():
         assert "text doesn't come through" not in r.question.text
 
 
+def test_nothing_promises_a_text_while_email_is_the_only_channel():
+    """Francesca on #97: email is the only live channel, so no question or message may say
+    "we'll text you". The phone is still asked, for a paid SMS account later."""
+    from agents.intake.agent import DONE_WATCH
+    from agents.intake.questions import QUESTIONS
+
+    for trip in (WATCH_TRIP, BOOKED_TRIP):
+        r = answer_until(make(), trip, "self_phone")
+        assert r.question.id == "self_phone"
+        assert "email for now" in r.question.text
+        assert "We'll text you" not in r.question.text
+    assert "we'll email you" in DONE_WATCH and "text" not in DONE_WATCH
+    night = next(q for q in QUESTIONS if q.id == "night_alerts")
+    # Quiet hours only hold back texts: the campsite email always goes out at once.
+    assert "Emails about campsite openings arrive right away" in night.text
+    assert {c.label for c in night.choices({})} == {
+        "Yes, text me anytime. Openings go fast.",
+        "No texts between 10 pm and 7 am, just the email.",
+    }
+
+
+def test_the_review_screen_says_emails_still_arrive_at_night():
+    agent = make()
+    r = agent.handle("t-1", "hello")
+    for _, value in WATCH_TRIP:
+        r = agent.handle("t-1", value)
+    assert r.question.id == "review"
+    assert (
+        "- Night alerts: No campsite texts 10 pm to 7 am (emails still arrive)"
+        in r.reply
+    )
+
+
 def test_every_emergency_contact_is_asked_for_an_email():
     r = answer_until(make(), BOOKED_TRIP, "ec1_email")
     assert r.question.id == "ec1_email"
@@ -446,7 +479,7 @@ def test_settings_with_defaults_can_be_changed():
     agent = make()
     run(agent, WATCH_TRIP)
     agent.handle("t-1", "change night_alerts")
-    r = agent.handle("t-1", "Yes, anytime. Openings go fast.")
+    r = agent.handle("t-1", "Yes, text me anytime. Openings go fast.")
     assert current(r) == "review"
     agent.handle("t-1", "change nickname")
     r = agent.handle("t-1", "June pines trip")
