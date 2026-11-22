@@ -40,7 +40,8 @@ services:
       # A redeploy forgets this file on the free plan (no disk). Fine for the demo.
       - key: NOTIFIER_LOG_PATH
         value: data/notifier_sent.db
-      # Secrets: Render asks for these when the Blueprint is made. Leave any blank you don't have.
+      # Secrets: Render asks for these when the Blueprint is made. NPS_API_KEY is required while
+      # CONDITIONS_SOURCE is live; see docs/DEPLOY.md step 4 for the rest.
       # Never put a real value in this file.
       - key: ANTHROPIC_API_KEY
         sync: false

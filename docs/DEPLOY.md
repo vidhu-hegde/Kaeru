@@ -25,10 +25,19 @@ Kaeru runs on [Render](https://render.com) from `render.yaml` (a Render "Bluepri
    (github.com/apps/render) and give it access to this repository.
 2. Sign in at dashboard.render.com with GitHub.
 3. Click **New > Blueprint**, pick this repository and the branch, and click **Connect**.
-4. Render asks for the secret values (`sync: false` in `render.yaml`). Paste the ones you have
-   from your own `.env`, and leave the rest blank. Never commit a real value.
+4. Render asks for the secret values (`sync: false` in `render.yaml`). Paste them from your own
+   `.env`. Never commit a real value.
+   - **`NPS_API_KEY` is required** while `CONDITIONS_SOURCE=live` (the default in `render.yaml`).
+     Without it the closures lookup fails, every trip shows "data may be out of date", and no trip
+     reaches a plan. If you have no NPS key, set `CONDITIONS_SOURCE=stub` instead.
+   - **Email is our only live alert channel** (a free Twilio trial can't send our own text, PR
+     #83). Fill all five `SMTP_*` values (a Gmail address with a Gmail app password works:
+     `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`) and leave the three `TWILIO_*` values **blank**,
+     so the Notifier doesn't try SMS first. Note that the free plan blocks outgoing mail ports, so
+     emails only really go out on **Starter** (the same upgrade the late-hiker timer needs).
    - No `ANTHROPIC_API_KEY`: the Reader uses its backup rules.
-   - No `TWILIO_*` and no `SMTP_*`: alerts go to the log, not to people (`/health` says so).
+   - With no `SMTP_*` and no `TWILIO_*`, alerts only go to the log, not to people (`/health`
+     says so).
 5. Click **Apply**. The first build takes about 5 to 10 minutes.
 6. Open the service's URL (shown at the top of its page, for example `https://kaeru.onrender.com`).
 
