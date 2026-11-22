@@ -9,18 +9,17 @@ Kaeru runs on [Render](https://render.com) from `render.yaml` (a Render "Bluepri
   (`scripts/render_start.sh`). The API listens only inside the service, so the internet sees just
   the screens. If either part stops, Render restarts the service.
 
-## The free plan (chosen Nov 20)
+## Plans (Starter chosen Nov 22)
 
-- The service sleeps after 15 minutes with no visitors. The first visit after that takes about a
-  minute. **While it sleeps, the late-hiker timer does not run.** Before a demo that relies on the
-  timer, open the service in Render, go to **Settings > Instance Type**, and pick **Starter**
-  (about $7 a month).
-- The free database expires 30 days after it is made. That is after the Dec 3 deadline.
+- The **service** is on **Starter** (about $7 a month; the team agreed on Nov 22). It never sleeps,
+  so the late-hiker timer keeps running, and it can send email. Render needs a payment method on
+  the account that owns the service. After the demo, switch it back to **Free** in Render
+  (**Settings > Instance Type**) or delete it, so it stops costing money.
+- The **database** stays free. It expires 30 days after it is made. That is after the Dec 3 deadline.
 - There is no disk, but nothing needs one: the Notifier's sent-alert log lives in Postgres when
   `DATABASE_URL` is set (#104), so it survives a redeploy.
-- Free web services can't send email (Render blocks outgoing ports 25, 465 and 587). Starter
-  fixes that and the sleeping timer, so the team may pick Starter for the demo. Send one test
-  email from the deployed service before relying on it.
+- Free web services can't send email (Render blocks outgoing ports 25, 465 and 587); that's one
+  reason for Starter. Send one test email from the deployed service before relying on it.
 - The Availability Monitor replays saved answers (`MONITOR_REPLAY_DIR=data/snapshots`) with one
   demo cancellation (`MONITOR_DEMO_CANCELLATION`, set in `render.yaml`). It polls every 5
   minutes, so the campsite email can take up to about 10 minutes after a trip starts watching.
@@ -39,8 +38,8 @@ Kaeru runs on [Render](https://render.com) from `render.yaml` (a Render "Bluepri
    - **Email is our only live alert channel** (a free Twilio trial can't send our own text, PR
      #83). Fill all five `SMTP_*` values (a Gmail address with a Gmail app password works:
      `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`) and leave the three `TWILIO_*` values **blank**,
-     so the Notifier doesn't try SMS first. Note that the free plan blocks outgoing mail ports, so
-     emails only really go out on **Starter** (the same upgrade the late-hiker timer needs).
+     so the Notifier doesn't try SMS first. (Free services can't send email; that's why the
+     service is on Starter.)
    - No `ANTHROPIC_API_KEY`: the Reader uses its backup rules.
    - With no `SMTP_*` and no `TWILIO_*`, alerts only go to the log, not to people (`/health`
      says so).

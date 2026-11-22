@@ -1,8 +1,7 @@
 # Kaeru on Render (Blueprint). Render reads this file and makes the database and the web service.
-# Steps: docs/DEPLOY.md. Plan: free (Rodrigo, Nov 20). The free service sleeps after 15 minutes
-# with no visitors, and the late-hiker timer only runs while it is awake. The free database
-# expires 30 days after it is made. Before a demo that needs the timer, switch the service to
-# Starter in the Render dashboard.
+# Steps: docs/DEPLOY.md. Service plan: Starter (about $7 a month, team decision Nov 22), so it
+# never sleeps (the late-hiker timer keeps running) and it can send email (free services can't).
+# The database stays free: it expires 30 days after it is made, which is after the Dec 3 demo.
 
 databases:
   - name: kaeru-db
@@ -15,7 +14,7 @@ services:
   - type: web
     name: kaeru
     runtime: docker
-    plan: free
+    plan: starter
     dockerCommand: bash scripts/render_start.sh
     healthCheckPath: /_stcore/health
     envVars:
