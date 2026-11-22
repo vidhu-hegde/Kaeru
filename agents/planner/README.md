@@ -68,7 +68,9 @@ through `tools.tides`, the same functions Safety's `tide` rule reads.
    used again.
 
 If no hike is safe (e.g. a storm warning every day), `plan()` raises `NoSafeHikes` with a
-plain-words message.
+plain-words message. It is a subclass of the Orchestrator's own `orchestrator.agents.NoSafeHikes`
+(and still a `ValueError`), so the graph recognises it by type and shows the message to the user
+instead of treating it as a crash.
 
 ## Pace
 

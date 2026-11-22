@@ -40,6 +40,7 @@ from agents.safety.checker import check_plan
 from agents.safety.rules import NOT_FIXABLE
 from agents.safety.rules import Profile as SafetyProfile
 from agents.safety.trails import Trail, load_trails
+from orchestrator.agents import NoSafeHikes as PortNoSafeHikes
 from schemas import HikePlan
 from schemas.base import Provenance
 from schemas.hike_plan import Hike, HikeDay
@@ -78,8 +79,12 @@ START_SHIFTS = (0, 60, 120)
 SCORE_MARGIN = 10
 
 
-class NoSafeHikes(ValueError):
-    """No hike passes the safety rules for this trip. The message is plain words."""
+class NoSafeHikes(PortNoSafeHikes, ValueError):
+    """No hike passes the safety rules for this trip. The message is plain words.
+
+    A subclass of the Orchestrator's own `NoSafeHikes` (the port's), so the graph recognises
+    it by type, not only by its name (Vidhatri, #103). Still a `ValueError`, as before.
+    """
 
 
 class ProfileLike(Protocol):
