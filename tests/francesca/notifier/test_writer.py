@@ -79,6 +79,7 @@ def test_post_check_rejects_made_up_numbers_dates_links_and_claims() -> None:
     assert not post_check("Site 100 Upper Pines open Nov 20. " + "x" * 400, facts)
     assert not post_check("   ", facts)
     assert not post_check("Upper Pines site 100 is yours, we booked it for you!", facts)
+    assert not post_check("Kaeru reserved Upper Pines site 100 for you.", facts)
 
 
 def test_a_model_answer_that_breaks_the_check_is_replaced_by_the_template() -> None:

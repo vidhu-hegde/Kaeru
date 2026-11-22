@@ -37,10 +37,10 @@ from .writer import TemplateWriter, Writer, campground_name, dates_short
 
 SOURCE = "notifier"
 SAFETY_SUBJECTS = {
-    "late_hiker": "TrailMate safety alert: a hiker has not checked in",
-    "checkin_reminder": "TrailMate: check-in reminder",
-    "all_clear": "TrailMate: all clear",
-    "off_route_warning": "TrailMate: off-route warning",
+    "late_hiker": "Kaeru safety alert: a hiker has not checked in",
+    "checkin_reminder": "Kaeru: check-in reminder",
+    "all_clear": "Kaeru: all clear",
+    "off_route_warning": "Kaeru: off-route warning",
 }
 
 
@@ -150,7 +150,9 @@ class Notifier:
                     )
             if not self.log.any_sent(key):
                 raise NotifyFailed(
-                    f"the {kind} message reached nobody (" + "; ".join(reasons) + ")"
+                    f"the {kind} message reached nobody for {ref} ("
+                    + "; ".join(reasons)
+                    + ")"
                 )
 
     # ---- history, deletion -----------------------------------------------------------

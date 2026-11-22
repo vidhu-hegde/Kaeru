@@ -577,6 +577,8 @@ def plan_view(trip: dict[str, Any]) -> None:
     if contacts:
         names = ", ".join(plain(c.get("name", "")) for c in contacts)
         st.caption(f"If you're late back from a hike, we tell: {names}")
+        for warning in trip.get("contact_warnings") or []:
+            st.warning(plain(warning))
     else:
         st.warning(
             "Add an emergency contact in your profile before you start a hike. "
@@ -842,11 +844,16 @@ def sidebar() -> None:
             status = api().status()
         except ApiProblem:
             pass
+        replay = bool(status) and status.get("availability") == "replay"
         if status and (
-            status.get("stub_agents") or not status.get("alerts_reach_people")
+            status.get("stub_agents") or not status.get("alerts_reach_people") or replay
         ):
             st.divider()
             notes = []
+            if replay:
+                notes.append(
+                    "campsite openings are replayed from saved answers, not live"
+                )
             if status.get("stub_agents"):
                 notes.append("some parts use sample data")
             if not status.get("alerts_reach_people"):

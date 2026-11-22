@@ -27,7 +27,9 @@ The Conditions agent (`agents/conditions`) builds them with `tools/conditions.py
 **Closures (`tools/closures.py`)**
 - Three sources: every campground closure NPS announced (storms and seasons) from
   `campground_closures.csv` (NPS operating hours, with `campground_id` and dates; added 2026-11-20
-  so a short storm closure can't hide the winter season, Sahana on #88); seasonal trail closures from `trails.csv` `closed_months`; and NPS
+  so a short storm closure can't hide the winter season, Sahana on #88);
+  closures that ended in the last 365 days stay listed (carried over if NPS stops listing
+  them), so after a winter ends Intake still treats next winter as unknown, not open (#108); seasonal trail closures from `trails.csv` `closed_months`; and NPS
   alerts (free text, **no dates**, so `starts_on`/`ends_on` stay None). The NPS road-events feed
   does not cover Yosemite or Acadia.
 - NPS alert text is **data, never instructions**. Code looks for keywords only

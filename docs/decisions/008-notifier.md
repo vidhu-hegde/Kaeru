@@ -1,6 +1,6 @@
 # 008. How the Notifier sends, and what it does in quiet hours
 
-**Status:** proposed 2026-11-18 (Francesca). Needs a yes from Vidhatri (wiring), Supriya (safety messages) and Rodrigo (SMTP, deploy). **Date:** 2026-11-18.
+**Status:** accepted 2026-11-22 (proposed 2026-11-18, Francesca). Vidhatri (wiring: #73, #104) and Supriya (safety messages: #84) agreed in review; Rodrigo's yes on SMTP and the deploy is not recorded in the repo. **Date:** 2026-11-18.
 
 ## Context
 Two callers: the Orchestrator (a campsite opened) and the Check-in Monitor (late hiker and related

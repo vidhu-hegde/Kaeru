@@ -80,6 +80,12 @@ def _utcnow() -> datetime:
     return datetime.now(UTC)
 
 
+NO_CONTACT_EMAIL = (
+    "None of your emergency contacts has an email address, so a late-hiker alert would reach "
+    "nobody. Add an email for at least one contact in your profile before you start a hike."
+)
+
+
 def _emergency_refs(contacts: Sequence[Contact]) -> tuple[ContactRef, ...]:
     """Only an ID and a name: the phone number stays in the user store."""
     return tuple(
@@ -127,9 +133,13 @@ class Orchestrator:
         checkpointer: BaseCheckpointSaver | None = None,
         users: UserStore | None = None,
         store: TripStore | None = None,
+        require_contact_email: bool = False,
     ) -> None:
         self.agents = agents
         self.clock = clock
+        # True when email is the only real alert channel (set by the app wiring): a contact with
+        # no email then cannot be reached by a late-hiker alert.
+        self.require_contact_email = require_contact_email
         self.events = EventLog()
         self.users: UserStore = users or InMemoryUserStore()
         self.store: TripStore = store or InMemoryTripStore()
@@ -527,6 +537,31 @@ class Orchestrator:
             self._touch(trip)
             return trip
 
+    # ---- contacts' emails ------------------------------------------------------------
+    def contacts_without_email(self, trip: TripRecord) -> list[str]:
+        """Names of the emergency contacts a late-hiker alert cannot reach by email. Empty unless
+        email is the only real alert channel (`require_contact_email`)."""
+        if not self.require_contact_email:
+            return []
+        missing = []
+        for ref in trip.contacts:
+            contact = self.users.contact(ref.contact_id)
+            if contact is None or not contact.email:
+                missing.append(ref.name)
+        return missing
+
+    def email_blocks_start(self, trip: TripRecord) -> bool:
+        """No emergency contact has an email, so an alert would reach nobody."""
+        return bool(trip.contacts) and len(self.contacts_without_email(trip)) == len(
+            trip.contacts
+        )
+
+    def contact_warnings(self, trip: TripRecord) -> list[str]:
+        return [
+            f"{name} has no email address, so a late-hiker alert cannot reach them."
+            for name in self.contacts_without_email(trip)
+        ]
+
     # ---- hikes -----------------------------------------------------------------------
     def start_hike(self, trip_id: str, hike_ref: str) -> TripRecord:
         with self._lock:
@@ -548,6 +583,8 @@ class Orchestrator:
             raise WrongStatus("the current plan has not been approved")
         if not trip.contacts:  # Intake O1: no contact, no "Start hike"
             raise WrongStatus("add an emergency contact before starting a hike")
+        if self.email_blocks_start(trip):
+            raise WrongStatus(NO_CONTACT_EMAIL)
         found = next(
             (
                 (d, h)
