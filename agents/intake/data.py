@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import csv
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from functools import cache
 from pathlib import Path
 from typing import Literal
@@ -16,11 +16,19 @@ from typing import Literal
 ROOT = Path(__file__).resolve().parents[2]
 CAMPGROUNDS_CSV = ROOT / "data" / "clean" / "campgrounds.csv"
 CAMPSITES_CSV = ROOT / "data" / "clean" / "campsites.csv"
+# Every closure NPS has announced that hasn't ended (Hussain, #94), not only the next one.
+CLOSURES_CSV = ROOT / "data" / "clean" / "campground_closures.csv"
 
 PARK_NAMES = {"yose": "Yosemite National Park", "acad": "Acadia National Park"}
 PARK_TIMEZONES = {"yose": "America/Los_Angeles", "acad": "America/New_York"}
 
 Season = Literal["open", "closed", "unknown"]
+# (starts_on, ends_on); no end date means the reopening isn't announced.
+Closure = tuple[date, date | None]
+
+# A closure this long or longer is a season (winter) that comes back every year; anything
+# shorter is a one-off. The winter closures are 5-7 months; storm closures are a few days.
+SEASONAL_CLOSURE_DAYS = 30
 
 
 @dataclass(frozen=True)
@@ -36,23 +44,57 @@ class Campground:
     peak_scope: str
     year_nights: int
     max_people: int
+    # Every announced closure that hasn't ended (campground_closures.csv, #94). Empty means
+    # only `closed_from` / `closed_to` (the next closure, from campgrounds.csv) is known.
+    closures: tuple[Closure, ...] = ()
+
+    def all_closures(self) -> tuple[Closure, ...]:
+        """Every closure we know of: the announced ones, plus the next one from
+        campgrounds.csv if it isn't among them."""
+        known = set(self.closures)
+        if self.closed_from is not None:
+            known.add((self.closed_from, self.closed_to))
+        return tuple(sorted(known, key=lambda c: c[0]))
+
+    def closure_on(self, day: date) -> Closure | None:
+        """The announced closure that covers `day`, if any. One with no reopening date covers
+        every day from its start (the same as the Conditions agent's `tools.closures`)."""
+        for start, end in self.all_closures():
+            if start <= day and (end is None or day <= end):
+                return (start, end)
+        return None
+
+    def reopens_on(self, day: date) -> date | None:
+        """The first day after `day` that no announced closure covers, following closures that
+        run back to back. None when one of them has no reopening date: never guessed."""
+        while (closure := self.closure_on(day)) is not None:
+            end = closure[1]
+            if end is None:
+                return None
+            day = end + timedelta(days=1)
+        return day
 
     def season_on(self, day: date) -> Season:
         """Is the campground open on `day`?
 
-        `closed_from` / `closed_to` hold only the NEXT closure the park has announced. A date in
-        the same part of the year one season later is "unknown": the park hasn't announced it.
+        Every closure the park has announced is checked (#94), so a short storm closure before
+        the winter can't make the winter look open. A long (seasonal) closure comes back every
+        year, so a date one season later or after is "unknown": the park hasn't announced it.
+        A short closure (a storm, repairs) is a one-off: closed on its own dates, open the rest
+        of the time. A closure with no reopening date is closed from its start on, never open.
+
+        Only the latest season decides what is "unknown": once the park has announced next
+        winter, last winter (kept in the data for a year, Hussain on #108) says nothing more.
         """
-        if self.closed_from is None or self.closed_to is None:
-            return "open"  # open all year (Upper Pines)
-        if self.closed_from <= day <= self.closed_to:
+        if self.closure_on(day) is not None:
             return "closed"
-        next_from = _one_year_later(self.closed_from)
-        next_to = _one_year_later(self.closed_to)
-        if next_from <= day <= next_to:
-            return "unknown"
-        if day > next_to:
-            return "unknown"  # two seasons out: nothing is known
+        seasons = [
+            start
+            for start, end in self.all_closures()
+            if end is not None and (end - start).days + 1 >= SEASONAL_CLOSURE_DAYS
+        ]
+        if seasons and day >= _one_year_later(max(seasons)):
+            return "unknown"  # the season after the latest one: not announced yet
         return "open"
 
     def in_peak(self, day: date) -> bool | None:
@@ -96,6 +138,7 @@ def campgrounds() -> dict[int, Campground]:
                 continue  # group sites are never watched
             cid = int(r["campground_id"])
             max_people[cid] = max(max_people.get(cid, 0), int(r["max_people"]))
+    closures = _announced_closures()
     out: dict[int, Campground] = {}
     with CAMPGROUNDS_CSV.open(encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f):
@@ -112,8 +155,26 @@ def campgrounds() -> dict[int, Campground]:
                 peak_scope=r["stay_limit_peak_scope_code"],
                 year_nights=int(r["stay_limit_year_nights"]),
                 max_people=max_people.get(cid, 0),
+                closures=closures.get(cid, ()),
             )
     return out
+
+
+def _announced_closures() -> dict[int, tuple[Closure, ...]]:
+    """Every announced closure per campground (campground_closures.csv, Hussain, #94). If the
+    file isn't there, nothing extra is known and `closed_from` / `closed_to` are used alone."""
+    if not CLOSURES_CSV.exists():
+        return {}
+    found: dict[int, list[Closure]] = {}
+    with CLOSURES_CSV.open(encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            start = _date(r["starts_on"])
+            if start is None:
+                continue
+            found.setdefault(int(r["campground_id"]), []).append(
+                (start, _date(r["ends_on"]))
+            )
+    return {cid: tuple(sorted(c, key=lambda x: x[0])) for cid, c in found.items()}
 
 
 def campgrounds_in(park_code: str) -> list[Campground]:

@@ -146,6 +146,15 @@ Planner copies its numbers from this one tool and the Reviewer can re-run it wit
    climb and moving time, also with Tobler.
 3. **Rest:** **10 minutes per hour of moving time**, prorated (e.g. 3 h moving → 30 min rest).
 4. `est_duration_minutes` = moving + rest, **rounded up to the next 5 minutes**.
+5. **Never shorter than NPS (Supriya's choice on #82):** for the 24 trails with an NPS published
+   time (`data/manual/nps_hike_times.json`), the trail part is at least NPS's **shortest** time
+   (times `pace_factor` for a slower hiker; a faster hiker still gets the NPS time), plus any
+   access walk. Then `est_duration_minutes` and `expected_return` are raised, `moving_minutes`
+   and `rest_minutes` stay the Tobler numbers, and the source says
+   `mcp:hike_times (Tobler, raised to the NPS minimum time)`. Why: a planned time that is too
+   short makes the before-dark check too optimistic, and the Check-in timer would report a hiker
+   on a normal pace as late (a false alarm to their emergency contacts). Example: Grizzly Giant
+   70 → 90 min in July.
 
 **Output:**
 
@@ -199,7 +208,8 @@ hourly values, NWS alerts, sun times and closures, each with its own source and 
 - **Day values:** high/low = max/min hourly temperature; `precip_chance_pct` and `wind_mph` = the
   highest hourly value. `hourly[].gust_mph` is `None` when NWS has no gust (or one below the wind).
 - **NWS alerts:** event names of active alerts that overlap the day, e.g. `"Winter Storm Warning"`.
-- **Closures:** campground season dates (with `campground_id`), seasonal trail closures
+- **Closures:** every announced campground closure from `data/clean/campground_closures.csv`
+  (storms and seasons, with `campground_id` and dates), seasonal trail closures
   (`trails.csv`), and NPS alerts matched **by code** with `data/manual/closure_matching.json`: one
   `Closure` per affected trail; a closed access road (Glacier Point Road) closes its trails;
   anything unclear stays park-wide (`trail_id = None`).
@@ -296,7 +306,8 @@ do an **early weather check on typical weather for that month**, then check agai
 forecast about 7 days before. `tools/climate.py` (not an MCP tool; Safety imports it, no web call):
 
 - `typical_weather(park_code, month)` → `avg_high_f`, `avg_low_f`, `avg_precip_in` (monthly total),
-  `avg_wet_days` (days with ≥ 0.10 in), `wet_days_years`, `station_name`, `station_elev_ft`,
+  `avg_wet_days` (days with ≥ 0.10 in), `wet_days_years`, `avg_days_90f` (days with a high of
+  90°F or more), `days_90f_years`, `station_name`, `station_elev_ft`,
   `provenance`.
 - Data: `data/clean/climate_by_month.csv` (`scripts/fetch_climate.py`): **NOAA 1991–2020 climate
   normals** for the station in each park, Yosemite Park HQ (USC00049855, Yosemite Valley, 4,018 ft)
@@ -307,6 +318,9 @@ forecast about 7 days before. `tools/climate.py` (not an MCP tool; Safety import
   more than 3 missing days (`wet_days_years` says how many years were used).
 - **Not a forecast.** It never goes into `Conditions`, and the forecast replaces it once it exists.
   One station per park: summits are colder and windier than the station.
+
+Hot days matter in summer: Yosemite Valley's July average high is 89.2°F, but about 14 July days
+reach 90°F (17 in August). Acadia averages at most about 1 such day a month.
 
 Example, December: Yosemite Valley 45.9°F / 27.8°F, 5.6 in, about 7 wet days; Acadia 37.8°F /
 22.4°F, 5.7 in, about 9 wet days.

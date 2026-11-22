@@ -32,9 +32,9 @@ Each question lists:
 
 ## Order and length
 
-**22 questions at most.** Most users see fewer: people with a booking skip Q4–Q9b and Q11, and
+**23 questions at most.** Most users see fewer: people with a booking skip Q4–Q9b, and
 Q7, Q9b, Q15 and Q20 show only when they apply. Q9b is only for people sleeping in a
-vehicle or trailer, so tent campers see 21 at most.
+vehicle or trailer, so tent campers see 22 at most.
 
 The trip comes first because the campsite alert is what users come for:
 
@@ -86,17 +86,25 @@ until sections 2 and 3 are done.
 - Ask when: Q3 = No
 - Choices: *(date picker)*
 - Saves to: `Watch.start_date` (the first night)
-- Check: the date is in the future, then the campground's season from `closed_from` /
-  `closed_to` in `data/clean/campgrounds.csv`. These columns only hold the **next** closure
-  the park has announced, so the check has three answers:
-  - **Closed:** the date is between `closed_from` and `closed_to`. Say when it reopens and
-    ask again.
-  - **Unknown:** the date is in the same part of the year as the known closure, one year
-    later (e.g. North Pines is closed Oct 26, 2026 – Apr 21, 2027, so Oct 26, 2027 or later
+- Check: the date is in the future, then the campground's season from **every closure the
+  park has announced** (`data/clean/campground_closures.csv`, Hussain, #94), plus the next
+  one in `campgrounds.csv` (`closed_from` / `closed_to`). Checking all of them means a short
+  storm closure announced before the winter one can't make the winter look open. The check
+  has three answers:
+  - **Closed:** an announced closure covers the date. Say when it reopens (the end of that
+    closure, following any that run back to back) and ask again. If the park hasn't
+    announced a reopening date (no end date), every date from the start on is closed, and
+    the message says "The park hasn't said when it reopens." instead of a date.
+  - **Unknown:** an announced closure is seasonal (30 days or longer, like the winter
+    closures) and the date is in the same part of the year one year later, or after that
+    (e.g. North Pines is closed Oct 26, 2026 – Apr 21, 2027, so Oct 26, 2027 or later
     is unknown). The park hasn't announced that season yet. Keep the date, and tell the
     user "The park hasn't announced its dates for then yet. We'll keep watching, but check
     with the park before you go."
-  - **Open:** anything else, including Upper Pines, which is open all year.
+  - **Open:** anything else. A closure shorter than 30 days is a one-off (a storm or
+    repairs), not a season: the campground is open before and after it, and the same
+    dates next year are open too (e.g. Upper Pines, open all year, closed for a storm
+    Nov 18–20, 2026: Nov 21, 2026 and Nov 18, 2027 are both open).
   - Hussain's weekly data refresh (due Nov 24) keeps these dates current.
 
 **Q6. What day would you like to leave?**
@@ -149,32 +157,43 @@ until sections 2 and 3 are done.
   be rare."
 
 **Q10. What's your mobile number?**
-- Ask when: **always** (everyone, booked or not). The Check-in Monitor texts the hiker a
-  reminder when they're due back, so people with a booking need to give their number too
-  (Supriya, #29). It also turns on the "not your own number" check for their contacts.
+- Ask when: **always** (everyone, booked or not). It's kept for texts on a paid SMS account
+  (check-in reminders and campsite openings; Supriya, #29). It also turns on the "not your
+  own number" check for their contacts. Email is the only live channel for now (#84), so the
+  wording never promises a text (Francesca, #97).
 - Wording:
-  - Watch users: "What's your mobile number? We'll text you when we find a campsite opening,
-    and remind you to check in after each hike."
-  - People with a booking: "What's your mobile number? We'll text you a reminder to check in
-    after each hike."
+  - Watch users: "What's your mobile number? Alerts come by email for now. We keep your
+    number so we can also text you about a campsite opening and remind you to check in after
+    each hike once texts are turned on."
+  - People with a booking: "What's your mobile number? Alerts come by email for now. We keep
+    your number so we can also text you a reminder to check in after each hike once texts
+    are turned on."
 - Choices: *(phone number)*
 - Saves to: `Contact.phone` with `role = "self"` (a Watch keeps only its ID,
   `Watch.contact_ref`)
 - Check: valid US mobile number, stored as `+12075551234`.
 
-**Q11. What's your email address? We'll send the same alert there too, in case a text doesn't come through.**
-- Ask when: Q3 = No
+**Q11. What's your email address?**
+- Ask when: always (#84). The text depends on Q3:
+  - Q3 = No: "We'll email you when we find a campsite opening, and remind you to check in
+    after each hike."
+  - Q3 = Yes: "We'll email you a reminder to check in after each hike."
 - Choices: *(email)*
 - Saves to: `Contact.email` on the same `role = "self"` contact
 - Check: valid email address.
-- Why both: the proposal sends campsite alerts by text **and** email, and openings go fast,
-  so both go out at once rather than email only after a text fails. Email also covers the
-  Twilio trial, which only texts verified numbers (see the [Known limits](#known-limits)).
+- Why always: **email is the channel that reaches people now.** A free Twilio trial can't
+  send our alerts (Twilio error 572006: trial accounts only send fixed templates, and ours
+  are custom text; Francesca, #83 and #84). So someone with a booking needs an email for
+  the check-in reminder, not only someone watching for a campsite. Texts still go out too
+  when a paid account is set up.
 - **Not asked; set by default and shown on the review screen (Q21):**
   - **Night alerts:** no campsite texts between 10 pm and 7 am in the park's time zone
-    (`Watch.quiet_hours`). Emails still arrive. The user can turn this off on the review
-    screen. Show with it: "This is only for campsite alerts. If you miss a hike check-in, we
-    alert your emergency contacts right away, at any hour."
+    (`Watch.quiet_hours`). Emails still arrive right away: quiet hours only hold back texts
+    (`notifier/policy.py`). The user can change it on the review screen, where the question
+    says so: "Emails about campsite openings arrive right away, day or night. Once texts are
+    turned on, can we text you about openings at night too?" (Francesca, #97). Show with it:
+    "This is only for campsite alerts. If you miss a hike check-in, we alert your emergency
+    contacts right away, at any hour."
   - **Trip name:** built by code from the answers, e.g. "Upper Pines, Jun 10–13"
     (`Watch.nickname`). The user can edit it on the review screen. It must not contain
     names, phone numbers or health details: it is the only Watch detail the Notifier's LLM
@@ -222,7 +241,7 @@ Guard use (see [Fitness mapping](#fitness-mapping)).
 
 ## 3. Emergency contacts
 
-Show first: "If you don't check in after a hike, we'll text the people you add here, along
+Show first: "If you don't check in after a hike, we'll email the people you add here, along
 with your hike plan. They don't need an account. We never call rescue services. That's up
 to your contact or you."
 
@@ -248,16 +267,27 @@ this on the Q16 screen: "They'll only get this hike's plan, and we delete it aft
 - Check: valid **US** mobile number, stored as `+12075551234`. Non-US numbers are not
   supported in v1 (see the [Known limits](#known-limits)).
 
+**Q18b. What's their email address? If you're late back from a hike, this is where we'll send the alert.**
+- Always asked for every emergency contact (#84).
+- Choices: *(email)*
+- Saves to: `Contact.email` on the `role = "emergency"` contact
+- Check: valid email address, not the user's own email from Q11 (the alert must reach
+  someone who isn't on the hike), and for a second contact not the first contact's email.
+  Capitals don't matter.
+- Why: email is the channel that reaches people now (see Q11), so without it the late-hiker
+  alert, the project's most important feature, can't reach anyone. The phone (Q18) is still
+  kept for texts on a paid account.
+
 **Q19. Have you told them they're your emergency contact?**
 - Choices: Yes, they know · Not yet, I'll tell them before the trip
 - Saves to: `Contact.informed`
-- If "Not yet": remind the user before the trip starts. A text from an unknown number
+- If "Not yet": remind the user before the trip starts. An alert they aren't expecting
   could be ignored.
 
 **Q20. Would you like to add a second emergency contact?**
 - Ask when: only one contact has been added.
 - Choices: Yes · No
-- If Yes: ask Q16–Q19 again for a second `role = "emergency"` contact.
+- If Yes: ask Q16–Q19 (with Q18b) again for a second `role = "emergency"` contact.
 - Check: **two emergency contacts at most.** The `Contact` format doesn't enforce this, so
   Intake does.
 
@@ -280,7 +310,7 @@ already saved, and the trip keeps its `trip_id`.
 | Step | What happens | Trip status |
 |---|---|---|
 | 1 | The Watch is active. | `watching` |
-| 2 | The Monitor finds an opening and the Notifier alerts the user (text and email). | `opening_found` → `awaiting_booking` |
+| 2 | The Monitor finds an opening and the Notifier alerts the user (email; text too on a paid SMS account). | `opening_found` → `awaiting_booking` |
 | 3 | The user books on Recreation.gov themselves. TrailMate never books. | `awaiting_booking` |
 | 4 | The user comes back and taps **"I booked a site"** on their trip, then pastes or forwards the booking email. | → `reading_email` |
 | 5 | The Confirmation Reader reads it into `Reservation` (same `trip_id`), and the user confirms each field. | `awaiting_confirmation` → `confirmed` |
@@ -406,10 +436,11 @@ never hard-code them. As of Nov 10:
 - **No specific campsite.** A Watch covers whole campgrounds, not one site (O3).
 - **Stay limits are checked for one trip only.** TrailMate can't see the user's other
   bookings in the park.
-- **Twilio trial: texts only reach verified numbers.** On the trial account, a text to an
-  unverified number isn't delivered. That applies to the user (Q10) and to emergency contacts
-  (Q18). Campsite alerts still go by email too, but **late-hiker alerts to contacts are texts**,
-  so for the demo every contact must be a teammate whose number is verified in Twilio.
+- **Email is the only live channel.** A free Twilio trial can't send our alerts at all (error
+  572006: trial accounts only send fixed templates; Francesca, #83 and #84), and we chose
+  not to pay. So every alert, including the late-hiker alert to emergency contacts, goes by
+  email for the demo, and Intake asks everyone for one (Q11, Q18b). Phone numbers (Q10, Q18)
+  are still asked, for texts on a paid account.
 - **US phone numbers only.** Emergency contacts and text alerts need a US mobile number.
   Many Yosemite visitors come from abroad, so international numbers are a likely later
   improvement. Out of scope for the class demo.
@@ -421,7 +452,19 @@ never hard-code them. As of Nov 10:
 
 ## What changed
 
-### After Supriya's safety rules and Francesca's answer (this version)
+### After issue #84: email is the only live channel (this version)
+
+| Change | Why |
+|---|---|
+| New Q18b: an email for every emergency contact | The late-hiker alert goes by email now, so a contact with only a phone can't be reached (Francesca, #84). |
+| Q11 (your email) asked of everyone, not only with a campsite watch | A user with a booking needs it for the check-in reminder (#84). |
+| Q11 wording: no more "in case a text doesn't come through" | Email is the main channel, not a backup (Vidhatri, #84). |
+| Known limits: "Twilio trial" replaced by "Email is the only live channel" | The trial can't send our alerts at all (#83). |
+| No question or message promises a text: Q10 (phone), the night-alerts setting, the "watch is set" message and the contacts intro | Email is the only live channel; quiet hours only hold back texts, emails arrive at once (Francesca, #97). |
+
+The result: 23 questions at most, 22 for tent campers.
+
+### After Supriya's safety rules and Francesca's answer
 
 | Change | Why |
 |---|---|

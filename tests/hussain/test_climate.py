@@ -25,6 +25,8 @@ def test_every_park_has_all_twelve_months_with_sources() -> None:
         assert float(r["avg_precip_in"]) >= 0
         assert 0 <= float(r["avg_wet_days"]) <= 31
         assert 15 <= int(r["wet_days_years"]) <= 30  # most of the 30 years complete
+        assert 0 <= float(r["avg_days_90f"]) <= 31
+        assert 15 <= int(r["days_90f_years"]) <= 30
         assert r["period"] == "1991-2020"
         assert r["source"] and r["fetched_at"]
 
@@ -61,3 +63,12 @@ def test_bad_input_is_a_plain_error() -> None:
         typical_weather("yose", 13)
     with pytest.raises(ToolError, match="unknown park_code"):
         typical_weather("glac", 6)
+
+
+def test_hot_days_show_what_the_average_high_hides() -> None:
+    # Supriya on #74: Yosemite's July average high is 89.2 F, just under the heat line, yet about
+    # two weeks of July days reach 90 F. Acadia rarely does.
+    july = typical_weather("yose", 7)
+    assert july.avg_high_f < 90 and july.avg_days_90f >= 10
+    assert typical_weather("yose", 12).avg_days_90f == 0
+    assert all(typical_weather("acad", m).avg_days_90f < 3 for m in range(1, 13))

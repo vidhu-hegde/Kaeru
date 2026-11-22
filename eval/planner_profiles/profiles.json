@@ -1,0 +1,31 @@
+{
+  "about": "20 made-up hikers for the Planner fitness test (Sahana). Answers are what Intake asks: fitness (Q13), how often they hike (Q12), and their longest recent hike in miles and feet of climb (Q14-Q15; null = not sure or haven't hiked). `band` is the single-hike limit worked out by hand from agents/safety/RULES.md `fitness_per_hike` (null = no limit), and `why` shows the steps.",
+  "profiles": [
+    {"id": "P01", "fitness": "beginner", "experience": "rarely", "miles": null, "climb": null, "band": 50, "why": "beginner 50; rarely stays 50 (beginners don't go lower); no recent hike"},
+    {"id": "P02", "fitness": "beginner", "experience": "rarely", "miles": 2, "climb": 200, "band": 50, "why": "beginner 50; recent 2 mi / 200 ft scores 28, not above 50"},
+    {"id": "P03", "fitness": "beginner", "experience": "few_per_year", "miles": 3, "climb": 500, "band": 100, "why": "beginner 50; recent 3 mi / 500 ft scores 55, above 50: up one step"},
+    {"id": "P04", "fitness": "beginner", "experience": "monthly", "miles": 2, "climb": 300, "band": 50, "why": "beginner 50; recent scores 35, not above 50"},
+    {"id": "P05", "fitness": "beginner", "experience": "weekly", "miles": 4, "climb": 800, "band": 100, "why": "beginner 50; recent 4 mi / 800 ft scores 80: up one step"},
+    {"id": "P06", "fitness": "moderate", "experience": "rarely", "miles": null, "climb": null, "band": 50, "why": "moderate 100; rarely: down one step to 50"},
+    {"id": "P07", "fitness": "moderate", "experience": "rarely", "miles": 5, "climb": 1000, "band": 100, "why": "moderate 100; rarely: 50; recent 5 mi / 1,000 ft scores 100, above 50: back up to 100"},
+    {"id": "P08", "fitness": "moderate", "experience": "few_per_year", "miles": null, "climb": null, "band": 100, "why": "moderate 100; no recent hike"},
+    {"id": "P09", "fitness": "moderate", "experience": "monthly", "miles": 5, "climb": 1000, "band": 100, "why": "moderate 100; recent scores exactly 100, not above it"},
+    {"id": "P10", "fitness": "moderate", "experience": "monthly", "miles": 6, "climb": 1500, "band": 150, "why": "moderate 100; recent 6 mi / 1,500 ft scores 134: up one step"},
+    {"id": "P11", "fitness": "moderate", "experience": "weekly", "miles": 3, "climb": 400, "band": 100, "why": "moderate 100; recent scores 49"},
+    {"id": "P12", "fitness": "good", "experience": "rarely", "miles": null, "climb": null, "band": 100, "why": "good 150; rarely: down one step to 100"},
+    {"id": "P13", "fitness": "good", "experience": "few_per_year", "miles": 6, "climb": 1200, "band": 150, "why": "good 150; recent scores 120, not above 150"},
+    {"id": "P14", "fitness": "good", "experience": "monthly", "miles": 8, "climb": 2000, "band": 200, "why": "good 150; recent 8 mi / 2,000 ft scores 179: up one step"},
+    {"id": "P15", "fitness": "good", "experience": "weekly", "miles": 10, "climb": 3000, "band": 200, "why": "good 150; recent scores 245, but never more than one step: 200 (only very good has no limit)"},
+    {"id": "P16", "fitness": "good", "experience": "weekly", "miles": null, "climb": null, "band": 150, "why": "good 150; no recent hike"},
+    {"id": "P17", "fitness": "very_good", "experience": "rarely", "miles": null, "climb": null, "band": 200, "why": "very good: no limit; rarely: down one step to 200"},
+    {"id": "P18", "fitness": "very_good", "experience": "monthly", "miles": 12, "climb": 3000, "band": null, "why": "very good: no limit"},
+    {"id": "P19", "fitness": "very_good", "experience": "weekly", "miles": 14, "climb": 4800, "band": null, "why": "very good: no limit"},
+    {"id": "P20", "fitness": "very_good", "experience": "few_per_year", "miles": 8, "climb": 1500, "band": null, "why": "very good: no limit"}
+  ],
+  "trips": [
+    {"id": "yose-dec", "name": "Upper Pines, Dec 3-5, 2026", "campground_id": 232447, "park": "yose", "arrival": "2026-12-03", "departure": "2026-12-05"},
+    {"id": "yose-jul", "name": "North Pines, Jul 14-16, 2027", "campground_id": 232449, "park": "yose", "arrival": "2027-07-14", "departure": "2027-07-16"},
+    {"id": "acad-jul", "name": "Blackwoods, Jul 14-16, 2027", "campground_id": 232508, "park": "acad", "arrival": "2027-07-14", "departure": "2027-07-16"},
+    {"id": "acad-oct", "name": "Seawall, Oct 5-7, 2027", "campground_id": 234674, "park": "acad", "arrival": "2027-10-05", "departure": "2027-10-07"}
+  ]
+}

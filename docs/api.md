@@ -56,7 +56,7 @@ they are real output of the orchestrator running on fakes (`python -m orchestrat
 | Method and path | Does | Body | Allowed when status is |
 |---|---|---|---|
 | `GET /health` | liveness (outside `/api/v1`) | none | any |
-| `GET /status` | which agents are real and which are stubs (`stub_agents`), the real alert channels (`alert_channels`: `sms`, `email`), and whether alerts reach people by text (`alerts_reach_people`, true only with a real text channel). No user data. | none | any |
+| `GET /status` | which agents are real and which are stubs (`stub_agents`), the real alert channels (`alert_channels`: `sms`, `email`), whether alerts reach people (`alerts_reach_people`, true only with a real text or email channel), and where campsite openings come from (`availability`: `replay` of saved answers or `stub`). No user data. | none | any |
 | `POST /auth/signup` | create an account and sign in (201) | `{"email", "password", "display_name"}` | none |
 | `POST /auth/login` | sign in | `{"email", "password"}` | none |
 | `POST /auth/logout` | end the session (204) | none | signed in |
@@ -160,6 +160,7 @@ updated_at              datetime
 allowed_actions         [string]   what the web app may offer now (table below)
 profile                 UserProfile | null        (schemas/user_profile.py; no numbers, no contacts)
 emergency_contacts      [{contact_id, name}]       an ID and a name, never a number
+contact_warnings        [string]                   one line for each emergency contact with no email address (a late-hiker alert cannot reach them). Only when email is the only real alert channel; otherwise `[]`. Show each beside the contacts. When no contact has an email, `start_hike` is not offered and a start is a 409 ("add an email for at least one contact in your profile").
 watch                   Watch | null              (schemas/watch.py)
 opening                 Opening | null            (schemas/opening.py, includes the booking link)
 pending_confirmation    {fields, source_text, unconfirmed, missing} | null

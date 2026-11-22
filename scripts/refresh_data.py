@@ -40,6 +40,7 @@ CLEAN_FILES = [
     "campsites.csv",
     "sources.csv",
     "peak_seasons.csv",
+    "campground_closures.csv",
     "data_quality.md",
 ]
 REPORT = CLEAN / "refresh_report.md"
@@ -211,7 +212,11 @@ def report(
             "- Restart the app, or call `agents.intake.data.refresh()` and "
             "`agents.reader.checks.refresh()`, so they read the new tables."
         ),
-        "- Rodrigo's database loads `data/clean/` at start-up (`db/init/`).",
+        (
+            "- The Postgres database does NOT pick this up by itself: `db/init/` only runs on a "
+            "fresh volume, so run `docker compose down -v` then `docker compose up` to reload "
+            "`data/clean/` (Rodrigo, #75). The agents read the CSV files directly."
+        ),
         "",
     ]
     return "\n".join(lines), True
@@ -228,7 +233,45 @@ def read_peaks(path: Path) -> dict[str, dict[str, str]]:
         return {peak_key(r): r for r in csv.DictReader(f)}
 
 
+def closure_key(r: dict[str, str]) -> str:
+    return f"{r['name']} {r['starts_on']}"
+
+
+def read_closures(path: Path) -> dict[str, dict[str, str]]:
+    if not path.exists():
+        return {}
+    with path.open(encoding="utf-8") as f:
+        return {closure_key(r): r for r in csv.DictReader(f)}
+
+
+def closures_section(
+    old: dict[str, dict[str, str]], new: dict[str, dict[str, str]]
+) -> tuple[str, bool]:
+    """Report lines for campground closures announced, ended or changed (all of them, #88)."""
+    added, removed, changed = compare(old, new)
+    if not (added or removed or changed):
+        return "", False
+    lines = [
+        "## Campground closures (every announced closure)",
+        "",
+        "| Closure | Change | Details |",
+        "|---|---|---|",
+    ]
+    for k in added:
+        r = new[k]
+        lines.append(
+            f"| {k} | announced | {r['closure_name']}: {r['starts_on']} to {r['ends_on']} |"
+        )
+    for k in removed:
+        lines.append(f"| {k} | gone (ended or withdrawn) | {old[k]['closure_name']} |")
+    for k, d in changed.items():
+        details = "; ".join(f"{c}: {a} -> {b}" for c, (a, b) in d.items())
+        lines.append(f"| {k} | changed | {short(details)} |")
+    return "\n".join(lines) + "\n", True
+
+
 def run(offline: bool) -> int:
+    old_closures = read_closures(CLEAN / "campground_closures.csv")
     backup = Path(tempfile.mkdtemp(prefix="trailmate_refresh_"))
     for d in RAW_DIRS:
         if d.exists():
@@ -243,13 +286,17 @@ def run(offline: bool) -> int:
     old_peaks = read_peaks(CLEAN / "peak_seasons.csv")
 
     def restore(reason: str) -> int:
+        # Put every file back as it was, and remove files that did not exist before
+        # (e.g. a first peak_seasons.csv; Francesca, #75).
         for d in RAW_DIRS:
+            shutil.rmtree(d, ignore_errors=True)
             if (backup / "raw" / d.name).exists():
-                shutil.rmtree(d, ignore_errors=True)
                 shutil.copytree(backup / "raw" / d.name, d)
         for name in CLEAN_FILES:
             if (backup / "clean" / name).exists():
                 shutil.copy2(backup / "clean" / name, CLEAN / name)
+            else:
+                (CLEAN / name).unlink(missing_ok=True)
         print(f"Refresh stopped, old data kept: {reason}")
         return 2
 
@@ -282,6 +329,12 @@ def run(offline: bool) -> int:
         old_sites,
         new_sites,
     )
+    closures_text, closures_changed = closures_section(
+        old_closures, read_closures(CLEAN / "campground_closures.csv")
+    )
+    if closures_changed:
+        text = text.replace("**Nothing changed.**\n", "") + "\n" + closures_text
+        changed = True
     REPORT.write_text(text, encoding="utf-8")
     shutil.rmtree(backup, ignore_errors=True)
     print(text.split("## Summary")[1].split("\n\n## ")[0].strip())

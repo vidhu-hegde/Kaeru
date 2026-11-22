@@ -212,4 +212,5 @@ def test_tools_evaluation_meets_every_target() -> None:
     assert all(c.passed for c in checks.values()), [c.misses for c in checks.values()]
     assert checks["sun vs USNO"].text() == "sun vs USNO 10/10"
     assert checks["hike times in NPS range"].right == 21
-    assert checks["trail distances"].text() == "trail distances 30/30"
+    assert checks["trail distances"].text() == "trail distances 30/30 (6 marked review)"
+    assert "calibrated" in checks["hike times in NPS range"].text()

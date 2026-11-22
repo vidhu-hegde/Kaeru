@@ -9,8 +9,10 @@
 
 from __future__ import annotations
 
+import json
 import math
 from datetime import UTC, date, datetime, timedelta
+from functools import cache
 
 from . import driving, sun, tobler
 from .models import (
@@ -26,6 +28,7 @@ from .models import (
 )
 from .trail_data import (
     NO_HAZARDS,
+    ROOT,
     ToolError,
     access_extra,
     is_open,
@@ -47,6 +50,23 @@ REST_MINUTES_PER_HOUR = 10  # TOOLS.md: 10 min of rest per hour of moving time, 
 
 SOURCE_TRAILS = "mcp:list_trails (data/clean/trails.csv)"
 SOURCE_HIKE = "mcp:hike_times (Tobler)"
+SOURCE_HIKE_FLOOR = "mcp:hike_times (Tobler, raised to the NPS minimum time)"
+NPS_TIMES_FILE = ROOT / "data" / "manual" / "nps_hike_times.json"
+
+
+@cache
+def nps_min_minutes() -> dict[str, float]:
+    """NPS's shortest published time per trail, in minutes (trailhead to trailhead).
+
+    The floor Supriya chose on #82: a planned hike is never shorter than this. A time that is too
+    short is the unsafe direction twice over: the before-dark check uses the planned return, and
+    the Check-in timer would report a hiker late who is on a normal pace (false alarm to their
+    emergency contacts). Only the 24 trails with an NPS time have a floor.
+    """
+    hours = json.loads(NPS_TIMES_FILE.read_text(encoding="utf-8"))["hours"]
+    return {trail_id: lo * 60 for trail_id, (lo, _hi) in hours.items()}
+
+
 SOURCE_SUN = "mcp:sun_times (solar position)"
 SOURCE_DAYLIGHT = "mcp:daylight_left (solar position)"
 SOURCE_DRIVE = "mcp:driving_time ({})"
@@ -161,12 +181,25 @@ def hike_times(
     rest = math.ceil(moving * REST_MINUTES_PER_HOUR / 60)
     total = _round_up_5(moving + rest)
 
+    # Floor (#82): the trail part is never shorter than NPS's shortest time. A slower hiker's
+    # floor grows with their pace; a faster hiker's stays at the NPS time. Any winter access walk
+    # is added on top, since NPS times are trailhead to trailhead.
+    with_rest = 1 + REST_MINUTES_PER_HOUR / 60
+    floored = False
+    if trail_id in nps_min_minutes():
+        trail_floor = nps_min_minutes()[trail_id] * max(1.0, pace_factor)
+        access = (access_in + access_out) * scale * with_rest
+        floor_total = _round_up_5(trail_floor + access)
+        if floor_total > total:
+            stretch = floor_total / total
+            total, floored = floor_total, True
+
     turnaround = None
     if row["route_type"] == "out_and_back":
-        to_far_end = (access_in + out_minutes) * scale
-        turnaround = start + timedelta(
-            minutes=math.floor(to_far_end * (1 + REST_MINUTES_PER_HOUR / 60))
-        )
+        to_far_end = (access_in + out_minutes) * scale * with_rest
+        if floored:  # the slower pace applies to both halves
+            to_far_end *= stretch
+        turnaround = start + timedelta(minutes=math.floor(to_far_end))
 
     return HikeTimes(
         trail_id=trail_id,
@@ -181,7 +214,9 @@ def hike_times(
         start_time=start,
         turnaround_time=turnaround,
         expected_return=start + timedelta(minutes=total),
-        provenance=Provenance(source=SOURCE_HIKE, fetched_at=_now()),
+        provenance=Provenance(
+            source=SOURCE_HIKE_FLOOR if floored else SOURCE_HIKE, fetched_at=_now()
+        ),
     )
 
 

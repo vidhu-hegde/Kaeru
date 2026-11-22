@@ -1,8 +1,9 @@
 """Closures for one park and day: campgrounds, trails and roads. Matched by code, never an LLM.
 
 Three sources (decisions agreed with Francesca on #4, written up in docs/decisions/):
-1. Campground seasonal closures with exact dates: `closed_from` / `closed_to` in
-   data/clean/campgrounds.csv (NPS operating hours). Kind "campground", with `campground_id`.
+1. Campground closures with exact dates: every full closure NPS announced (storms and seasons),
+   from data/clean/campground_closures.csv (NPS operating hours). Kind "campground", with
+   `campground_id`.
 2. Seasonal trail closures: `closed_months` in data/clean/trails.csv (NPS pages, e.g. the
    Precipice falcon closure). Kind "trail", with `trail_id`.
 3. NPS alerts (developer.nps.gov /alerts): free text with no dates, so `starts_on`/`ends_on`
@@ -37,8 +38,7 @@ from .trail_data import ROOT, months, trails
 
 NPS_ALERTS = "https://developer.nps.gov/api/v1/alerts"
 TIMEOUT_S = 30
-CAMPGROUNDS_CSV = ROOT / "data" / "clean" / "campgrounds.csv"
-SOURCES_CSV = ROOT / "data" / "clean" / "sources.csv"
+CAMPGROUND_CLOSURES_CSV = ROOT / "data" / "clean" / "campground_closures.csv"
 MATCHING_JSON = ROOT / "data" / "manual" / "closure_matching.json"
 MONTH_NAMES = [
     "January",
@@ -204,43 +204,37 @@ def _data_time(text: str) -> datetime:
     return datetime.strptime(text, "%Y-%m-%d %H:%M UTC").replace(tzinfo=UTC)
 
 
-@cache
-def _field_sources() -> dict[tuple[str, str, str], tuple[str, str]]:
-    with SOURCES_CSV.open(encoding="utf-8") as f:
-        return {
-            (r["table"], r["record_id"], r["field"]): (r["source_url"], r["fetched_at"])
-            for r in csv.DictReader(f)
-        }
-
-
 def campground_closures(park_code: str, day: date) -> list[Closure]:
-    """Campgrounds of this park that are closed for the season on `day`."""
+    """Campgrounds of this park that are closed on `day`, from EVERY closure NPS announced
+    (data/clean/campground_closures.csv), not only the next one in campgrounds.csv. A short
+    storm closure and the winter season are both seen (Sahana, #88)."""
     out: list[Closure] = []
-    with CAMPGROUNDS_CSV.open(encoding="utf-8") as f:
+    with CAMPGROUND_CLOSURES_CSV.open(encoding="utf-8") as f:
         for row in csv.DictReader(f):
-            if row["park_code"] != park_code or not row["closed_from"]:
+            if row["park_code"] != park_code:
                 continue
-            start = date.fromisoformat(row["closed_from"])
-            end = date.fromisoformat(row["closed_to"]) if row["closed_to"] else None
+            start = date.fromisoformat(row["starts_on"])
+            end = date.fromisoformat(row["ends_on"]) if row["ends_on"] else None
             if day < start or (end and day > end):
                 continue
-            url, fetched = _field_sources()[
-                ("campgrounds", row["campground_id"], "closed_from")
-            ]
+            what = row["closure_name"] or "Closed"
             out.append(
                 Closure(
                     kind="campground",
                     name=row["name"],
                     status=(
-                        f"Closed for the season ({start.isoformat()} to "
+                        f"{what} ({start.isoformat()} to "
                         f"{end.isoformat() if end else 'reopening not announced'})"
                     ),
                     campground_id=int(row["campground_id"]),
                     starts_on=start,
                     ends_on=end,
                     provenance=Provenance(
-                        source=f"mcp:get_conditions (data/clean/campgrounds.csv, NPS {url})",
-                        fetched_at=_data_time(fetched),
+                        source=(
+                            "mcp:get_conditions (data/clean/campground_closures.csv, "
+                            f"NPS {row['source_url']})"
+                        ),
+                        fetched_at=_data_time(row["fetched_at"]),
                     ),
                 )
             )

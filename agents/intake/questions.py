@@ -146,12 +146,19 @@ def _season_problems(ctx: Ctx, days: list[date]) -> tuple[list[str], list[str]]:
     for day in days:
         seasons = {c.name: c.season_on(day) for c in chosen}
         if all(s == "closed" for s in seasons.values()):
-            reopen = max(c.closed_to for c in chosen if c.closed_to) + timedelta(days=1)
             names = " and ".join(seasons)
+            # From the closure that covers this day (any announced one, #94), not just the
+            # next one, following back-to-back closures.
+            reopens = [c.reopens_on(day) for c in chosen]
+            if any(r is None for r in reopens):
+                # A campground with no reopening date: never guess one.
+                when = "The park hasn't said when it reopens."
+            else:
+                reopen = max(r for r in reopens if r is not None)
+                when = f"It reopens on {reopen:%b} {reopen.day}, {reopen.year}."
             errors.append(
                 f"{names} {'is' if len(seasons) == 1 else 'are'} closed on "
-                f"{day:%b} {day.day}. It reopens on {reopen:%b} {reopen.day}, {reopen.year}. "
-                "Please pick another day."
+                f"{day:%b} {day.day}. {when} Please pick another day."
             )
             break
         for name, s in seasons.items():
@@ -263,6 +270,27 @@ def _v_contact_phone(n: int) -> Callable[[Any, Ctx], None]:
     return check
 
 
+def _v_contact_email(n: int) -> Callable[[Any, Ctx], None]:
+    """An emergency contact's email: where the late-hiker alert goes (email is the live
+    channel, #84), so it can't be the hiker's own address or the first contact's."""
+
+    def check(value: Any, ctx: Ctx) -> None:
+        email = check_email(value).lower()
+        if ctx.get("self_email") and email == str(ctx.get("self_email")).lower():
+            raise AnswerError(
+                "That's your own email. Please give your contact's email, so the alert "
+                "reaches someone who isn't on the hike."
+            )
+        if (
+            n == 2
+            and ctx.get("ec1_email")
+            and email == str(ctx.get("ec1_email")).lower()
+        ):
+            raise AnswerError("That's the same email as your first contact.")
+
+    return check
+
+
 def _v_nickname(value: Any, ctx: Ctx) -> None:
     text = str(value).strip()
     if not 1 <= len(text) <= MAX_NICKNAME:
@@ -349,6 +377,18 @@ def _contact_questions(n: int) -> list[Spec]:
             applies=applies,
             validate=_v_contact_phone(n),
             depends_on=("self_phone",) + (("ec1_phone",) if second else ()),
+        ),
+        # Email is the channel that reaches people now (a Twilio trial can't send our
+        # alerts, #84), so every emergency contact needs one.
+        Spec(
+            f"ec{n}_email",
+            "contacts",
+            "What's their email address? If you're late back from a hike, this is where we'll "
+            "send the alert.",
+            "email",
+            applies=applies,
+            validate=_v_contact_email(n),
+            depends_on=("self_email",) + (("ec1_email",) if second else ()),
         ),
         Spec(
             f"ec{n}_informed",
@@ -469,27 +509,36 @@ QUESTIONS: list[Spec] = [
     Spec(
         "self_phone",
         "trip",
-        # Asked of everyone: the Check-in Monitor texts the hiker a reminder when they're due
-        # back, so people with a booking need to give their number too (Supriya, #29).
+        # Asked of everyone, for texts on a paid SMS account (Supriya, #29). Email is the only
+        # live channel for now (#84), so the question never promises a text (Francesca, #97).
         lambda c: (
-            "What's your mobile number? We'll text you when we find a campsite opening, "
-            "and remind you to check in after each hike."
+            "What's your mobile number? Alerts come by email for now. We keep your number so "
+            "we can also text you about a campsite opening and remind you to check in after "
+            "each hike once texts are turned on."
             if watching(c)
-            else "What's your mobile number? We'll text you a reminder to check in after "
-            "each hike."
+            else "What's your mobile number? Alerts come by email for now. We keep your "
+            "number so we can also text you a reminder to check in after each hike once "
+            "texts are turned on."
         ),
         "phone",
         validate=_v_self_phone,
         depends_on=("has_booking",),
     ),
+    # Asked of everyone: email is the channel that reaches people now (a Twilio trial can't
+    # send our alerts, #84), so people with a booking need it for check-in reminders too.
     Spec(
         "self_email",
         "trip",
-        "What's your email address? We'll send the same alert there too, in case a text "
-        "doesn't come through.",
+        lambda c: (
+            "What's your email address? We'll email you when we find a campsite opening, "
+            "and remind you to check in after each hike."
+            if watching(c)
+            else "What's your email address? We'll email you a reminder to check in after "
+            "each hike."
+        ),
         "email",
-        applies=watching,
         validate=_v_email,
+        depends_on=("has_booking",),
     ),
     # 2. Your hiking
     Spec(
@@ -558,11 +607,14 @@ QUESTIONS: list[Spec] = [
     Spec(
         "night_alerts",
         "settings",
-        "Can we text you about openings at night?",
+        # Quiet hours hold back texts only: a campsite email goes out right away at any hour
+        # (notifier/policy.py), so the question says so (Francesca, #97).
+        "Emails about campsite openings arrive right away, day or night. Once texts are "
+        "turned on, can we text you about openings at night too?",
         "choice",
         _c(
-            ("anytime", "Yes, anytime. Openings go fast."),
-            ("quiet", "No, not between 10 pm and 7 am."),
+            ("anytime", "Yes, text me anytime. Openings go fast."),
+            ("quiet", "No texts between 10 pm and 7 am, just the email."),
         ),
         applies=watching,
         optional=True,

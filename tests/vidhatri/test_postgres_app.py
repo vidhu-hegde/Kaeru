@@ -96,3 +96,31 @@ def test_the_intake_conversation_lives_in_postgres_too(conn):
     runtime.orch.handle_intake(trip_id, "Upper Pines in early December")
     restarted = build_runtime(env).orch.agents.intake.store
     assert restarted.get(trip_id) is not None
+
+
+def test_the_late_hiker_timer_lives_in_postgres_too(conn):
+    """A restart must not lose a running check-in timer."""
+    from orchestrator.postgres import PostgresCheckInStore
+
+    runtime = build_runtime({"DATABASE_URL": URL, "SCHEDULER": "off"})
+    assert isinstance(runtime.orch.agents.checkin.monitor.store, PostgresCheckInStore)
+
+
+def test_the_never_alert_twice_log_lives_in_postgres_too(conn):
+    """A redeploy on a host with no disk must not forget which alerts were sent."""
+    from notifier.sent_log import PostgresSentLog
+
+    env = {
+        "DATABASE_URL": URL,
+        "SCHEDULER": "off",
+        "SMTP_HOST": "smtp.example.com",
+        "SMTP_USER": "u",
+        "SMTP_PASSWORD": "p",
+        "SMTP_FROM": "kaeru@example.com",
+    }
+    try:
+        runtime = build_runtime(env)
+        assert isinstance(runtime.orch.agents.notifier.log, PostgresSentLog)
+        assert conn.execute("SELECT count(*) FROM notifier_attempts").fetchone() == (0,)
+    finally:
+        conn.execute("DROP TABLE IF EXISTS notifier_attempts")

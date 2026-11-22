@@ -347,16 +347,46 @@ def main() -> None:
     write_csv(OUT / "campgrounds.csv", campgrounds)
     # Sorted by ID so the weekly refresh diff shows real changes, not RIDB's answer order.
     campsites.sort(key=lambda s: (s["campground_id"], int(s["campsite_id"])))
+    keep_unchanged_fetch_times(campsites, OUT / "campsites.csv")
     write_csv(OUT / "campsites.csv", campsites)
     write_csv(OUT / "sources.csv", sources)
     write_csv(OUT / "peak_seasons.csv", peak_season_rows(stay_limits, peak_years))
     (OUT / "data_quality.md").write_text(
         quality_report(checks, campsites, peak_years), encoding="utf-8"
     )
+    # Every announced closure, not only the next one (#88).
+    write_closures(
+        OUT / "campground_closures.csv",
+        closure_rows(
+            nps_by_ridb_id, nps_meta, read_closures(OUT / "campground_closures.csv")
+        ),
+    )
     print(
         f"Wrote {len(campgrounds)} campgrounds, {len(campsites)} campsites, "
         f"{len(sources)} source rows to {OUT.relative_to(ROOT)}"
     )
+
+
+def keep_unchanged_fetch_times(rows: list[dict], old_file) -> None:
+    """Keep the old `fetched_at` on rows whose values did not change (Francesca, #75).
+
+    Otherwise every weekly refresh rewrites all 841 campsite rows and the diff hides the few
+    real changes. The kept time is still true: those values were fetched then and are the same.
+    """
+    if not old_file.exists():
+        return
+    with old_file.open(encoding="utf-8") as f:
+        old = {r["campsite_id"]: r for r in csv.DictReader(f)}
+
+    def text(row: dict) -> dict:
+        return {
+            k: "" if v is None else str(v) for k, v in row.items() if k != "fetched_at"
+        }
+
+    for row in rows:
+        before = old.get(str(row["campsite_id"]))
+        if before and text(before) == text(row):
+            row["fetched_at"] = before["fetched_at"]
 
 
 def peak_season_rows(stay_limits: dict, peak_years: dict[str, int]) -> list[dict]:
@@ -464,6 +494,105 @@ def quality_report(
         "- **Seasonal closures** come from the NPS listing and change every year; refresh before relying on them.",
     ]
     return "\n".join(lines) + "\n"
+
+
+CLOSURE_COLUMNS = [
+    "campground_id",
+    "name",
+    "park_code",
+    "closure_name",
+    "starts_on",
+    "ends_on",
+    "days",
+    "source_url",
+    "fetched_at",
+]
+
+
+KEEP_ENDED_DAYS = 365  # an ended closure stays listed this long (#108)
+
+
+def read_closures(path) -> list[dict]:
+    """The closures file as it is now (before a rebuild), or [] if there is none."""
+    if not path.exists():
+        return []
+    with path.open(encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def closure_rows(
+    nps_by_ridb_id: dict, nps_meta: dict, previous: list[dict] | None = None
+) -> list[dict]:
+    """EVERY full closure NPS has announced for our campgrounds, including ones that ended in
+    the last year.
+
+    campgrounds.csv `closed_from` / `closed_to` hold only the next one. NPS can list several (a
+    3-day storm closure, then the winter season), and a reader that sees only the storm would
+    think the campground is open in winter (Sahana, #88). `days` counts both end dates.
+
+    Ended closures stay for KEEP_ENDED_DAYS (#108): after a winter closure ends, NPS stops
+    listing it, and until the next winter is announced Intake would have nothing to say "next
+    winter is unknown" and would call December "open". So a closure that ended in the last
+    year is kept, from NPS if it still lists it, otherwise carried over from `previous` (the
+    file before this rebuild) with its original source and download time. A closure that had
+    NOT ended but is no longer listed was withdrawn by the park, so it is dropped.
+    """
+    rows = []
+    as_of_by_park = {
+        p: downloaded_on(m["fetched_at"]) for p, m in nps_meta.items() if m
+    }
+    for fid, cg in CAMPGROUNDS.items():
+        nps = nps_by_ridb_id.get(fid) or {}
+        meta = nps_meta[cg["park_code"]]
+        as_of = as_of_by_park[cg["park_code"]]
+        for block in nps.get("operatingHours") or []:
+            for ex in block.get("exceptions") or []:
+                hours = ex.get("exceptionHours") or {}
+                if not (hours and all(v == "Closed" for v in hours.values())):
+                    continue
+                start, end = ex.get("startDate"), ex.get("endDate")
+                if not start or (
+                    end
+                    and date.fromisoformat(end)
+                    < as_of - timedelta(days=KEEP_ENDED_DAYS)
+                ):
+                    continue
+                rows.append(
+                    {
+                        "campground_id": fid,
+                        "name": cg["name"],
+                        "park_code": cg["park_code"],
+                        "closure_name": (ex.get("name") or "").strip(),
+                        "starts_on": start,
+                        "ends_on": end or "",
+                        "days": (
+                            (date.fromisoformat(end) - date.fromisoformat(start)).days
+                            + 1
+                            if end
+                            else ""
+                        ),
+                        "source_url": meta["source"],
+                        "fetched_at": meta["fetched_at"],
+                    }
+                )
+    listed = {(int(r["campground_id"]), r["starts_on"]) for r in rows}
+    for old in previous or []:
+        cid, start, end = int(old["campground_id"]), old["starts_on"], old["ends_on"]
+        if (cid, start) in listed or not end:
+            continue  # still listed by NPS, or open-ended (never "ended")
+        as_of = as_of_by_park.get(old["park_code"])
+        ended = date.fromisoformat(end)
+        if as_of and as_of - timedelta(days=KEEP_ENDED_DAYS) <= ended < as_of:
+            rows.append({**old, "campground_id": cid})  # ended, NPS stopped listing it
+    return sorted(rows, key=lambda r: (int(r["campground_id"]), r["starts_on"]))
+
+
+def write_closures(path, rows: list[dict]) -> None:
+    """Like write_csv, but writes the header even when no closure is announced."""
+    with path.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=CLOSURE_COLUMNS)
+        writer.writeheader()
+        writer.writerows(rows)
 
 
 if __name__ == "__main__":
