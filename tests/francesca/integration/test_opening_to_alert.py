@@ -10,7 +10,7 @@ from __future__ import annotations
 from datetime import UTC, date, datetime, timedelta
 
 from monitor.adapter import OrchestratorMonitor
-from monitor.campsites import CampsiteInfo
+from monitor.campsites import load_campsites
 from monitor.clock import FakeClock
 from monitor.inject import inject_cancellation
 from monitor.monitor import Monitor
@@ -52,12 +52,13 @@ class Directory:
 
 def _taken_site() -> SiteMonth:
     """Site 88 on Dec 2 to 6, all reserved: nothing to alert about yet."""
+    real = load_campsites()["88"]
     nights = {date(2026, 12, d): "reserved" for d in range(2, 7)}
     return SiteMonth(
         campsite_id="88",
-        site="031",
-        loop="Upper Pines",
-        site_type="STANDARD NONELECTRIC",
+        site=real.site_name,
+        loop=real.loop,
+        site_type=real.site_type,
         nights=nights,  # type: ignore[arg-type]
     )
 
@@ -77,18 +78,9 @@ def build(tmp_path):
             base, "88", date(2026, 12, 3), date(2026, 12, 5), T0 + timedelta(minutes=5)
         )
     )
-    info = CampsiteInfo(
-        campsite_id="88",
-        campground_id=UPPER_PINES,
-        site_name="031",
-        loop="Upper Pines",
-        site_type="STANDARD NONELECTRIC",
-        accessible=False,
-        max_people=6,
-        min_people=None,
-        max_vehicle_length_ft=27,
-        equipment=("SMALL TENT",),
-    )
+    # The real facts of site 88 from Hussain's data/clean/campsites.csv, so this test also runs the
+    # real data path: a refresh that broke the Monitor's reading of a site would fail here.
+    info = load_campsites()["88"]
     monitor = Monitor(ReplaySource(repo, clock), {"88": info}, MemorySeenStore())
 
     me = Contact(
@@ -124,7 +116,9 @@ def test_a_cancellation_in_replayed_answers_becomes_one_email(tmp_path) -> None:
     assert len(email.sent) == 1
     to, body, subject = email.sent[0]
     assert to == "alex@example.com"
+    real = load_campsites()["88"]
     assert "Upper Pines" in body and "Dec 3" in body and body.endswith(LINK)
+    assert f"site {real.site_name}" in body  # the real site name, not one made up here
     assert "Campsite open" in (subject or "")
     trip = orch.get("t-1")
     assert trip.status == TripStatus.AWAITING_BOOKING
