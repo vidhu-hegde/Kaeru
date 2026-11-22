@@ -88,3 +88,24 @@ def test_the_command_writes_a_labelled_csv_and_table(tmp_path, monkeypatch) -> N
     assert csv_text.splitlines()[0].startswith("source,")
     assert all(line.startswith("synthetic,") for line in csv_text.splitlines()[1:])
     assert "synthetic" in md_text and "not about real Recreation.gov" in md_text
+
+
+def test_the_requests_column_says_what_it_counts(tmp_path, monkeypatch) -> None:
+    """Reviews on #101: one campground-month per poll is an assumption, so the table must say so."""
+    from eval import alert_speed
+
+    monkeypatch.setattr(alert_speed, "RESULTS", tmp_path)
+    args = ["--intervals", "5", "--mean-open", "8", "--count", "50"]
+    assert alert_speed.main(args) == 0
+    md = (tmp_path / "alert_speed.md").read_text(encoding="utf-8")
+    assert "Requests per hour (per campground-month)" in md
+    assert (
+        "one request per campground per month" in md
+    )  # how a bigger watch multiplies it
+    csv_text = (tmp_path / "alert_speed.csv").read_text(encoding="utf-8").splitlines()
+    assert "campground_months" in csv_text[0].split(",")
+
+    assert alert_speed.main([*args, "--campground-months", "3"]) == 0
+    md = (tmp_path / "alert_speed.md").read_text(encoding="utf-8")
+    assert "Requests per hour (for 3 campground-months)" in md
+    assert "per campground-month)" not in md

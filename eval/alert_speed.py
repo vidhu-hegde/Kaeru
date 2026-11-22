@@ -51,6 +51,9 @@ class Row:
     median_latency: float | None
     p90_latency: float | None
     requests_per_hour: float
+    campground_months: (
+        int  # what requests_per_hour counts: one request per campground-month
+    )
 
 
 def percentile(values: list[float], pct: float) -> float:
@@ -96,6 +99,7 @@ def summarize(
         median_latency=statistics.median(result.latencies) if found else None,
         p90_latency=percentile(result.latencies, 90) if found else None,
         requests_per_hour=60 / interval * campground_months,
+        campground_months=campground_months,
     )
 
 
@@ -196,9 +200,17 @@ def write_results(
         f"wait for the next poll plus the Notifier hand-off (median {handoff_ms:.2f} ms with an "
         "instant fake channel). Delivery to an inbox is not included."
     )
+    months = rows[0].campground_months if rows else 1
+    unit = "per campground-month" if months == 1 else f"for {months} campground-months"
     header = (
         "| Mean open (min) | Poll every (min) | Cancellations | Found | Missed | Missed share "
-        "| Median latency (min) | p90 latency (min) | Requests per hour |"
+        f"| Median latency (min) | p90 latency (min) | Requests per hour ({unit}) |"
+    )
+    requests_note = (
+        "Each poll makes one request per campground per month of the watch's dates, so a watch on "
+        "several campgrounds or months multiplies the last column (the Recreation.gov rate limit "
+        "depends on this). This run counts "
+        f"{months} campground-month{'' if months == 1 else 's'} per poll (`--campground-months`)."
     )
     lines = [
         "# Alert speed",
@@ -216,6 +228,7 @@ def write_results(
             f"| {r.missed} | {r.missed_share:.0%} | {num(r.median_latency)} "
             f"| {num(r.p90_latency)} | {r.requests_per_hour:g} |"
         )
+    lines += ["", requests_note]
     md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return csv_path, md_path
 
