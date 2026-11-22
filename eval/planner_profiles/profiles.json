@@ -23,7 +23,7 @@
     {"id": "P20", "fitness": "very_good", "experience": "few_per_year", "miles": 8, "climb": 1500, "band": null, "why": "very good: no limit"}
   ],
   "trips": [
-    {"id": "yose-dec", "name": "Upper Pines, Dec 3-5, 2026 (the demo trip)", "campground_id": 232447, "park": "yose", "arrival": "2026-12-03", "departure": "2026-12-05"},
+    {"id": "yose-dec", "name": "Upper Pines, Dec 3-5, 2026", "campground_id": 232447, "park": "yose", "arrival": "2026-12-03", "departure": "2026-12-05"},
     {"id": "yose-jul", "name": "North Pines, Jul 14-16, 2027", "campground_id": 232449, "park": "yose", "arrival": "2027-07-14", "departure": "2027-07-16"},
     {"id": "acad-jul", "name": "Blackwoods, Jul 14-16, 2027", "campground_id": 232508, "park": "acad", "arrival": "2027-07-14", "departure": "2027-07-16"},
     {"id": "acad-oct", "name": "Seawall, Oct 5-7, 2027", "campground_id": 234674, "park": "acad", "arrival": "2027-10-05", "departure": "2027-10-07"}
