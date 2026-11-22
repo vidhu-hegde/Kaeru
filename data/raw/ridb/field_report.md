@@ -1,6 +1,6 @@
 # RIDB field report
 
-Source: RIDB API (https://ridb.recreation.gov/api/v1), downloaded 2026-11-18 16:12 UTC.
+Source: RIDB API (https://ridb.recreation.gov/api/v1), downloaded 2026-11-22 16:26 UTC.
 
 A field counts as filled when it is not empty. For campsite attributes,
 "zero" means the value is 0, which in RIDB usually means "not measured" rather than a real 0.
@@ -63,7 +63,7 @@ Share of campsites that have each attribute (and share where it is 0).
 | Driveway Entry | 100% | 95% | 24% | 100% |
 | Driveway Grade | 11% | 4% | 99% | 100% |
 | Driveway Length | 92% (zero: 92%) | 94% (zero: 94%) | 100% | 100% (zero: 1%) |
-| Driveway Surface | 94% | 65% | 100% | 100% |
+| Driveway Surface | 94% | 69% | 100% | 100% |
 | Electricity Hookup | 0% | 0% | 0% | 0% |
 | GRILLS | 0% | 0% | 100% | 69% |
 | Grills/Fire Ring | 0% | 0% | 0% | 31% |
@@ -85,7 +85,7 @@ Share of campsites that have each attribute (and share where it is 0).
 | Proximity to Water | 0% | 14% | 0% | 0% |
 | Shade | 44% | 45% | 99% | 96% |
 | Shower/Bath Type | 0% | 0% | 0% | 0% |
-| Site Access | 0% | 0% | 100% | 100% |
+| Site Access | 0% | 1% | 100% | 100% |
 | Site Height/Overhead Clearance | 0% | 0% | 100% | 100% (zero: 1%) |
 | Site Length | 91% (zero: 91%) | 94% (zero: 94%) | 0% | 0% |
 | Site Rating | 0% | 1% | 1% | 100% |

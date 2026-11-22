@@ -1,7 +1,7 @@
 {
   "_meta": {
     "source": "https://developer.nps.gov/api/v1/campgrounds?parkCode=yose",
-    "fetched_at": "2026-11-18 16:12 UTC"
+    "fetched_at": "2026-11-22 16:26 UTC"
   },
   "data": [
     {
@@ -78,9 +78,9 @@
                 "thursday": "Closed",
                 "friday": "Closed"
               },
-              "startDate": "2026-11-18",
+              "startDate": "2027-11-18",
               "name": "November Storm Closure",
-              "endDate": "2026-11-20"
+              "endDate": "2027-11-20"
             }
           ],
           "description": "Upper Pines is open all year for tents, RVs (up to 35 ft.), and trailers (up to 24 ft.). Reservations are required year-round. For the winter season, only the first two loops are normally open (about 90 campsites).",
@@ -259,18 +259,7 @@
       "directionsUrl": "https://www.nps.gov/yose/planyourvisit/driving.htm",
       "operatingHours": [
         {
-          "exceptions": [
-            {
-              "exceptionHours": {
-                "wednesday": "Closed",
-                "thursday": "Closed",
-                "friday": "Closed"
-              },
-              "startDate": "2026-11-18",
-              "name": "November Storm Closure",
-              "endDate": "2026-11-20"
-            }
-          ],
+          "exceptions": [],
           "description": "Hodgdon Meadow is open year-round for tents, RVs (up to 35 ft), and trailers (up to 30 ft.). Reservations are required from mid-April through mid-October (exact dates vary) and then is first-come, first-served the remainder of the year. The group campsites are closed when reservations are not required. In 2026, reservations will be required from April 15 until October 26.",
           "standardHours": {
             "wednesday": "All Day",
@@ -784,9 +773,9 @@
                 "thursday": "Closed",
                 "friday": "Closed"
               },
-              "startDate": "2026-11-18",
+              "startDate": "2027-11-18",
               "name": "November Storm Closure",
-              "endDate": "2026-11-20"
+              "endDate": "2027-11-20"
             }
           ],
           "description": "Wawona is open year-round for tents, RVs (up to 35 ft), and trailers (up to 35 ft.). Reservations are required from mid-April through late October/November (exact dates vary). In 2026, reservations will be required from April 15 until October 26 for the B and C loops (then they close) and April 15 until November 29 for the A Loop. For the remainder of the year, the A Loop remains open on a first-come, first-served basis. The group campsite is open year-round (reservations required).",
@@ -1276,9 +1265,9 @@
                 "thursday": "Closed",
                 "friday": "Closed"
               },
-              "startDate": "2026-11-18",
+              "startDate": "2027-11-18",
               "name": "November Storm Closure",
-              "endDate": "2026-11-20"
+              "endDate": "2027-11-20"
             }
           ],
           "description": "Camp 4 is open all year for tents only. Sites are shared, with up to 6 people per site. Reservations are required from mid-April through October (available one week in advance). From November to mid-April, half of the campground is open on a first-come, first-served basis and visitors self-register for a site upon arrival. Space is available on a per-person basis, and you can register/reserve for up to the maximum stay limit. In 2026, reservations will be required from April 15 until November 29.",
