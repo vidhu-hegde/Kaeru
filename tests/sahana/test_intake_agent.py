@@ -36,6 +36,7 @@ WATCH_TRIP = [
     ("ec1_name", "Sam"),
     ("ec1_relationship", "Friend"),
     ("ec1_phone", "(415) 555-0199"),
+    ("ec1_email", "sam@example.com"),
     ("ec1_informed", "yes"),
     ("add_second", "no"),
 ]
@@ -45,12 +46,14 @@ BOOKED_TRIP = [
     ("park", "acad"),
     ("has_booking", "Yes, I have a booking."),
     ("self_phone", "207 555 0188"),  # asked of everyone: check-in reminders
+    ("self_email", "lee@example.com"),  # asked of everyone too (#84)
     ("experience", "rarely"),
     ("fitness", "beginner"),
     ("recent_miles", "none"),
     ("ec1_name", "Ana"),
     ("ec1_relationship", "parent"),
     ("ec1_phone", "617-555-0142"),
+    ("ec1_email", "ana@example.com"),
     ("ec1_informed", "not_yet"),
     ("add_second", "no"),
 ]
@@ -139,7 +142,10 @@ def test_a_booked_trip_skips_the_watch_questions():
     roles = {c.role: c for c in r.contacts}
     # Their own number is asked too: the Check-in Monitor texts the hiker when they're due back.
     assert roles["self"].phone == "+12075550188"
-    assert roles["self"].email is None  # email is only for campsite-opening alerts
+    # Email is the live channel (#84): the booked hiker gets check-in reminders there, and
+    # the emergency contact gets the late-hiker alert there.
+    assert roles["self"].email == "lee@example.com"
+    assert roles["emergency"].email == "ana@example.com"
     assert roles["emergency"].informed is False
     assert r.profile.recent_longest_miles is None and r.profile.recent_climb_ft is None
     assert "booking email" in r.reply
@@ -169,6 +175,130 @@ def test_a_contact_cannot_use_the_users_own_number_with_a_booking_too():
         r = agent.handle("t-1", value)
     r = agent.handle("t-1", "207 555 0188")  # the user's own number from BOOKED_TRIP
     assert r.question.id == "ec1_phone" and "your own number" in r.reply
+
+
+# ---- email: the channel that reaches people (#84) --------------------------------------------
+def answer_until(agent: IntakeAgent, trip: list, stop: str):
+    """Answer `trip` in order up to (not including) question `stop`."""
+    r = agent.handle("t-1", "hello")
+    for qid, value in trip:
+        if qid == stop:
+            return r
+        r = agent.handle("t-1", value)
+    raise AssertionError(stop)
+
+
+def test_every_user_is_asked_for_an_email_and_told_why():
+    watch = answer_until(make(), WATCH_TRIP, "self_email")
+    assert watch.question.id == "self_email"
+    assert "campsite opening" in watch.question.text
+    assert "check in" in watch.question.text
+    booked = answer_until(make(), BOOKED_TRIP, "self_email")
+    assert booked.question.id == "self_email"  # asked with a booking too (#84)
+    assert "check in" in booked.question.text
+    assert "campsite" not in booked.question.text
+    for r in (watch, booked):  # email is the main channel now, not a backup for texts
+        assert "text doesn't come through" not in r.question.text
+
+
+def test_nothing_promises_a_text_while_email_is_the_only_channel():
+    """Francesca on #97: email is the only live channel, so no question or message may say
+    "we'll text you". The phone is still asked, for a paid SMS account later."""
+    from agents.intake.agent import DONE_WATCH
+    from agents.intake.questions import QUESTIONS
+
+    for trip in (WATCH_TRIP, BOOKED_TRIP):
+        r = answer_until(make(), trip, "self_phone")
+        assert r.question.id == "self_phone"
+        assert "email for now" in r.question.text
+        assert "We'll text you" not in r.question.text
+    assert "we'll email you" in DONE_WATCH and "text" not in DONE_WATCH
+    night = next(q for q in QUESTIONS if q.id == "night_alerts")
+    # Quiet hours only hold back texts: the campsite email always goes out at once.
+    assert "Emails about campsite openings arrive right away" in night.text
+    assert {c.label for c in night.choices({})} == {
+        "Yes, text me anytime. Openings go fast.",
+        "No texts between 10 pm and 7 am, just the email.",
+    }
+
+
+def test_the_review_screen_says_emails_still_arrive_at_night():
+    agent = make()
+    r = agent.handle("t-1", "hello")
+    for _, value in WATCH_TRIP:
+        r = agent.handle("t-1", value)
+    assert r.question.id == "review"
+    assert (
+        "- Night alerts: No campsite texts 10 pm to 7 am (emails still arrive)"
+        in r.reply
+    )
+
+
+def test_every_emergency_contact_is_asked_for_an_email():
+    r = answer_until(make(), BOOKED_TRIP, "ec1_email")
+    assert r.question.id == "ec1_email"
+    assert "late back from a hike" in r.question.text
+
+
+def test_a_contact_cannot_use_the_users_own_email():
+    agent = make()
+    answer_until(agent, BOOKED_TRIP, "ec1_email")
+    r = agent.handle(
+        "t-1", "Lee@Example.com"
+    )  # BOOKED_TRIP's own email, other capitals
+    assert r.question.id == "ec1_email" and "your own email" in r.reply
+    r = agent.handle("t-1", "ana.example.com")
+    assert r.question.id == "ec1_email" and "email" in r.reply.lower()
+    r = agent.handle("t-1", "ana@example.com")
+    assert r.question.id == "ec1_informed"
+
+
+def test_the_second_contact_cannot_repeat_the_first_email():
+    trip = [*BOOKED_TRIP[:-1], ("add_second", "yes")]
+    agent = make()
+    r = agent.handle("t-1", "hello")
+    for _, value in trip:
+        r = agent.handle("t-1", value)
+    for value in ("Jo", "friend", "312 555 0177"):
+        r = agent.handle("t-1", value)
+    assert r.question.id == "ec2_email"
+    r = agent.handle("t-1", "ANA@example.com")
+    assert r.question.id == "ec2_email" and "first contact" in r.reply
+
+
+def test_the_review_screen_shows_the_contact_email():
+    agent = make()
+    r = agent.handle("t-1", "hello")
+    for _, value in BOOKED_TRIP:
+        r = agent.handle("t-1", value)
+    assert r.question.id == "review"
+    assert "- Their email: ana@example.com" in r.reply
+    assert "- Your email: lee@example.com" in r.reply
+
+
+def test_contacts_saved_before_emails_are_kept_without_one():
+    """Answers saved before #84 have no emails. The contacts are kept (never silently
+    dropped) with no email, so the Orchestrator's "no email" warning at Start can catch it."""
+    from agents.intake.session import IntakeSession, SessionState
+
+    old = {
+        "name": "Lee",
+        "park": "acad",
+        "has_booking": "yes",
+        "self_phone": "+12075550188",
+        "ec1_name": "Ana",
+        "ec1_relationship": "parent",
+        "ec1_phone": "+16175550142",
+        "ec1_informed": "not_yet",
+        "add_second": "no",
+    }
+    session = IntakeSession(SessionState("t-1", "u-1", answers=old), NOW)
+    roles = {c.role: c for c in session.contacts()}
+    assert roles["self"].phone == "+12075550188" and roles["self"].email is None
+    assert roles["emergency"].name == "Ana" and roles["emergency"].email is None
+    # Asked now, so the conversation isn't finished until both emails are given.
+    assert session.current() == "self_email"
+    assert not session.is_complete()
 
 
 @pytest.mark.parametrize(
@@ -231,7 +361,7 @@ def test_tent_campers_never_see_the_length_question():
 
 def test_question_count_matches_the_doc():
     asked = len(WATCH_TRIP) + 1  # + review screen
-    assert asked == 22  # QUESTIONS.md: 22 at most (21 for tent campers)
+    assert asked == 23  # QUESTIONS.md: 23 at most (22 for tent campers)
 
 
 def test_the_accessible_checkbox_and_either_campground():
@@ -349,7 +479,7 @@ def test_settings_with_defaults_can_be_changed():
     agent = make()
     run(agent, WATCH_TRIP)
     agent.handle("t-1", "change night_alerts")
-    r = agent.handle("t-1", "Yes, anytime. Openings go fast.")
+    r = agent.handle("t-1", "Yes, text me anytime. Openings go fast.")
     assert current(r) == "review"
     agent.handle("t-1", "change nickname")
     r = agent.handle("t-1", "June pines trip")
@@ -463,6 +593,7 @@ def test_two_emergency_contacts_at_most():
         ("ec2_name", "Jo"),
         ("ec2_relationship", "sibling"),
         ("ec2_phone", "312 555 0177"),
+        ("ec2_email", "jo@example.com"),
         ("ec2_informed", "yes"),
     ]
     r = run(agent, trip)

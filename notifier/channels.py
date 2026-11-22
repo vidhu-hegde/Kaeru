@@ -102,8 +102,8 @@ class SmtpEmailChannel:
         msg = EmailMessage()
         msg["From"], msg["To"] = self.from_addr, to
         # One line only: a newline in a header would let text add headers of its own.
-        msg["Subject"] = " ".join((subject or "TrailMate").split())
-        msg["Message-ID"] = make_msgid(domain="trailmate.invalid")
+        msg["Subject"] = " ".join((subject or "Kaeru").split())
+        msg["Message-ID"] = make_msgid(domain="kaeru.invalid")
         msg.set_content(text)
         try:
             with self.smtp_class(self.host, self.port, timeout=self.timeout) as smtp:

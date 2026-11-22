@@ -356,7 +356,10 @@ def main() -> None:
     )
     # Every announced closure, not only the next one (#88).
     write_closures(
-        OUT / "campground_closures.csv", closure_rows(nps_by_ridb_id, nps_meta)
+        OUT / "campground_closures.csv",
+        closure_rows(
+            nps_by_ridb_id, nps_meta, read_closures(OUT / "campground_closures.csv")
+        ),
     )
     print(
         f"Wrote {len(campgrounds)} campgrounds, {len(campsites)} campsites, "
@@ -506,25 +509,53 @@ CLOSURE_COLUMNS = [
 ]
 
 
-def closure_rows(nps_by_ridb_id: dict, nps_meta: dict) -> list[dict]:
-    """EVERY full closure NPS has announced for our campgrounds that has not ended yet.
+KEEP_ENDED_DAYS = 365  # an ended closure stays listed this long (#108)
+
+
+def read_closures(path) -> list[dict]:
+    """The closures file as it is now (before a rebuild), or [] if there is none."""
+    if not path.exists():
+        return []
+    with path.open(encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def closure_rows(
+    nps_by_ridb_id: dict, nps_meta: dict, previous: list[dict] | None = None
+) -> list[dict]:
+    """EVERY full closure NPS has announced for our campgrounds, including ones that ended in
+    the last year.
 
     campgrounds.csv `closed_from` / `closed_to` hold only the next one. NPS can list several (a
     3-day storm closure, then the winter season), and a reader that sees only the storm would
     think the campground is open in winter (Sahana, #88). `days` counts both end dates.
+
+    Ended closures stay for KEEP_ENDED_DAYS (#108): after a winter closure ends, NPS stops
+    listing it, and until the next winter is announced Intake would have nothing to say "next
+    winter is unknown" and would call December "open". So a closure that ended in the last
+    year is kept, from NPS if it still lists it, otherwise carried over from `previous` (the
+    file before this rebuild) with its original source and download time. A closure that had
+    NOT ended but is no longer listed was withdrawn by the park, so it is dropped.
     """
     rows = []
+    as_of_by_park = {
+        p: downloaded_on(m["fetched_at"]) for p, m in nps_meta.items() if m
+    }
     for fid, cg in CAMPGROUNDS.items():
         nps = nps_by_ridb_id.get(fid) or {}
         meta = nps_meta[cg["park_code"]]
-        as_of = downloaded_on(meta["fetched_at"])
+        as_of = as_of_by_park[cg["park_code"]]
         for block in nps.get("operatingHours") or []:
             for ex in block.get("exceptions") or []:
                 hours = ex.get("exceptionHours") or {}
                 if not (hours and all(v == "Closed" for v in hours.values())):
                     continue
                 start, end = ex.get("startDate"), ex.get("endDate")
-                if not start or (end and date.fromisoformat(end) < as_of):
+                if not start or (
+                    end
+                    and date.fromisoformat(end)
+                    < as_of - timedelta(days=KEEP_ENDED_DAYS)
+                ):
                     continue
                 rows.append(
                     {
@@ -544,7 +575,16 @@ def closure_rows(nps_by_ridb_id: dict, nps_meta: dict) -> list[dict]:
                         "fetched_at": meta["fetched_at"],
                     }
                 )
-    return sorted(rows, key=lambda r: (r["campground_id"], r["starts_on"]))
+    listed = {(int(r["campground_id"]), r["starts_on"]) for r in rows}
+    for old in previous or []:
+        cid, start, end = int(old["campground_id"]), old["starts_on"], old["ends_on"]
+        if (cid, start) in listed or not end:
+            continue  # still listed by NPS, or open-ended (never "ended")
+        as_of = as_of_by_park.get(old["park_code"])
+        ended = date.fromisoformat(end)
+        if as_of and as_of - timedelta(days=KEEP_ENDED_DAYS) <= ended < as_of:
+            rows.append({**old, "campground_id": cid})  # ended, NPS stopped listing it
+    return sorted(rows, key=lambda r: (int(r["campground_id"]), r["starts_on"]))
 
 
 def write_closures(path, rows: list[dict]) -> None:
