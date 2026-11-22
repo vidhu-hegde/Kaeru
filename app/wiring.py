@@ -6,6 +6,11 @@ Environment (see `.env.example`):
 - `INTERNAL_API_KEY`: the key for `/api/v1/internal/*`. Not set, and those endpoints are off.
 - `COOKIE_SECURE`: `true` (default). Set `false` only for plain-http local development.
 - `SCHEDULER`: `on` (default) runs the check-in, availability and daily housekeeping ticks; `off` for tests.
+- `MONITOR_REPLAY_DIR`: a folder of saved availability answers (`data/snapshots`). Set, and the
+  Availability Monitor replays them on a clock that moves one step per poll (`app/replay.py`).
+  Not set, and the Monitor is a stub. It never polls Recreation.gov (ADR 006).
+  `MONITOR_REPLAY_STEP_MINUTES` (default 5) is the step; `MONITOR_DEMO_CANCELLATION="SITE FIRST_NIGHT
+  DEPARTURE_DAY"` adds one made-up cancellation, labelled synthetic.
 
 - `AGENTS`: `real` (default) plugs in the real agents that exist; `stub` keeps every agent a stub
   from `orchestrator/stubs.py` (for a quick look with no data files).
@@ -73,12 +78,14 @@ class Runtime:
     channels: list[str] = field(
         default_factory=list
     )  # real alert channels: "sms", "email"
+    availability: str = "stub"  # "replay" (saved answers) or "stub"
 
     def status(self) -> dict[str, Any]:
         return {
             "stub_agents": self.stubs,
             "alerts_reach_people": bool(self.channels),  # a text or an email channel
             "alert_channels": self.channels,
+            "availability": self.availability,
             "storage": "postgres" if self.closers else "memory",
             "scheduler": self.scheduler is not None,
         }
@@ -89,6 +96,7 @@ class Built:
     agents: Any
     real: list[str]
     channels: list[str]
+    availability: str = "stub"
 
 
 def build_agents(
@@ -136,16 +144,31 @@ def build_agents(
             parts["conditions"] = ConditionsAgent()
             real.append("conditions")
 
-    notifier, channels = _notifier(env, users)
+    availability = "stub"
+    replay_dir = env.get("MONITOR_REPLAY_DIR")
+    if replay_dir:  # saved answers on a replay clock, never a live poll (ADR 006)
+        from .replay import ReplayMonitor, parse_cancellation
+
+        parts["monitor"] = ReplayMonitor(
+            Path(replay_dir),
+            step_minutes=float(env.get("MONITOR_REPLAY_STEP_MINUTES") or 5),
+            cancellation=parse_cancellation(env.get("MONITOR_DEMO_CANCELLATION", "")),
+        )
+        real.append("monitor")  # the real Monitor code, on saved answers
+        availability = "replay"
+
+    notifier, channels = _notifier(env, users, conn)
     if notifier is not None:
         parts["notifier"] = notifier
         real.append("notifier")
     checkin_notifier: Any = notifier if notifier is not None else ConsoleNotifier()
     parts["checkin"] = CheckInAdapter(CheckInMonitor(checkin_notifier, checkin_store))
-    return Built(make_stub_agents(**parts), real, channels)
+    return Built(make_stub_agents(**parts), real, channels, availability)
 
 
-def _notifier(env: Mapping[str, str], users: UserStore | None) -> tuple[Any, list[str]]:
+def _notifier(
+    env: Mapping[str, str], users: UserStore | None, conn: Any = None
+) -> tuple[Any, list[str]]:
     """The real Notifier when at least one channel is set up, else (None, [])."""
     from notifier.channels import SmtpEmailChannel, TwilioSmsChannel
     from notifier.errors import ChannelError
@@ -163,15 +186,23 @@ def _notifier(env: Mapping[str, str], users: UserStore | None) -> tuple[Any, lis
             continue  # not set up: that channel is simply not used
     if not channels:
         return None, []
-    from notifier.sent_log import SqliteSentLog
     from notifier.service import Notifier
     from orchestrator.directory import UserStoreDirectory
 
-    path = Path(env.get("NOTIFIER_LOG_PATH") or "data/notifier_sent.db")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    return Notifier(UserStoreDirectory(users), channels, SqliteSentLog(path)), list(
-        channels
-    )
+    log: Any
+    if (
+        conn is not None
+    ):  # "never alert twice" must survive a redeploy (no disk on the free plan)
+        from notifier.sent_log import PostgresSentLog
+
+        log = PostgresSentLog(conn)
+    else:
+        from notifier.sent_log import SqliteSentLog
+
+        path = Path(env.get("NOTIFIER_LOG_PATH") or "data/notifier_sent.db")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        log = SqliteSentLog(path)
+    return Notifier(UserStoreDirectory(users), channels, log), list(channels)
 
 
 def build_runtime(env: Mapping[str, str] | None = None) -> Runtime:
@@ -213,7 +244,14 @@ def build_runtime(env: Mapping[str, str] | None = None) -> Runtime:
     )
     scheduler = Scheduler(orch) if env.get("SCHEDULER", "on").lower() != "off" else None
     return Runtime(
-        orch, Auth(auth_store), settings, scheduler, stubs, closers, built.channels
+        orch,
+        Auth(auth_store),
+        settings,
+        scheduler,
+        stubs,
+        closers,
+        built.channels,
+        built.availability,
     )
 
 
