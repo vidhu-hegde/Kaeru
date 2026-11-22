@@ -1,7 +1,7 @@
 {
   "_meta": {
     "source": "https://ridb.recreation.gov/api/v1/facilities/234674",
-    "fetched_at": "2026-11-18 16:12 UTC",
+    "fetched_at": "2026-11-22 16:26 UTC",
     "park": "Acadia"
   },
   "data": {
@@ -42,13 +42,13 @@
         "FacilityStreetAddress1": "THE CAMPGROUND CANNOT PROCESS MAIL. IF  YOU NEED TO RECEIVE MAIL, IT'S BEST TO HAVE IT SENT TO \"GENERAL DELIVERY\" AT A NEARBY POST OFFICE.",
         "FacilityStreetAddress2": "",
         "FacilityStreetAddress3": "",
-        "LastUpdatedDate": "2026-07-22",
+        "LastUpdatedDate": "2026-11-20",
         "PostalCode": ""
       }
     ],
     "FacilityAccessibilityText": "",
     "FacilityAdaAccess": "N",
-    "FacilityDescription": "<h2>Overview</h2>\n<p><strong>For Seawall campsites, 90 percent of campsites are released six months in advance on the first of each month at 10 am EST. The remaining 10 percent are released at 10 am 14 days ahead of a desired arrival date on a rolling basis. For example, if you plan to arrive on May 24, you can make an online reservation starting at 10 am EST Dec 1 from the first release or starting at 10 am EST on May 10 from the second release. All campsite reservations must be made through recreation.gov.</strong></p>\n<ul>\n<li><strong>90% of campsites are available six months in advance, and released on a monthly basis as described above.</strong></li>\n<li><strong>10% of campsites are available at 10:00 a.m. EST. fourteen (14) days in advance of the desired reservation date.</strong></li>\n<li><strong>Visitors are able to make same day reservations if campsites are available.</strong></li>\n<li><strong>All reservations must be made through recreation.gov. Reservations cannot be made through the campground office or in-person.</strong></li>\n</ul>\n<h2>Recreation</h2>\n<p>From gentle walks along the rugged coastline, mountain hikes, tree lined carriage roads for biking and lakes for kayaking and canoeing, Acadia offers many opportunities to get outside and be active.<br><br><br>Park rangers at Acadia offer a variety of programs to suit every interest and activity level. Programs include walks, talks, hikes, narrated boat cruises, bike rides and more. Kids age 6-12 love Acadia's Junior Ranger Program.<br><br><br>A 27-mile, historic loop road system offers outstanding views of the park's ocean shoreline, coastal forests and mountain silhouettes.</p>\n<h2>Facilities</h2>\n<p>The majority of this family-oriented campground's sites are for small and large tents; some sites can accommodate RVs up to 35 ft. in length. Maneuvering RVs in the campground can be very difficult. Seawall Campground was not designed to accomodate large RVs and trailers. Please read campsite details and warnings carefully before reserving a site. Accommodations cannot be made for RVs or trailers that do not fit in reserved sites.<br> <br> <br>Flush toilets, running water and a dump station are provided, as are picnic tables and fire rings. Roads are paved. A picnic area is located on the shore across from the campground entrance.<br> <br> <br> <br><strong>***Fee shower facilities and camping supply stores are located 1 mile from the campground. There are no showers in the campground. The use of portable showers is prohibited.***</strong></p>\n<h2>Natural Features</h2>\n<p>Southwest Harbor is located on the west side of Mount Desert Island.  The west side of the Island is considered the \"quiet side\" of Mount Desert Island. All the sites at Seawall Campground are wooded and within a 10-minute walk to the ocean.  There are many beautiful and quiet hiking trails on this side of the Island, as well as Echo Lake, a wonderful lake for swimming, fishing, canoeing, kayaking and picnics. Acadia is comprised of a cluster of islands on the Atlantic coast of Maine.  Mountains, lakes, streams, wetlands, forests, meadows and beaches are all found within roughly 50,000 acres comprising Acadia.</p>\n\n<h2>Contact Info</h2>\nFor facility specific information, please call (207) 244-0069.\n<h2>Nearby Attractions</h2>\n<p>Acadia National Park is surrounded by scenic island harbors and quaint towns. Mount Desert Island, the Schoodic Peninsula, and Isle au Haut offer plenty of visitor services including restaurants, shops, museums, and tours. Please check with local Chambers of Commerce for more information.</p>\n<h2>Charges & Cancellations</h2>\n<p>In addition to the changes and cancellations outlined in the reservation rules above, a no-show refers to a camper who does not arrival at the campground and fails to cancel their reservation by check-out time on the day after their scheduled arrival.</p><ul><li><p>If you have not arrived by 10:00am EST the day after your scheduled arrival, your reservation will be canceled and incur a $20.00 service fee along with forfeiting the first night\u2019s camping fee.</p></li></ul><p><strong>\u00a0Early Departures</strong></p><p>If you choose to check out of your campsite early, you must notify us in person at the Campground Ranger Station before 10:00am EST to receive a refund for your remaining nights. If you check out after 10:00am EST, you will not receive a refund for that night.</p>",
+    "FacilityDescription": "<h2>Overview</h2>\n<p><strong>For Seawall campsites, 90 percent of campsites are released six months in advance on the first of each month at 10 am EST. The remaining 10 percent are released at 10 am 14 days ahead of a desired arrival date on a rolling basis. For example, if you plan to arrive on May 24, you can make an online reservation starting at 10 am EST Dec 1 from the first release or starting at 10 am EST on May 10 from the second release. All campsite reservations must be made through recreation.gov.</strong></p>\n<ul>\n<li><strong>90% of campsites are available six months in advance, and released on a monthly basis as described above.</strong></li>\n<li><strong>10% of campsites are available at 10:00 a.m. EST. fourteen (14) days in advance of the desired reservation date.</strong></li>\n<li><strong>Visitors are able to make same day reservations if campsites are available.</strong></li>\n<li><strong>All reservations must be made through recreation.gov. Reservations cannot be made through the campground office or in-person.</strong></li>\n</ul>\n<h2>Recreation</h2>\n<p>From gentle walks along the rugged coastline, mountain hikes, tree lined carriage roads for biking and lakes for kayaking and canoeing, Acadia offers many opportunities to get outside and be active.<br><br><br>Park rangers at Acadia offer a variety of programs to suit every interest and activity level. Programs include walks, talks, hikes, narrated boat cruises, bike rides and more. Kids age 6-12 love Acadia's Junior Ranger Program.<br><br><br>A 27-mile, historic loop road system offers outstanding views of the park's ocean shoreline, coastal forests and mountain silhouettes.</p>\n<h2>Facilities</h2>\n<p>The majority of this family-oriented campground's sites are for small and large tents; some sites can accommodate RVs up to 35 ft. in length. Maneuvering RVs in the campground can be very difficult. Seawall Campground was not designed to accomodate large RVs and trailers. Please read campsite details and warnings carefully before reserving a site. Accommodations cannot be made for RVs or trailers that do not fit in reserved sites.<br> <br> <br>Flush toilets, running water and a dump station are provided, as are picnic tables and fire rings. Roads are paved. A picnic area is located on the shore across from the campground entrance.<br> <br> <br> <br><strong>***Fee shower facilities and camping supply stores are located 1 mile from the campground. There are no showers in the campground. The use of portable showers is prohibited.***</strong></p>\n<h2>Natural Features</h2>\n<p>Southwest Harbor is located on the west side of Mount Desert Island.  The west side of the Island is considered the \"quiet side\" of Mount Desert Island. All the sites at Seawall Campground are wooded and within a 10-minute walk to the ocean.  There are many beautiful and quiet hiking trails on this side of the Island, as well as Echo Lake, a wonderful lake for swimming, fishing, canoeing, kayaking and picnics. Acadia is comprised of a cluster of islands on the Atlantic coast of Maine.  Mountains, lakes, streams, wetlands, forests, meadows and beaches are all found within roughly 50,000 acres comprising Acadia.</p>\n\n<h2>Nearby Attractions</h2>\n<p>Acadia National Park is surrounded by scenic island harbors and quaint towns. Mount Desert Island, the Schoodic Peninsula, and Isle au Haut offer plenty of visitor services including restaurants, shops, museums, and tours. Please check with local Chambers of Commerce for more information.</p>\n\n<h2>Contact Info</h2>\nFor facility specific information, please call (207) 244-0069.<h2>Charges & Cancellations</h2>\n<p>In addition to the changes and cancellations outlined in the reservation rules above, a no-show refers to a camper who does not arrival at the campground and fails to cancel their reservation by check-out time on the day after their scheduled arrival.</p><ul><li><p>If you have not arrived by 10:00am EST the day after your scheduled arrival, your reservation will be canceled and incur a $20.00 service fee along with forfeiting the first night\u2019s camping fee.</p></li></ul><p><strong>\u00a0Early Departures</strong></p><p>If you choose to check out of your campsite early, you must notify us in person at the Campground Ranger Station before 10:00am EST to receive a refund for your remaining nights. If you check out after 10:00am EST, you will not receive a refund for that night.</p>",
     "FacilityDirections": "<p>From Boston, take I-95 north to Augusta, Maine, then Route 3 east to Ellsworth and on to Mount Desert Island.<br><br><br>For an alternate route, continue on I-95 north to Bangor, Maine, then take Route 1A east to Ellsworth. In Ellsworth, take Route 3 to Mount Desert Island. At first traffic light on Mount Desert Island, bear right onto Route 102. Stay on 102 for approximately 11.5 miles. You will pass through Somesville and the town of Southwest Harbor. As you leave Southwest Harbor, keep right on Route 102 and travel through Bass Harbor. You will pass through Bass Harbor and keep left onto 102A. Campground approximately 2.4 miles. Campground entrance is on the left. Note: Detour in place.\u00a0</p>\n",
     "FacilityEmail": "",
     "FacilityID": "234674",
@@ -59,7 +59,7 @@
     "FacilityPhone": "207-244-3600 - F.A.Q.S = (GO.NPS.GOV/ACADIACAMPING)",
     "FacilityReservationURL": "",
     "FacilityTypeDescription": "Campground",
-    "FacilityUseFeeDescription": "<ul>\n<li>Park entrance fees are separate from campground fees. An entrance pass is required in the park and while staying in the campground. Acadia National Park charges the following entrance fees: $35 per vehicle, $30 per motorcycle, or $20 per pedestrian/cyclist. Visitors may purchase the Acadia National Park annual pass for $70. Buy your Acadia National Park pass online at <a href=\"https://www.recreation.gov/sitepass/74271\" rel=\"nofollow\">www.recreation.gov</a>.</li>\n</ul>\n",
+    "FacilityUseFeeDescription": "<ul><li><p>Park entrance fees are separate from campground fees. An entrance pass is required in the park and while staying in the campground. Acadia National Park charges the following entrance fees: $35 per vehicle, $30 per motorcycle, or $20 per pedestrian/cyclist. Visitors may purchase the Acadia National Park annual pass for $70. Buy your Acadia National Park pass online at <a href=\"https://www.recreation.gov/sitepass/74271\" rel=\"nofollow\">www.recreation.gov</a>.</p></li><li><p>Each non-US resident aged 16 and older visiting Acadia National Park must pay a $100 nonresident fee (in addition to the standard entrance fee), unless they are admitted with an Annual or America the Beautiful Pass. This includes nonresidents entering as part of a commercial tour group, commercial use authorization (CUA) group, or concessioner tour group.</p></li></ul>",
     "GEOJSON": {
       "COORDINATES": [
         -68.3027778,
@@ -69,6 +69,15 @@
     },
     "Keywords": "SEAWALL CAMPGROUND (ME),Sea wall,Seawoods,Acadia,Acadia National Park",
     "LINK": [
+      {
+        "Description": "Print Seawall Campground Map",
+        "EntityID": "234674",
+        "EntityLinkID": "r1scgleab6c070-9368-47a5-91e1-aa402d29f752",
+        "EntityType": "Facility",
+        "LinkType": "Other",
+        "Title": "Print Seawall Campground Map",
+        "URL": "https://cdn.recreation.gov/public/2022/05/29/15/24/234674_cac3a494-6c81-4296-9c21-7271e7493070.pdf"
+      },
       {
         "Description": "Maine State Tourism",
         "EntityID": "234674",
@@ -86,18 +95,9 @@
         "LinkType": "Other",
         "Title": "Maine State Road Conditions",
         "URL": "http://www.state.me.us/mdot"
-      },
-      {
-        "Description": "Print Seawall Campground Map",
-        "EntityID": "234674",
-        "EntityLinkID": "r1scgleab6c070-9368-47a5-91e1-aa402d29f752",
-        "EntityType": "Facility",
-        "LinkType": "Other",
-        "Title": "Print Seawall Campground Map",
-        "URL": "https://cdn.recreation.gov/public/2022/05/29/15/24/234674_cac3a494-6c81-4296-9c21-7271e7493070.pdf"
       }
     ],
-    "LastUpdatedDate": "2026-07-22",
+    "LastUpdatedDate": "2026-11-20",
     "LegacyFacilityID": "94719",
     "MEDIA": [
       {

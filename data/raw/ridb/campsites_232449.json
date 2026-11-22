@@ -1,7 +1,7 @@
 {
   "_meta": {
     "source": "https://ridb.recreation.gov/api/v1/facilities/232449/campsites",
-    "fetched_at": "2026-11-18 16:12 UTC",
+    "fetched_at": "2026-11-22 16:26 UTC",
     "park": "Yosemite"
   },
   "data": [
@@ -2322,10 +2322,6 @@
           "AttributeValue": "true"
         },
         {
-          "AttributeName": "Site Length",
-          "AttributeValue": "0"
-        },
-        {
           "AttributeName": "Driveway Length",
           "AttributeValue": "0"
         },
@@ -2342,24 +2338,36 @@
           "AttributeValue": "1"
         },
         {
-          "AttributeName": "Max Num of People",
-          "AttributeValue": "6"
-        },
-        {
-          "AttributeName": "Capacity/Size Rating",
-          "AttributeValue": "Single"
-        },
-        {
           "AttributeName": "Checkin Time",
           "AttributeValue": "12:00 PM"
+        },
+        {
+          "AttributeName": "Max Num of People",
+          "AttributeValue": "6"
         },
         {
           "AttributeName": "Campfire Allowed",
           "AttributeValue": "Yes"
         },
         {
+          "AttributeName": "Capacity/Size Rating",
+          "AttributeValue": "Single"
+        },
+        {
+          "AttributeName": "Driveway Surface",
+          "AttributeValue": "Paved"
+        },
+        {
+          "AttributeName": "Site Length",
+          "AttributeValue": "0"
+        },
+        {
           "AttributeName": "Shade",
           "AttributeValue": "Yes"
+        },
+        {
+          "AttributeName": "Driveway Entry",
+          "AttributeValue": "Back-in"
         },
         {
           "AttributeName": "Checkout Time",
@@ -2372,10 +2380,6 @@
         {
           "AttributeName": "Max Num of Vehicles",
           "AttributeValue": "2"
-        },
-        {
-          "AttributeName": "Driveway Entry",
-          "AttributeValue": "Back-In"
         },
         {
           "AttributeName": "Site Width",
@@ -2427,7 +2431,7 @@
         }
       ],
       "FacilityID": "232449",
-      "LastUpdatedDate": "2026-06-30",
+      "LastUpdatedDate": "2026-11-21",
       "Loop": "North Pines",
       "PERMITTEDEQUIPMENT": [
         {
@@ -2460,6 +2464,10 @@
         },
         {
           "EquipmentName": "CARAVAN/CAMPER VAN",
+          "MaxLength": 24
+        },
+        {
+          "EquipmentName": "VEHICLE",
           "MaxLength": 24
         }
       ],
@@ -3005,10 +3013,6 @@
           "AttributeValue": "12:00 PM"
         },
         {
-          "AttributeName": "Site Width",
-          "AttributeValue": "0"
-        },
-        {
           "AttributeName": "IS EQUIPMENT MANDATORY",
           "AttributeValue": "true"
         },
@@ -3045,6 +3049,42 @@
           "AttributeValue": "Yes"
         },
         {
+          "AttributeName": "Min Num of Vehicles",
+          "AttributeValue": ""
+        },
+        {
+          "AttributeName": "Tent Pad Width",
+          "AttributeValue": ""
+        },
+        {
+          "AttributeName": "Site Height/Overhead Clearance",
+          "AttributeValue": ""
+        },
+        {
+          "AttributeName": "Site Width",
+          "AttributeValue": "0"
+        },
+        {
+          "AttributeName": "Double Driveway",
+          "AttributeValue": ""
+        },
+        {
+          "AttributeName": "Tent Pad Length",
+          "AttributeValue": ""
+        },
+        {
+          "AttributeName": "Driveway Surface",
+          "AttributeValue": "Paved"
+        },
+        {
+          "AttributeName": "Max Num of Horses",
+          "AttributeValue": ""
+        },
+        {
+          "AttributeName": "Driveway Grade",
+          "AttributeValue": ""
+        },
+        {
           "AttributeName": "Capacity/Size Rating",
           "AttributeValue": "Single"
         },
@@ -3058,7 +3098,7 @@
         },
         {
           "AttributeName": "Driveway Entry",
-          "AttributeValue": "Back-In"
+          "AttributeValue": "Back-in"
         }
       ],
       "CampsiteAccessible": false,
@@ -3106,13 +3146,9 @@
         }
       ],
       "FacilityID": "232449",
-      "LastUpdatedDate": "2026-06-30",
+      "LastUpdatedDate": "2026-11-21",
       "Loop": "North Pines",
       "PERMITTEDEQUIPMENT": [
-        {
-          "EquipmentName": "SMALL TENT",
-          "MaxLength": 0
-        },
         {
           "EquipmentName": "Tent",
           "MaxLength": 0
@@ -3126,10 +3162,6 @@
           "MaxLength": 24
         },
         {
-          "EquipmentName": "LARGE TENT OVER 9X12`",
-          "MaxLength": 0
-        },
-        {
           "EquipmentName": "PICKUP CAMPER",
           "MaxLength": 35
         },
@@ -3138,12 +3170,20 @@
           "MaxLength": 24
         },
         {
-          "EquipmentName": "CARAVAN/CAMPER VAN",
+          "EquipmentName": "VEHICLE",
           "MaxLength": 35
         },
         {
           "EquipmentName": "FIFTH WHEEL",
           "MaxLength": 24
+        },
+        {
+          "EquipmentName": "LARGE TENT OVER 9X12`",
+          "MaxLength": 0
+        },
+        {
+          "EquipmentName": "CARAVAN/CAMPER VAN",
+          "MaxLength": 35
         }
       ],
       "TypeOfUse": "Overnight"
@@ -3576,68 +3616,8 @@
           "AttributeValue": "1"
         },
         {
-          "AttributeName": "Min Num of People",
-          "AttributeValue": "1"
-        },
-        {
-          "AttributeName": "Campfire Allowed",
-          "AttributeValue": "Yes"
-        },
-        {
-          "AttributeName": "Checkout Time",
-          "AttributeValue": "12:00 PM"
-        },
-        {
-          "AttributeName": "Pets Allowed",
-          "AttributeValue": "Yes"
-        },
-        {
-          "AttributeName": "Shade",
-          "AttributeValue": "Yes"
-        },
-        {
-          "AttributeName": "Max Num of People",
-          "AttributeValue": "6"
-        },
-        {
           "AttributeName": "Capacity/Size Rating",
           "AttributeValue": "Single"
-        },
-        {
-          "AttributeName": "Checkin Time",
-          "AttributeValue": "12:00 PM"
-        },
-        {
-          "AttributeName": "Site Length",
-          "AttributeValue": "0"
-        },
-        {
-          "AttributeName": "Double Driveway",
-          "AttributeValue": "Yes"
-        },
-        {
-          "AttributeName": "Driveway Surface",
-          "AttributeValue": "Paved"
-        },
-        {
-          "AttributeName": "Site Width",
-          "AttributeValue": "0"
-        },
-        {
-          "AttributeName": "IS EQUIPMENT MANDATORY",
-          "AttributeValue": "true"
-        },
-        {
-          "AttributeName": "Max Num of Vehicles",
-          "AttributeValue": "2"
-        },
-        {
-          "AttributeName": "Driveway Length",
-          "AttributeValue": "0"
-        },
-        {
-          "AttributeName": "Driveway Entry",
-          "AttributeValue": "Back-in"
         },
         {
           "AttributeName": "Accessible Occupant Message",
@@ -3650,6 +3630,70 @@
         {
           "AttributeName": "Placed on Map",
           "AttributeValue": "1"
+        },
+        {
+          "AttributeName": "Checkin Time",
+          "AttributeValue": "12:00 PM"
+        },
+        {
+          "AttributeName": "Checkout Time",
+          "AttributeValue": "12:00 PM"
+        },
+        {
+          "AttributeName": "Pets Allowed",
+          "AttributeValue": "Yes"
+        },
+        {
+          "AttributeName": "Campfire Allowed",
+          "AttributeValue": "Yes"
+        },
+        {
+          "AttributeName": "Max Num of People",
+          "AttributeValue": "6"
+        },
+        {
+          "AttributeName": "Min Num of People",
+          "AttributeValue": "1"
+        },
+        {
+          "AttributeName": "Shade",
+          "AttributeValue": "Yes"
+        },
+        {
+          "AttributeName": "Site Access",
+          "AttributeValue": "Drive-In"
+        },
+        {
+          "AttributeName": "Max Num of Vehicles",
+          "AttributeValue": "2"
+        },
+        {
+          "AttributeName": "Driveway Entry",
+          "AttributeValue": "Back-in"
+        },
+        {
+          "AttributeName": "Site Length",
+          "AttributeValue": "0"
+        },
+        {
+          "AttributeName": "Driveway Length",
+          "AttributeValue": "0"
+        },
+        {
+          "AttributeName": "Double Driveway",
+          "AttributeValue": "Yes"
+        },
+        {
+          "AttributeName": "Site Width",
+          "AttributeValue": "0"
+        },
+        {
+          "AttributeName": "Driveway Surface",
+          "AttributeValue": "Paved"
+        },
+        {
+          "AttributeName": "IS EQUIPMENT MANDATORY",
+          "AttributeValue": "true"
         },
         {
           "AttributeName": "Base Number of Vehicles",
@@ -3701,7 +3745,7 @@
         }
       ],
       "FacilityID": "232449",
-      "LastUpdatedDate": "2026-06-30",
+      "LastUpdatedDate": "2026-11-21",
       "Loop": "North Pines",
       "PERMITTEDEQUIPMENT": [
         {
@@ -3739,6 +3783,10 @@
         {
           "EquipmentName": "LARGE TENT OVER 9X12`",
           "MaxLength": 0
+        },
+        {
+          "EquipmentName": "VEHICLE",
+          "MaxLength": 35
         }
       ],
       "TypeOfUse": "Overnight"
@@ -4841,24 +4889,8 @@
           "AttributeValue": "1"
         },
         {
-          "AttributeName": "Accessible Occupant Message",
-          "AttributeValue": "Y"
-        },
-        {
-          "AttributeName": "Checkin Time",
-          "AttributeValue": "12:00 PM"
-        },
-        {
-          "AttributeName": "Min Num of People",
-          "AttributeValue": "1"
-        },
-        {
           "AttributeName": "Campfire Allowed",
           "AttributeValue": "Yes"
-        },
-        {
-          "AttributeName": "Max Num of Vehicles",
-          "AttributeValue": "2"
         },
         {
           "AttributeName": "Double Driveway",
@@ -4866,7 +4898,7 @@
         },
         {
           "AttributeName": "Driveway Entry",
-          "AttributeValue": "Back-In"
+          "AttributeValue": "Back-in"
         },
         {
           "AttributeName": "Site Length",
@@ -4885,12 +4917,28 @@
           "AttributeValue": "Y"
         },
         {
+          "AttributeName": "Max Vehicle Length",
+          "AttributeValue": "27"
+        },
+        {
+          "AttributeName": "Accessible Occupant Message",
+          "AttributeValue": "Y"
+        },
+        {
+          "AttributeName": "Checkin Time",
+          "AttributeValue": "12:00 PM"
+        },
+        {
+          "AttributeName": "Min Num of People",
+          "AttributeValue": "1"
+        },
+        {
           "AttributeName": "IS EQUIPMENT MANDATORY",
           "AttributeValue": "true"
         },
         {
-          "AttributeName": "Max Vehicle Length",
-          "AttributeValue": "27"
+          "AttributeName": "Max Num of Vehicles",
+          "AttributeValue": "2"
         },
         {
           "AttributeName": "Checkout Time",
@@ -4962,7 +5010,7 @@
         }
       ],
       "FacilityID": "232449",
-      "LastUpdatedDate": "2026-06-30",
+      "LastUpdatedDate": "2026-11-21",
       "Loop": "North Pines",
       "PERMITTEDEQUIPMENT": [
         {
@@ -4984,6 +5032,10 @@
         {
           "EquipmentName": "POP UP",
           "MaxLength": 20
+        },
+        {
+          "EquipmentName": "VEHICLE",
+          "MaxLength": 27
         },
         {
           "EquipmentName": "FIFTH WHEEL",
@@ -5011,32 +5063,12 @@
           "AttributeValue": "Y"
         },
         {
-          "AttributeName": "Campfire Allowed",
-          "AttributeValue": "Yes"
-        },
-        {
           "AttributeName": "Pets Allowed",
           "AttributeValue": "Yes"
         },
         {
-          "AttributeName": "Capacity/Size Rating",
-          "AttributeValue": "Single"
-        },
-        {
           "AttributeName": "Proximity to Water",
           "AttributeValue": "Riverfront"
-        },
-        {
-          "AttributeName": "Checkin Time",
-          "AttributeValue": "12:00 PM"
-        },
-        {
-          "AttributeName": "Min Num of People",
-          "AttributeValue": "1"
-        },
-        {
-          "AttributeName": "Checkout Time",
-          "AttributeValue": "12:00 PM"
         },
         {
           "AttributeName": "Max Num of People",
@@ -5047,28 +5079,8 @@
           "AttributeValue": "0"
         },
         {
-          "AttributeName": "Driveway Length",
-          "AttributeValue": "0"
-        },
-        {
-          "AttributeName": "Site Length",
-          "AttributeValue": "0"
-        },
-        {
-          "AttributeName": "IS EQUIPMENT MANDATORY",
-          "AttributeValue": "true"
-        },
-        {
-          "AttributeName": "Double Driveway",
-          "AttributeValue": "Yes"
-        },
-        {
-          "AttributeName": "Site Width",
-          "AttributeValue": "0"
-        },
-        {
-          "AttributeName": "Max Vehicle Length",
-          "AttributeValue": "35"
+          "AttributeName": "Driveway Entry",
+          "AttributeValue": "Back-in"
         },
         {
           "AttributeName": "Max Num of Vehicles",
@@ -5079,16 +5091,56 @@
           "AttributeValue": "Paved"
         },
         {
-          "AttributeName": "Driveway Entry",
-          "AttributeValue": "Back-In"
-        },
-        {
           "AttributeName": "Placed on Map",
           "AttributeValue": "1"
         },
         {
           "AttributeName": "Accessible Occupant Message",
           "AttributeValue": "Y"
+        },
+        {
+          "AttributeName": "Checkin Time",
+          "AttributeValue": "12:00 PM"
+        },
+        {
+          "AttributeName": "Min Num of People",
+          "AttributeValue": "1"
+        },
+        {
+          "AttributeName": "Campfire Allowed",
+          "AttributeValue": "Yes"
+        },
+        {
+          "AttributeName": "Capacity/Size Rating",
+          "AttributeValue": "Single"
+        },
+        {
+          "AttributeName": "Checkout Time",
+          "AttributeValue": "12:00 PM"
+        },
+        {
+          "AttributeName": "Driveway Length",
+          "AttributeValue": "0"
+        },
+        {
+          "AttributeName": "IS EQUIPMENT MANDATORY",
+          "AttributeValue": "true"
+        },
+        {
+          "AttributeName": "Site Length",
+          "AttributeValue": "0"
+        },
+        {
+          "AttributeName": "Site Width",
+          "AttributeValue": "0"
+        },
+        {
+          "AttributeName": "Double Driveway",
+          "AttributeValue": "Yes"
+        },
+        {
+          "AttributeName": "Max Vehicle Length",
+          "AttributeValue": "35"
         }
       ],
       "CampsiteAccessible": true,
@@ -5136,7 +5188,7 @@
         }
       ],
       "FacilityID": "232449",
-      "LastUpdatedDate": "2026-06-30",
+      "LastUpdatedDate": "2026-11-21",
       "Loop": "North Pines",
       "PERMITTEDEQUIPMENT": [
         {
@@ -5166,6 +5218,10 @@
         {
           "EquipmentName": "FIFTH WHEEL",
           "MaxLength": 24
+        },
+        {
+          "EquipmentName": "VEHICLE",
+          "MaxLength": 35
         }
       ],
       "TypeOfUse": "Overnight"
@@ -5742,20 +5798,20 @@
           "AttributeValue": "1"
         },
         {
-          "AttributeName": "Min Num of People",
-          "AttributeValue": "1"
+          "AttributeName": "Max Num of Vehicles",
+          "AttributeValue": "2"
         },
         {
-          "AttributeName": "Max Num of People",
-          "AttributeValue": "6"
+          "AttributeName": "Min Num of People",
+          "AttributeValue": "1"
         },
         {
           "AttributeName": "Capacity/Size Rating",
           "AttributeValue": "Single"
         },
         {
-          "AttributeName": "Driveway Surface",
-          "AttributeValue": "Paved"
+          "AttributeName": "Max Num of People",
+          "AttributeValue": "6"
         },
         {
           "AttributeName": "Double Driveway",
@@ -5766,20 +5822,20 @@
           "AttributeValue": "0"
         },
         {
-          "AttributeName": "Site Width",
-          "AttributeValue": "0"
-        },
-        {
-          "AttributeName": "Max Num of Vehicles",
-          "AttributeValue": "2"
-        },
-        {
           "AttributeName": "Driveway Length",
           "AttributeValue": "0"
         },
         {
+          "AttributeName": "Driveway Surface",
+          "AttributeValue": "Paved"
+        },
+        {
           "AttributeName": "Max Vehicle Length",
           "AttributeValue": "35"
+        },
+        {
+          "AttributeName": "Site Width",
+          "AttributeValue": "0"
         },
         {
           "AttributeName": "Checkin Time",
@@ -5803,7 +5859,7 @@
         },
         {
           "AttributeName": "Driveway Entry",
-          "AttributeValue": "Back-In"
+          "AttributeValue": "Back-in"
         },
         {
           "AttributeName": "IS EQUIPMENT MANDATORY",
@@ -5859,7 +5915,7 @@
         }
       ],
       "FacilityID": "232449",
-      "LastUpdatedDate": "2026-06-30",
+      "LastUpdatedDate": "2026-11-21",
       "Loop": "North Pines",
       "PERMITTEDEQUIPMENT": [
         {
@@ -5875,8 +5931,8 @@
           "MaxLength": 24
         },
         {
-          "EquipmentName": "SMALL TENT",
-          "MaxLength": 0
+          "EquipmentName": "VEHICLE",
+          "MaxLength": 35
         },
         {
           "EquipmentName": "PICKUP CAMPER",
@@ -6053,34 +6109,6 @@
           "AttributeValue": "1"
         },
         {
-          "AttributeName": "Base Number of People",
-          "AttributeValue": "1"
-        },
-        {
-          "AttributeName": "Min Num of People",
-          "AttributeValue": "1"
-        },
-        {
-          "AttributeName": "Shade",
-          "AttributeValue": "Yes"
-        },
-        {
-          "AttributeName": "Pets Allowed",
-          "AttributeValue": "Yes"
-        },
-        {
-          "AttributeName": "Site Width",
-          "AttributeValue": "0"
-        },
-        {
-          "AttributeName": "Max Vehicle Length",
-          "AttributeValue": "35"
-        },
-        {
-          "AttributeName": "Double Driveway",
-          "AttributeValue": "Yes"
-        },
-        {
           "AttributeName": "Driveway Length",
           "AttributeValue": "0"
         },
@@ -6099,6 +6127,34 @@
         {
           "AttributeName": "Driveway Entry",
           "AttributeValue": "Back-in"
+        },
+        {
+          "AttributeName": "Base Number of People",
+          "AttributeValue": "1"
+        },
+        {
+          "AttributeName": "Shade",
+          "AttributeValue": "Yes"
+        },
+        {
+          "AttributeName": "Min Num of People",
+          "AttributeValue": "1"
+        },
+        {
+          "AttributeName": "Pets Allowed",
+          "AttributeValue": "Yes"
+        },
+        {
+          "AttributeName": "Double Driveway",
+          "AttributeValue": "Yes"
+        },
+        {
+          "AttributeName": "Max Vehicle Length",
+          "AttributeValue": "35"
+        },
+        {
+          "AttributeName": "Site Width",
+          "AttributeValue": "0"
         },
         {
           "AttributeName": "Placed on Map",
@@ -6174,7 +6230,7 @@
         }
       ],
       "FacilityID": "232449",
-      "LastUpdatedDate": "2026-06-30",
+      "LastUpdatedDate": "2026-11-21",
       "Loop": "North Pines",
       "PERMITTEDEQUIPMENT": [
         {
@@ -6196,6 +6252,10 @@
         {
           "EquipmentName": "POP UP",
           "MaxLength": 24
+        },
+        {
+          "EquipmentName": "VEHICLE",
+          "MaxLength": 35
         },
         {
           "EquipmentName": "FIFTH WHEEL",
@@ -7186,6 +7246,14 @@
           "AttributeValue": "1"
         },
         {
+          "AttributeName": "Shade",
+          "AttributeValue": "Yes"
+        },
+        {
+          "AttributeName": "Campfire Allowed",
+          "AttributeValue": "Yes"
+        },
+        {
           "AttributeName": "Placed on Map",
           "AttributeValue": "1"
         },
@@ -7194,20 +7262,8 @@
           "AttributeValue": "1"
         },
         {
-          "AttributeName": "Checkout Time",
-          "AttributeValue": "12:00 PM"
-        },
-        {
           "AttributeName": "Pets Allowed",
           "AttributeValue": "Yes"
-        },
-        {
-          "AttributeName": "Shade",
-          "AttributeValue": "Yes"
-        },
-        {
-          "AttributeName": "Max Num of People",
-          "AttributeValue": "6"
         },
         {
           "AttributeName": "Capacity/Size Rating",
@@ -7218,40 +7274,48 @@
           "AttributeValue": "12:00 PM"
         },
         {
-          "AttributeName": "Campfire Allowed",
-          "AttributeValue": "Yes"
+          "AttributeName": "Checkout Time",
+          "AttributeValue": "12:00 PM"
         },
         {
-          "AttributeName": "Driveway Length",
-          "AttributeValue": "0"
-        },
-        {
-          "AttributeName": "Max Vehicle Length",
-          "AttributeValue": "35"
-        },
-        {
-          "AttributeName": "Max Num of Vehicles",
-          "AttributeValue": "2"
+          "AttributeName": "Max Num of People",
+          "AttributeValue": "6"
         },
         {
           "AttributeName": "Double Driveway",
           "AttributeValue": "Yes"
         },
         {
+          "AttributeName": "IS EQUIPMENT MANDATORY",
+          "AttributeValue": "true"
+        },
+        {
+          "AttributeName": "Driveway Length",
+          "AttributeValue": "0"
+        },
+        {
+          "AttributeName": "Max Num of Vehicles",
+          "AttributeValue": "2"
+        },
+        {
+          "AttributeName": "Site Length",
+          "AttributeValue": "0"
+        },
+        {
           "AttributeName": "Driveway Entry",
           "AttributeValue": "Back-in"
+        },
+        {
+          "AttributeName": "Max Vehicle Length",
+          "AttributeValue": "35"
         },
         {
           "AttributeName": "Site Width",
           "AttributeValue": "0"
         },
         {
-          "AttributeName": "IS EQUIPMENT MANDATORY",
-          "AttributeValue": "true"
-        },
-        {
-          "AttributeName": "Site Length",
-          "AttributeValue": "0"
+          "AttributeName": "Driveway Surface",
+          "AttributeValue": "Paved"
         }
       ],
       "CampsiteAccessible": false,
@@ -7299,7 +7363,7 @@
         }
       ],
       "FacilityID": "232449",
-      "LastUpdatedDate": "2026-06-30",
+      "LastUpdatedDate": "2026-11-21",
       "Loop": "North Pines",
       "PERMITTEDEQUIPMENT": [
         {
@@ -7319,10 +7383,6 @@
           "MaxLength": 0
         },
         {
-          "EquipmentName": "SMALL TENT",
-          "MaxLength": 0
-        },
-        {
           "EquipmentName": "CARAVAN/CAMPER VAN",
           "MaxLength": 35
         },
@@ -7337,6 +7397,10 @@
         {
           "EquipmentName": "Trailer",
           "MaxLength": 24
+        },
+        {
+          "EquipmentName": "VEHICLE",
+          "MaxLength": 35
         }
       ],
       "TypeOfUse": "Overnight"
@@ -7670,24 +7734,24 @@
           "AttributeValue": "Yes"
         },
         {
-          "AttributeName": "Driveway Length",
+          "AttributeName": "Site Width",
           "AttributeValue": "0"
-        },
-        {
-          "AttributeName": "Max Num of Vehicles",
-          "AttributeValue": "2"
-        },
-        {
-          "AttributeName": "Driveway Surface",
-          "AttributeValue": "Paved"
         },
         {
           "AttributeName": "Driveway Entry",
           "AttributeValue": "Back-In"
         },
         {
-          "AttributeName": "Site Width",
+          "AttributeName": "Driveway Length",
           "AttributeValue": "0"
+        },
+        {
+          "AttributeName": "Driveway Surface",
+          "AttributeValue": "Paved"
+        },
+        {
+          "AttributeName": "Max Num of Vehicles",
+          "AttributeValue": "2"
         },
         {
           "AttributeName": "IS EQUIPMENT MANDATORY",
@@ -7743,7 +7807,7 @@
         }
       ],
       "FacilityID": "232449",
-      "LastUpdatedDate": "2026-06-30",
+      "LastUpdatedDate": "2026-11-21",
       "Loop": "North Pines",
       "PERMITTEDEQUIPMENT": [
         {
@@ -7773,6 +7837,10 @@
         {
           "EquipmentName": "FIFTH WHEEL",
           "MaxLength": 24
+        },
+        {
+          "EquipmentName": "VEHICLE",
+          "MaxLength": 35
         }
       ],
       "TypeOfUse": "Overnight"
@@ -9040,10 +9108,6 @@
           "AttributeValue": "Yes"
         },
         {
-          "AttributeName": "Shade",
-          "AttributeValue": "Yes"
-        },
-        {
           "AttributeName": "Max Num of People",
           "AttributeValue": "6"
         },
@@ -9072,28 +9136,32 @@
           "AttributeValue": "0"
         },
         {
-          "AttributeName": "IS EQUIPMENT MANDATORY",
-          "AttributeValue": "true"
-        },
-        {
-          "AttributeName": "Site Length",
-          "AttributeValue": "0"
-        },
-        {
           "AttributeName": "Driveway Length",
           "AttributeValue": "0"
         },
         {
-          "AttributeName": "Max Vehicle Length",
-          "AttributeValue": "35"
+          "AttributeName": "Shade",
+          "AttributeValue": "Yes"
+        },
+        {
+          "AttributeName": "Driveway Surface",
+          "AttributeValue": "Paved"
+        },
+        {
+          "AttributeName": "IS EQUIPMENT MANDATORY",
+          "AttributeValue": "true"
         },
         {
           "AttributeName": "Max Num of Vehicles",
           "AttributeValue": "2"
         },
         {
-          "AttributeName": "Driveway Surface",
-          "AttributeValue": "Paved"
+          "AttributeName": "Max Vehicle Length",
+          "AttributeValue": "35"
+        },
+        {
+          "AttributeName": "Site Length",
+          "AttributeValue": "0"
         },
         {
           "AttributeName": "Base Number of People",
@@ -9149,7 +9217,7 @@
         }
       ],
       "FacilityID": "232449",
-      "LastUpdatedDate": "2026-06-30",
+      "LastUpdatedDate": "2026-11-21",
       "Loop": "North Pines",
       "PERMITTEDEQUIPMENT": [
         {
@@ -9183,6 +9251,10 @@
         {
           "EquipmentName": "CARAVAN/CAMPER VAN",
           "MaxLength": 35
+        },
+        {
+          "EquipmentName": "VEHICLE",
+          "MaxLength": 35
         }
       ],
       "TypeOfUse": "Overnight"
@@ -9200,6 +9272,58 @@
         {
           "AttributeName": "Pets Allowed",
           "AttributeValue": "Yes"
+        },
+        {
+          "AttributeName": "Shower/Bath Type",
+          "AttributeValue": ""
+        },
+        {
+          "AttributeName": "Electricity Hookup",
+          "AttributeValue": ""
+        },
+        {
+          "AttributeName": "Proximity to Water",
+          "AttributeValue": ""
+        },
+        {
+          "AttributeName": "Num of Rooms",
+          "AttributeValue": ""
+        },
+        {
+          "AttributeName": "Site Rating",
+          "AttributeValue": ""
+        },
+        {
+          "AttributeName": "Bed Type",
+          "AttributeValue": ""
+        },
+        {
+          "AttributeName": "Num of Beds",
+          "AttributeValue": ""
+        },
+        {
+          "AttributeName": "Location Rating",
+          "AttributeValue": ""
+        },
+        {
+          "AttributeName": "Num of Bedrooms",
+          "AttributeValue": ""
+        },
+        {
+          "AttributeName": "Water Hookup",
+          "AttributeValue": ""
+        },
+        {
+          "AttributeName": "Site Access",
+          "AttributeValue": ""
+        },
+        {
+          "AttributeName": "Condition Rating",
+          "AttributeValue": ""
+        },
+        {
+          "AttributeName": "Hike In Distance to Site",
+          "AttributeValue": ""
         },
         {
           "AttributeName": "Base Number of People",
@@ -9242,10 +9366,6 @@
           "AttributeValue": "Paved"
         },
         {
-          "AttributeName": "Driveway Entry",
-          "AttributeValue": "Back-In"
-        },
-        {
           "AttributeName": "Site Width",
           "AttributeValue": "0"
         },
@@ -9256,6 +9376,10 @@
         {
           "AttributeName": "Site Length",
           "AttributeValue": "0"
+        },
+        {
+          "AttributeName": "Driveway Entry",
+          "AttributeValue": "Back-in"
         },
         {
           "AttributeName": "Placed on Map",
@@ -9311,7 +9435,7 @@
         }
       ],
       "FacilityID": "232449",
-      "LastUpdatedDate": "2026-06-30",
+      "LastUpdatedDate": "2026-11-21",
       "Loop": "North Pines",
       "PERMITTEDEQUIPMENT": [
         {
@@ -9339,12 +9463,12 @@
           "MaxLength": 12
         },
         {
-          "EquipmentName": "FIFTH WHEEL",
-          "MaxLength": 12
+          "EquipmentName": "VEHICLE",
+          "MaxLength": 24
         },
         {
-          "EquipmentName": "LARGE TENT OVER 9X12`",
-          "MaxLength": 0
+          "EquipmentName": "FIFTH WHEEL",
+          "MaxLength": 12
         }
       ],
       "TypeOfUse": "Overnight"
@@ -9404,20 +9528,8 @@
           "AttributeValue": "35"
         },
         {
-          "AttributeName": "Site Width",
-          "AttributeValue": "0"
-        },
-        {
-          "AttributeName": "Max Num of Vehicles",
-          "AttributeValue": "2"
-        },
-        {
           "AttributeName": "Site Length",
           "AttributeValue": "0"
-        },
-        {
-          "AttributeName": "IS EQUIPMENT MANDATORY",
-          "AttributeValue": "true"
         },
         {
           "AttributeName": "Base Number of People",
@@ -9426,6 +9538,18 @@
         {
           "AttributeName": "Base Number of Vehicles",
           "AttributeValue": "1"
+        },
+        {
+          "AttributeName": "Site Width",
+          "AttributeValue": "0"
+        },
+        {
+          "AttributeName": "IS EQUIPMENT MANDATORY",
+          "AttributeValue": "true"
+        },
+        {
+          "AttributeName": "Max Num of Vehicles",
+          "AttributeValue": "2"
         }
       ],
       "CampsiteAccessible": false,
@@ -9473,7 +9597,7 @@
         }
       ],
       "FacilityID": "232449",
-      "LastUpdatedDate": "2026-10-14",
+      "LastUpdatedDate": "2026-11-21",
       "Loop": "North Pines",
       "PERMITTEDEQUIPMENT": [
         {
@@ -9483,10 +9607,6 @@
         {
           "EquipmentName": "CARAVAN/CAMPER VAN",
           "MaxLength": 35
-        },
-        {
-          "EquipmentName": "FIFTH WHEEL",
-          "MaxLength": 24
         },
         {
           "EquipmentName": "RV",
@@ -9503,6 +9623,10 @@
         {
           "EquipmentName": "SMALL TENT",
           "MaxLength": 0
+        },
+        {
+          "EquipmentName": "FIFTH WHEEL",
+          "MaxLength": 24
         }
       ],
       "TypeOfUse": "Overnight"
@@ -10044,7 +10168,19 @@
     {
       "ATTRIBUTES": [
         {
+          "AttributeName": "Checkout Time",
+          "AttributeValue": "12:00 PM"
+        },
+        {
+          "AttributeName": "Min Num of People",
+          "AttributeValue": "1"
+        },
+        {
           "AttributeName": "Shade",
+          "AttributeValue": "Yes"
+        },
+        {
+          "AttributeName": "Pets Allowed",
           "AttributeValue": "Yes"
         },
         {
@@ -10052,52 +10188,40 @@
           "AttributeValue": "Riverfront"
         },
         {
-          "AttributeName": "Checkout Time",
-          "AttributeValue": "12:00 PM"
-        },
-        {
-          "AttributeName": "Pets Allowed",
-          "AttributeValue": "Yes"
-        },
-        {
-          "AttributeName": "Min Num of People",
-          "AttributeValue": "1"
-        },
-        {
-          "AttributeName": "IS EQUIPMENT MANDATORY",
-          "AttributeValue": "true"
-        },
-        {
-          "AttributeName": "Double Driveway",
-          "AttributeValue": "Yes"
-        },
-        {
-          "AttributeName": "Driveway Surface",
-          "AttributeValue": "Paved"
+          "AttributeName": "Max Vehicle Length",
+          "AttributeValue": "35"
         },
         {
           "AttributeName": "Site Length",
           "AttributeValue": "0"
         },
         {
-          "AttributeName": "Max Vehicle Length",
-          "AttributeValue": "35"
-        },
-        {
           "AttributeName": "Driveway Length",
           "AttributeValue": "0"
         },
         {
-          "AttributeName": "Max Num of Vehicles",
-          "AttributeValue": "2"
+          "AttributeName": "IS EQUIPMENT MANDATORY",
+          "AttributeValue": "true"
         },
         {
-          "AttributeName": "Driveway Entry",
-          "AttributeValue": "Back-In"
+          "AttributeName": "Driveway Surface",
+          "AttributeValue": "Paved"
+        },
+        {
+          "AttributeName": "Double Driveway",
+          "AttributeValue": "Yes"
         },
         {
           "AttributeName": "Site Width",
           "AttributeValue": "0"
+        },
+        {
+          "AttributeName": "Driveway Entry",
+          "AttributeValue": "Back-in"
+        },
+        {
+          "AttributeName": "Max Num of Vehicles",
+          "AttributeValue": "2"
         },
         {
           "AttributeName": "Base Number of Vehicles",
@@ -10173,7 +10297,7 @@
         }
       ],
       "FacilityID": "232449",
-      "LastUpdatedDate": "2026-06-30",
+      "LastUpdatedDate": "2026-11-21",
       "Loop": "North Pines",
       "PERMITTEDEQUIPMENT": [
         {
@@ -10183,6 +10307,10 @@
         {
           "EquipmentName": "Trailer",
           "MaxLength": 24
+        },
+        {
+          "EquipmentName": "VEHICLE",
+          "MaxLength": 35
         },
         {
           "EquipmentName": "RV",
@@ -11194,34 +11322,6 @@
     {
       "ATTRIBUTES": [
         {
-          "AttributeName": "Base Number of People",
-          "AttributeValue": "1"
-        },
-        {
-          "AttributeName": "Base Number of Vehicles",
-          "AttributeValue": "1"
-        },
-        {
-          "AttributeName": "Placed on Map",
-          "AttributeValue": "1"
-        },
-        {
-          "AttributeName": "Checkout Time",
-          "AttributeValue": "12:00 PM"
-        },
-        {
-          "AttributeName": "Pets Allowed",
-          "AttributeValue": "Yes"
-        },
-        {
-          "AttributeName": "Shade",
-          "AttributeValue": "Yes"
-        },
-        {
-          "AttributeName": "Max Num of People",
-          "AttributeValue": "6"
-        },
-        {
           "AttributeName": "Capacity/Size Rating",
           "AttributeValue": "Single"
         },
@@ -11238,39 +11338,67 @@
           "AttributeValue": "Yes"
         },
         {
-          "AttributeName": "Max Num of Vehicles",
-          "AttributeValue": "2"
-        },
-        {
           "AttributeName": "Double Driveway",
           "AttributeValue": "Yes"
-        },
-        {
-          "AttributeName": "Driveway Length",
-          "AttributeValue": "0"
-        },
-        {
-          "AttributeName": "Driveway Entry",
-          "AttributeValue": "Back-in"
-        },
-        {
-          "AttributeName": "Site Length",
-          "AttributeValue": "0"
         },
         {
           "AttributeName": "IS EQUIPMENT MANDATORY",
           "AttributeValue": "true"
         },
         {
-          "AttributeName": "Max Vehicle Length",
-          "AttributeValue": "27"
+          "AttributeName": "Base Number of People",
+          "AttributeValue": "1"
+        },
+        {
+          "AttributeName": "Base Number of Vehicles",
+          "AttributeValue": "1"
+        },
+        {
+          "AttributeName": "Placed on Map",
+          "AttributeValue": "1"
+        },
+        {
+          "AttributeName": "Max Num of People",
+          "AttributeValue": "6"
+        },
+        {
+          "AttributeName": "Pets Allowed",
+          "AttributeValue": "Yes"
+        },
+        {
+          "AttributeName": "Shade",
+          "AttributeValue": "Yes"
+        },
+        {
+          "AttributeName": "Checkout Time",
+          "AttributeValue": "12:00 PM"
+        },
+        {
+          "AttributeName": "Site Width",
+          "AttributeValue": "0"
+        },
+        {
+          "AttributeName": "Max Num of Vehicles",
+          "AttributeValue": "2"
+        },
+        {
+          "AttributeName": "Site Length",
+          "AttributeValue": "0"
         },
         {
           "AttributeName": "Driveway Surface",
           "AttributeValue": "Paved"
         },
         {
-          "AttributeName": "Site Width",
+          "AttributeName": "Max Vehicle Length",
+          "AttributeValue": "27"
+        },
+        {
+          "AttributeName": "Driveway Entry",
+          "AttributeValue": "Back-in"
+        },
+        {
+          "AttributeName": "Driveway Length",
           "AttributeValue": "0"
         }
       ],
@@ -11319,7 +11447,7 @@
         }
       ],
       "FacilityID": "232449",
-      "LastUpdatedDate": "2026-06-30",
+      "LastUpdatedDate": "2026-11-21",
       "Loop": "North Pines",
       "PERMITTEDEQUIPMENT": [
         {
@@ -11339,6 +11467,10 @@
           "MaxLength": 27
         },
         {
+          "EquipmentName": "VEHICLE",
+          "MaxLength": 27
+        },
+        {
           "EquipmentName": "Trailer",
           "MaxLength": 18
         },
@@ -11352,51 +11484,63 @@
     {
       "ATTRIBUTES": [
         {
+          "AttributeName": "Capacity/Size Rating",
+          "AttributeValue": "Single"
+        },
+        {
           "AttributeName": "Pets Allowed",
           "AttributeValue": "Yes"
         },
         {
-          "AttributeName": "Min Num of People",
-          "AttributeValue": "1"
-        },
-        {
-          "AttributeName": "IS EQUIPMENT MANDATORY",
-          "AttributeValue": "true"
-        },
-        {
-          "AttributeName": "Site Length",
-          "AttributeValue": "0"
-        },
-        {
-          "AttributeName": "Capacity/Size Rating",
-          "AttributeValue": "Single"
+          "AttributeName": "Checkin Time",
+          "AttributeValue": "12:00 PM"
         },
         {
           "AttributeName": "Checkout Time",
           "AttributeValue": "12:00 PM"
         },
         {
-          "AttributeName": "Driveway Length",
-          "AttributeValue": "0"
+          "AttributeName": "Max Num of People",
+          "AttributeValue": "6"
         },
         {
-          "AttributeName": "Max Vehicle Length",
-          "AttributeValue": "35"
-        },
-        {
-          "AttributeName": "Max Num of Vehicles",
-          "AttributeValue": "2"
+          "AttributeName": "Min Num of People",
+          "AttributeValue": "1"
         },
         {
           "AttributeName": "Double Driveway",
           "AttributeValue": "Y"
         },
         {
-          "AttributeName": "Driveway Entry",
-          "AttributeValue": "Back-In"
+          "AttributeName": "Max Vehicle Length",
+          "AttributeValue": "35"
+        },
+        {
+          "AttributeName": "Driveway Surface",
+          "AttributeValue": "Paved"
+        },
+        {
+          "AttributeName": "Max Num of Vehicles",
+          "AttributeValue": "2"
+        },
+        {
+          "AttributeName": "IS EQUIPMENT MANDATORY",
+          "AttributeValue": "true"
         },
         {
           "AttributeName": "Site Width",
+          "AttributeValue": "0"
+        },
+        {
+          "AttributeName": "Site Length",
+          "AttributeValue": "0"
+        },
+        {
+          "AttributeName": "Driveway Entry",
+          "AttributeValue": "Back-in"
+        },
+        {
+          "AttributeName": "Driveway Length",
           "AttributeValue": "0"
         },
         {
@@ -11420,16 +11564,8 @@
           "AttributeValue": "Y"
         },
         {
-          "AttributeName": "Checkin Time",
-          "AttributeValue": "12:00 PM"
-        },
-        {
           "AttributeName": "Campfire Allowed",
           "AttributeValue": "Yes"
-        },
-        {
-          "AttributeName": "Max Num of People",
-          "AttributeValue": "6"
         }
       ],
       "CampsiteAccessible": true,
@@ -11477,7 +11613,7 @@
         }
       ],
       "FacilityID": "232449",
-      "LastUpdatedDate": "2026-06-30",
+      "LastUpdatedDate": "2026-11-21",
       "Loop": "North Pines",
       "PERMITTEDEQUIPMENT": [
         {
@@ -11502,6 +11638,10 @@
         },
         {
           "EquipmentName": "CARAVAN/CAMPER VAN",
+          "MaxLength": 35
+        },
+        {
+          "EquipmentName": "VEHICLE",
           "MaxLength": 35
         },
         {
@@ -12436,7 +12576,7 @@
         }
       ],
       "FacilityID": "232449",
-      "LastUpdatedDate": "2026-06-30",
+      "LastUpdatedDate": "2026-11-21",
       "Loop": "North Pines",
       "PERMITTEDEQUIPMENT": [
         {
@@ -12465,6 +12605,10 @@
         },
         {
           "EquipmentName": "PICKUP CAMPER",
+          "MaxLength": 40
+        },
+        {
+          "EquipmentName": "VEHICLE",
           "MaxLength": 40
         },
         {
@@ -13266,16 +13410,16 @@
           "AttributeValue": "Yes"
         },
         {
-          "AttributeName": "Driveway Entry",
-          "AttributeValue": "Back-In"
-        },
-        {
           "AttributeName": "Site Width",
           "AttributeValue": "0"
         },
         {
           "AttributeName": "IS EQUIPMENT MANDATORY",
           "AttributeValue": "true"
+        },
+        {
+          "AttributeName": "Driveway Entry",
+          "AttributeValue": "Back-in"
         },
         {
           "AttributeName": "Site Length",
@@ -13310,16 +13454,16 @@
           "AttributeValue": "1"
         },
         {
-          "AttributeName": "Max Num of People",
-          "AttributeValue": "6"
+          "AttributeName": "Checkin Time",
+          "AttributeValue": "12:00 PM"
         },
         {
           "AttributeName": "Capacity/Size Rating",
           "AttributeValue": "Single"
         },
         {
-          "AttributeName": "Checkin Time",
-          "AttributeValue": "12:00 PM"
+          "AttributeName": "Max Num of People",
+          "AttributeValue": "6"
         }
       ],
       "CampsiteAccessible": false,
@@ -13367,7 +13511,7 @@
         }
       ],
       "FacilityID": "232449",
-      "LastUpdatedDate": "2026-06-30",
+      "LastUpdatedDate": "2026-11-21",
       "Loop": "North Pines",
       "PERMITTEDEQUIPMENT": [
         {
@@ -13391,16 +13535,20 @@
           "MaxLength": 24
         },
         {
-          "EquipmentName": "CARAVAN/CAMPER VAN",
+          "EquipmentName": "VEHICLE",
           "MaxLength": 35
+        },
+        {
+          "EquipmentName": "FIFTH WHEEL",
+          "MaxLength": 24
         },
         {
           "EquipmentName": "SMALL TENT",
           "MaxLength": 0
         },
         {
-          "EquipmentName": "FIFTH WHEEL",
-          "MaxLength": 24
+          "EquipmentName": "CARAVAN/CAMPER VAN",
+          "MaxLength": 35
         }
       ],
       "TypeOfUse": "Overnight"

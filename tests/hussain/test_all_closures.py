@@ -4,7 +4,12 @@ from datetime import date
 from pathlib import Path
 
 import pytest
-from build_campground_tables import CLOSURE_COLUMNS, closure_rows, write_closures
+from build_campground_tables import (
+    CLOSURE_COLUMNS,
+    closure_rows,
+    read_closures,
+    write_closures,
+)
 from refresh_data import closures_section
 
 from tools import closures
@@ -35,7 +40,7 @@ def test_a_storm_closure_no_longer_hides_the_winter_season() -> None:
                         _closed("September Storm Closure", "2027-09-10", "2027-09-12"),
                         _closed(
                             "Last year", "2026-10-22", "2027-05-02"
-                        ),  # ended: left out
+                        ),  # ended in the last year: kept (#108)
                         {
                             "name": "Short hours",
                             "startDate": "2027-09-20",
@@ -49,6 +54,7 @@ def test_a_storm_closure_no_longer_hides_the_winter_season() -> None:
     }
     rows = closure_rows(nps, META)
     assert [(r["closure_name"], r["starts_on"], r["days"]) for r in rows] == [
+        ("Last year", "2026-10-22", 193),
         ("September Storm Closure", "2027-09-10", 3),
         ("Off Season", "2027-10-20", 195),
     ]
@@ -95,9 +101,19 @@ def test_conditions_sees_every_closure_on_the_day(
 
 
 def test_real_data_has_one_row_per_announced_closure() -> None:
-    upper = closures.campground_closures("yose", date(2026, 11, 19))
-    assert {c.name for c in upper} == {"Upper Pines", "North Pines"}
-    assert any(c.status.startswith("November Storm Closure") for c in upper)
+    # Whatever NPS lists this week: every row in the real file is a Closure on its first day.
+    # (Not pinned to dates, so a weekly refresh can't break it.)
+    rows = read_closures(closures.CAMPGROUND_CLOSURES_CSV)
+    assert rows, "the closures file is empty"
+    for r in rows:
+        on_start = closures.campground_closures(
+            r["park_code"], date.fromisoformat(r["starts_on"])
+        )
+        assert any(
+            c.campground_id == int(r["campground_id"])
+            and c.status.startswith(r["closure_name"])
+            for c in on_start
+        ), r
 
 
 def test_refresh_reports_announced_and_ended_closures() -> None:
@@ -123,3 +139,63 @@ def test_refresh_reports_announced_and_ended_closures() -> None:
     )
     assert "| Blackwoods 2026-10-22 | gone (ended or withdrawn) | Off Season |" in text
     assert closures_section(old, old) == ("", False)
+
+
+# ---------- ended closures stay for a year (#108) ----------
+
+NORTH_PINES_WINTER = {
+    "campground_id": "232449",
+    "name": "North Pines",
+    "park_code": "yose",
+    "closure_name": "Seasonal Winter Closure",
+    "starts_on": "2026-10-26",
+    "ends_on": "2027-04-21",
+    "days": "178",
+    "source_url": "nps yose (Nov 18, 2026)",
+    "fetched_at": "2026-11-18 16:12 UTC",
+}
+
+
+def _meta(day: str) -> dict:
+    return {
+        p: {"source": f"nps {p}", "fetched_at": f"{day} 08:00 UTC"}
+        for p in ("yose", "acad")
+    }
+
+
+def test_an_ended_winter_closure_is_carried_over_when_nps_drops_it() -> None:
+    # June 2027: the winter has ended and NPS no longer lists it, nothing new is announced.
+    rows = closure_rows({}, _meta("2027-06-01"), [NORTH_PINES_WINTER])
+    assert [(r["name"], r["starts_on"], r["ends_on"]) for r in rows] == [
+        ("North Pines", "2026-10-26", "2027-04-21")
+    ]
+    assert rows[0]["source_url"] == "nps yose (Nov 18, 2026)"  # its original provenance
+
+
+def test_closures_older_than_a_year_and_withdrawn_ones_are_dropped() -> None:
+    long_ago = closure_rows({}, _meta("2028-05-01"), [NORTH_PINES_WINTER])
+    assert long_ago == []  # ended more than 365 days before the download
+    future = {**NORTH_PINES_WINTER, "starts_on": "2027-10-26", "ends_on": "2028-04-21"}
+    assert closure_rows({}, _meta("2027-06-01"), [future]) == []  # not ended: withdrawn
+
+
+def test_intake_keeps_next_winter_unknown_after_the_season_ends() -> None:
+    # The gap from #108: with the ended winter kept, Dec 2027 is "unknown", never "open".
+    from dataclasses import fields
+
+    from agents.intake.data import Campground, campgrounds
+
+    if "closures" not in {f.name for f in fields(Campground)}:
+        pytest.skip("needs Sahana's #108 (Intake reads campground_closures.csv)")
+
+    np = campgrounds()[232449]
+    after = Campground(
+        **{
+            **np.__dict__,
+            "closed_from": None,
+            "closed_to": None,
+            "closures": ((date(2026, 10, 26), date(2027, 4, 21)),),
+        }
+    )
+    assert after.season_on(date(2027, 6, 1)) == "open"
+    assert after.season_on(date(2027, 12, 10)) == "unknown"

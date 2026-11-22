@@ -147,13 +147,14 @@ def _season_problems(ctx: Ctx, days: list[date]) -> tuple[list[str], list[str]]:
         seasons = {c.name: c.season_on(day) for c in chosen}
         if all(s == "closed" for s in seasons.values()):
             names = " and ".join(seasons)
-            if any(c.closed_to is None for c in chosen):
+            # From the closure that covers this day (any announced one, #94), not just the
+            # next one, following back-to-back closures.
+            reopens = [c.reopens_on(day) for c in chosen]
+            if any(r is None for r in reopens):
                 # A campground with no reopening date: never guess one.
                 when = "The park hasn't said when it reopens."
             else:
-                reopen = max(c.closed_to for c in chosen if c.closed_to) + timedelta(
-                    days=1
-                )
+                reopen = max(r for r in reopens if r is not None)
                 when = f"It reopens on {reopen:%b} {reopen.day}, {reopen.year}."
             errors.append(
                 f"{names} {'is' if len(seasons) == 1 else 'are'} closed on "
@@ -193,7 +194,7 @@ def _v_leave(value: Any, ctx: Ctx) -> str | None:
     if span < 1:
         raise AnswerError("Please pick a day after you arrive.")
     if span > MAX_NIGHTS:
-        raise AnswerError("TrailMate plans trips of up to 4 nights for now.")
+        raise AnswerError("Kaeru plans trips of up to 4 nights for now.")
     trip_nights = [arrive + timedelta(days=i) for i in range(span)]
     errors, warnings = _season_problems(ctx, trip_nights)
     if errors:
@@ -420,7 +421,7 @@ QUESTIONS: list[Spec] = [
         "choice",
         _c(
             ("yes", "Yes, I have a booking."),
-            ("no", "No, I want TrailMate to watch for an opening."),
+            ("no", "No, I want Kaeru to watch for an opening."),
         ),
     ),
     Spec(
