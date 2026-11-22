@@ -4,7 +4,12 @@ from datetime import date
 from pathlib import Path
 
 import pytest
-from build_campground_tables import CLOSURE_COLUMNS, closure_rows, write_closures
+from build_campground_tables import (
+    CLOSURE_COLUMNS,
+    closure_rows,
+    read_closures,
+    write_closures,
+)
 from refresh_data import closures_section
 
 from tools import closures
@@ -96,9 +101,19 @@ def test_conditions_sees_every_closure_on_the_day(
 
 
 def test_real_data_has_one_row_per_announced_closure() -> None:
-    upper = closures.campground_closures("yose", date(2026, 11, 19))
-    assert {c.name for c in upper} == {"Upper Pines", "North Pines"}
-    assert any(c.status.startswith("November Storm Closure") for c in upper)
+    # Whatever NPS lists this week: every row in the real file is a Closure on its first day.
+    # (Not pinned to dates, so a weekly refresh can't break it.)
+    rows = read_closures(closures.CAMPGROUND_CLOSURES_CSV)
+    assert rows, "the closures file is empty"
+    for r in rows:
+        on_start = closures.campground_closures(
+            r["park_code"], date.fromisoformat(r["starts_on"])
+        )
+        assert any(
+            c.campground_id == int(r["campground_id"])
+            and c.status.startswith(r["closure_name"])
+            for c in on_start
+        ), r
 
 
 def test_refresh_reports_announced_and_ended_closures() -> None:

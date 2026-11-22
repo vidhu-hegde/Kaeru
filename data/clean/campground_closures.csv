@@ -1,5 +1,6 @@
 campground_id,name,park_code,closure_name,starts_on,ends_on,days,source_url,fetched_at
 232447,Upper Pines,yose,November Storm Closure,2026-11-18,2026-11-20,3,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
-232449,North Pines,yose,Seasonal Winter Closure,2026-10-26,2027-04-21,178,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-18 16:12 UTC
-232508,Blackwoods,acad,Off Season,2026-10-22,2027-05-02,193,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
-234674,Seawall,acad,Off Season,2026-10-15,2027-05-21,219,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-18 16:12 UTC
+232447,Upper Pines,yose,November Storm Closure,2027-11-18,2027-11-20,3,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-22 16:26 UTC
+232449,North Pines,yose,Seasonal Winter Closure,2026-10-26,2027-04-21,178,https://developer.nps.gov/api/v1/campgrounds?parkCode=yose,2026-11-22 16:26 UTC
+232508,Blackwoods,acad,Off Season,2026-10-22,2027-05-02,193,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-22 16:26 UTC
+234674,Seawall,acad,Off Season,2026-10-15,2027-05-21,219,https://developer.nps.gov/api/v1/campgrounds?parkCode=acad,2026-11-22 16:26 UTC
