@@ -23,6 +23,11 @@ Kaeru runs on [Render](https://render.com) from `render.yaml` (a Render "Bluepri
 - The Availability Monitor replays saved answers (`MONITOR_REPLAY_DIR=data/snapshots`) with one
   demo cancellation (`MONITOR_DEMO_CANCELLATION`, set in `render.yaml`). It polls every 5
   minutes, so the campsite email can take up to about 10 minutes after a trip starts watching.
+  **The demo opening only fires once per start of the service:** the replay clock starts at boot,
+  and the made-up cancellation (site 100, Upper Pines) appears on the second poll. A trip that
+  starts watching after that sees the site as already free and gets no alert. So for the demo:
+  make the trip watch first, then restart the service (Render: **Manual Deploy > Restart
+  service**); the email comes about 10 minutes later.
 
 ## First deploy
 
