@@ -196,7 +196,12 @@ def create_app(
 
     def view(trip: Any) -> dict[str, Any]:
         """The TripView at the Orchestrator's own clock (whether a hike can start depends on it)."""
-        return trip_view(trip, orch.clock())
+        return trip_view(
+            trip,
+            orch.clock(),
+            contact_warnings=orch.contact_warnings(trip),
+            start_blocked=orch.email_blocks_start(trip),
+        )
 
     # ---- errors -------------------------------------------------------------------------
     @app.exception_handler(ApiError)

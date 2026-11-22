@@ -37,6 +37,7 @@ VIEW_KEYS = {
     "allowed_actions",
     "profile",
     "emergency_contacts",
+    "contact_warnings",
     "watch",
     "opening",
     "pending_confirmation",

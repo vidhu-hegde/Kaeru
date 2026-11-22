@@ -577,6 +577,8 @@ def plan_view(trip: dict[str, Any]) -> None:
     if contacts:
         names = ", ".join(plain(c.get("name", "")) for c in contacts)
         st.caption(f"If you're late back from a hike, we tell: {names}")
+        for warning in trip.get("contact_warnings") or []:
+            st.warning(plain(warning))
     else:
         st.warning(
             "Add an emergency contact in your profile before you start a hike. "

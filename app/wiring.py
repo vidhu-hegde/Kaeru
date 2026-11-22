@@ -237,7 +237,13 @@ def build_runtime(env: Mapping[str, str] | None = None) -> Runtime:
         for name in vars(built.agents)
         if name not in built.real and not name.startswith("_")
     ]
-    orch = Orchestrator(built.agents, users=users, **kwargs)
+    # Email is the only real channel: a contact with no email cannot be reached, so Start warns
+    # about it and refuses when no contact has one. With a text channel too, or none (alerts go
+    # to the log), Start does not check.
+    email_only = built.channels == ["email"]
+    orch = Orchestrator(
+        built.agents, users=users, require_contact_email=email_only, **kwargs
+    )
     settings = Settings(
         cookie_secure=env.get("COOKIE_SECURE", "true").lower() != "false",
         internal_key=env.get("INTERNAL_API_KEY") or None,
