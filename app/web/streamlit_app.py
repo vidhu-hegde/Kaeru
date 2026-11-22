@@ -682,12 +682,27 @@ def hike_view(trip: dict[str, Any]) -> None:
                 st.rerun()
 
 
+# The buttons say what happens next, not the status name ("Cancelled" read like it had
+# already happened). Keys are the statuses in orchestrator/escalation.py `resume_to`.
+ESCALATION_ACTIONS = {
+    "awaiting_confirmation": "Check the booking details myself",
+    "planning": "Try planning again",
+    "watching": "Keep watching for a campsite",
+    "cancelled": "Cancel this trip",
+}
+
+
 def escalation_view(trip: dict[str, Any]) -> None:
     esc = trip.get("escalation") or {}
     st.warning(plain(esc.get("message", "The app stopped and needs your decision.")))
     st.write("What would you like to do?")
     for choice in esc.get("resume_to", []):
-        if st.button(status_label(choice), key=f"esc_{choice}") and run(
+        if choice == "reading_email":
+            # Going back to "reading_email" runs nothing and offers no paste box, so the page
+            # would spin forever. Hidden until the Orchestrator lets the user paste again there.
+            continue
+        label = ESCALATION_ACTIONS.get(choice, status_label(choice))
+        if st.button(label, key=f"esc_{choice}") and run(
             api().resolve, trip["trip_id"], choice
         ):
             st.rerun()

@@ -275,6 +275,25 @@ def test_profile_saves_a_long_recent_hike():
     assert prof["recent_climb_ft"] == 15000
 
 
+def test_escalation_buttons_say_what_happens_next():
+    """After an email that isn't a booking, the buttons are actions, not status names, and
+    "reading_email" (which would spin forever) is not offered."""
+    orch, app = make_api()
+    c = signed_up(app)
+    tid = c.new_trip()["trip_id"]
+    c.send_message(tid, "Upper Pines in early December")
+    from orchestrator.escalation import EscalationReason
+
+    trip = orch.get(tid)  # what a booking email the Reader can't trust leads to
+    orch._escalate(trip, EscalationReason.FIELD_INVALID, from_status=trip.status)
+    at = page(c, page="trip", trip_id=tid)
+    assert not at.exception
+    labels = [b.label for b in at.button]
+    assert "Check the booking details myself" in labels
+    assert "Cancel this trip" in labels
+    assert "Reading your booking email" not in labels and "Cancelled" not in labels
+
+
 def test_trips_profile_and_trip_pages_render():
     orch, app = make_api()
     c = signed_up(app)
