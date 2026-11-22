@@ -262,9 +262,14 @@ def intake_view(trip: dict[str, Any]) -> None:
     intake = st.session_state[key]
 
     with st.chat_message("assistant", avatar=":material/forest:"):
-        st.markdown(plain(intake["reply"].strip()).replace("\n", "  \n"))
+        reply = intake["reply"].strip()
+        st.markdown(plain(reply).replace("\n", "  \n"))
+        # Intake keeps a trip's warnings (like a stay limit) for every later question. Skip one
+        # the reply already says, and show the rest as a small note, not a yellow box that
+        # reads as part of the current question.
         for w in intake.get("warnings", []):
-            st.warning(w)
+            if w.strip() not in reply:
+                st.caption(f":material/info: {plain(w)}")
 
     q = intake.get("question")
     if not q:
