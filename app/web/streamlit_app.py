@@ -776,10 +776,9 @@ def profile_page() -> None:
                 typed_phone = phone.strip()
                 if typed_phone and us_phone(typed_phone) is None:
                     bad_phones.append(f"Contact {i + 1}")
-                # The server needs a way to reach each contact; without this check it only
-                # answered "Please check: your input".
-                has_saved = old.get("phone") or old.get("email")
-                if c_name.strip() and not (typed_phone or email.strip() or has_saved):
+                # Email is our only live alert channel (#84), so each contact needs one. Without
+                # this check the server only answered "Please check: your input".
+                if c_name.strip() and not (email.strip() or old.get("email")):
                     unreachable.append(f"Contact {i + 1}")
                 if c_name.strip():
                     new_contacts.append(
@@ -807,8 +806,8 @@ def profile_page() -> None:
             )
         elif saved and unreachable:
             st.error(
-                f"{', '.join(unreachable)}: please add a mobile number or an email, "
-                "so we can reach them if you're late back."
+                f"{', '.join(unreachable)}: please add an email. "
+                "That's how we reach them if you're late back."
             )
         elif saved:
             body = {

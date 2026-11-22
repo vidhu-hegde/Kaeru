@@ -37,9 +37,15 @@ services:
         value: live
       - key: INTERNAL_API_KEY
         generateValue: true
-      # A redeploy forgets this file on the free plan (no disk). Fine for the demo.
-      - key: NOTIFIER_LOG_PATH
-        value: data/notifier_sent.db
+      # The Availability Monitor replays saved Recreation.gov answers (app/replay.py, #104), with
+      # one demo cancellation: campsite 100, first night Nov 24, leaving Nov 26. Without these the
+      # Monitor is a stub and no campsite alert is sent.
+      - key: MONITOR_REPLAY_DIR
+        value: data/snapshots
+      - key: MONITOR_DEMO_CANCELLATION
+        value: "100 2026-11-24 2026-11-26"
+      # The Notifier's sent log lives in Postgres when DATABASE_URL is set (#104), so it survives
+      # a redeploy; NOTIFIER_LOG_PATH is not needed.
       # Secrets: Render asks for these when the Blueprint is made. NPS_API_KEY is required while
       # CONDITIONS_SOURCE is live; see docs/DEPLOY.md step 4 for the rest.
       # Never put a real value in this file.

@@ -260,12 +260,13 @@ def test_profile_saves_a_long_recent_hike():
     at.text_input[1].input("Jordan Test")  # emergency contact 1, fake data
     at.button[0].click().run()  # the form's Save button
     assert not at.exception
-    # A contact with only a name gets a clear message instead of "Please check: your input"
-    assert any(
-        "Contact 1: please add a mobile number or an email" in e.value for e in at.error
-    )
+    # A contact with no email gets a clear message instead of "Please check: your input"
+    # A fake 555 number only: email is the alert channel, so Save asks for one
+    at.text_input[2].input("607 555 0123")
+    at.button[0].click().run()
+    assert any("Contact 1: please add an email" in e.value for e in at.error)
     assert c.profile()["profile"] is None
-    at.text_input[2].input("607 555 0123")  # fake 555 number
+    at.text_input[3].input("jordan.test@example.com")
     at.button[0].click().run()
     assert not at.exception
     assert not at.error

@@ -16,8 +16,14 @@ Kaeru runs on [Render](https://render.com) from `render.yaml` (a Render "Bluepri
   timer, open the service in Render, go to **Settings > Instance Type**, and pick **Starter**
   (about $7 a month).
 - The free database expires 30 days after it is made. That is after the Dec 3 deadline.
-- There is no disk, so the Notifier's sent-alert log (`NOTIFIER_LOG_PATH`) starts empty after a
-  redeploy. Fine for the demo. With a paid plan, add a disk and point `NOTIFIER_LOG_PATH` at it.
+- There is no disk, but nothing needs one: the Notifier's sent-alert log lives in Postgres when
+  `DATABASE_URL` is set (#104), so it survives a redeploy.
+- Free web services can't send email (Render blocks outgoing ports 25, 465 and 587). Starter
+  fixes that and the sleeping timer, so the team may pick Starter for the demo. Send one test
+  email from the deployed service before relying on it.
+- The Availability Monitor replays saved answers (`MONITOR_REPLAY_DIR=data/snapshots`) with one
+  demo cancellation (`MONITOR_DEMO_CANCELLATION`, set in `render.yaml`). It polls every 5
+  minutes, so the campsite email can take up to about 10 minutes after a trip starts watching.
 
 ## First deploy
 
