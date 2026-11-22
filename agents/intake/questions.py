@@ -194,7 +194,7 @@ def _v_leave(value: Any, ctx: Ctx) -> str | None:
     if span < 1:
         raise AnswerError("Please pick a day after you arrive.")
     if span > MAX_NIGHTS:
-        raise AnswerError("TrailMate plans trips of up to 4 nights for now.")
+        raise AnswerError("Kaeru plans trips of up to 4 nights for now.")
     trip_nights = [arrive + timedelta(days=i) for i in range(span)]
     errors, warnings = _season_problems(ctx, trip_nights)
     if errors:
@@ -421,7 +421,7 @@ QUESTIONS: list[Spec] = [
         "choice",
         _c(
             ("yes", "Yes, I have a booking."),
-            ("no", "No, I want TrailMate to watch for an opening."),
+            ("no", "No, I want Kaeru to watch for an opening."),
         ),
     ),
     Spec(

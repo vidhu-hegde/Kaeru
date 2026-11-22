@@ -59,6 +59,9 @@ from app.web.format import (
 )
 
 API_URL = os.environ.get("API_URL", "http://localhost:8000")
+# Profile form limits (miles and feet climbed on the longest recent hike).
+MAX_MILES = 100.0
+MAX_CLIMB_FT = 30000
 
 
 def now() -> datetime:
@@ -259,9 +262,14 @@ def intake_view(trip: dict[str, Any]) -> None:
     intake = st.session_state[key]
 
     with st.chat_message("assistant", avatar=":material/forest:"):
-        st.markdown(plain(intake["reply"].strip()).replace("\n", "  \n"))
+        reply = intake["reply"].strip()
+        st.markdown(plain(reply).replace("\n", "  \n"))
+        # Intake keeps a trip's warnings (like a stay limit) for every later question. Skip one
+        # the reply already says, and show the rest as a small note, not a yellow box that
+        # reads as part of the current question.
         for w in intake.get("warnings", []):
-            st.warning(w)
+            if w.strip() not in reply:
+                st.caption(f":material/info: {plain(w)}")
 
     q = intake.get("question")
     if not q:
@@ -674,12 +682,27 @@ def hike_view(trip: dict[str, Any]) -> None:
                 st.rerun()
 
 
+# The buttons say what happens next, not the status name ("Cancelled" read like it had
+# already happened). Keys are the statuses in orchestrator/escalation.py `resume_to`.
+ESCALATION_ACTIONS = {
+    "awaiting_confirmation": "Check the booking details myself",
+    "planning": "Try planning again",
+    "watching": "Keep watching for a campsite",
+    "cancelled": "Cancel this trip",
+}
+
+
 def escalation_view(trip: dict[str, Any]) -> None:
     esc = trip.get("escalation") or {}
     st.warning(plain(esc.get("message", "The app stopped and needs your decision.")))
     st.write("What would you like to do?")
     for choice in esc.get("resume_to", []):
-        if st.button(status_label(choice), key=f"esc_{choice}") and run(
+        if choice == "reading_email":
+            # Going back to "reading_email" runs nothing and offers no paste box, so the page
+            # would spin forever. Hidden until the Orchestrator lets the user paste again there.
+            continue
+        label = ESCALATION_ACTIONS.get(choice, status_label(choice))
+        if st.button(label, key=f"esc_{choice}") and run(
             api().resolve, trip["trip_id"], choice
         ):
             st.rerun()
@@ -716,18 +739,21 @@ def profile_page() -> None:
             else 1,
             format_func=FITNESS.get,
         )
+        # Generous limits so real hikes (even a 50-mile ultra with 15,000 ft of climbing) save.
+        # The range is in the label: on a phone Streamlit's "too big" warning is only a red
+        # box with no text, so people can't tell why Save didn't keep their number.
         miles = st.number_input(
-            "Longest hike in the last 6 months (miles)",
+            f"Longest hike in the last 6 months (miles, 0 to {MAX_MILES:g})",
             min_value=0.0,
-            max_value=40.0,
-            value=float(prof.get("recent_longest_miles") or 0.0),
+            max_value=MAX_MILES,
+            value=min(float(prof.get("recent_longest_miles") or 0.0), MAX_MILES),
             step=0.5,
         )
         climb = st.number_input(
-            "Biggest climb on it (feet)",
+            f"Biggest climb on it (feet, 0 to {MAX_CLIMB_FT:,})",
             min_value=0,
-            max_value=10000,
-            value=int(prof.get("recent_climb_ft") or 0),
+            max_value=MAX_CLIMB_FT,
+            value=min(int(prof.get("recent_climb_ft") or 0), MAX_CLIMB_FT),
             step=100,
         )
 
@@ -738,6 +764,7 @@ def profile_page() -> None:
         )
         new_contacts = []
         bad_phones: list[str] = []
+        unreachable: list[str] = []
         rel_keys = list(RELATIONSHIPS)
         for i in range(2):
             old = emergency[i] if i < len(emergency) else {}
@@ -769,6 +796,10 @@ def profile_page() -> None:
                 typed_phone = phone.strip()
                 if typed_phone and us_phone(typed_phone) is None:
                     bad_phones.append(f"Contact {i + 1}")
+                # Email is our only live alert channel (#84), so each contact needs one. Without
+                # this check the server only answered "Please check: your input".
+                if c_name.strip() and not (email.strip() or old.get("email")):
+                    unreachable.append(f"Contact {i + 1}")
                 if c_name.strip():
                     new_contacts.append(
                         {
@@ -792,6 +823,11 @@ def profile_page() -> None:
             st.error(
                 f"{', '.join(bad_phones)}: that doesn't look like a US mobile number. "
                 "Please type 10 digits, like 607 555 0123."
+            )
+        elif saved and unreachable:
+            st.error(
+                f"{', '.join(unreachable)}: please add an email. "
+                "That's how we reach them if you're late back."
             )
         elif saved:
             body = {

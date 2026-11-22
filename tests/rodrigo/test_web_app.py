@@ -247,6 +247,53 @@ def test_sign_in_page_shows_when_signed_out():
     assert shows(at, 'alt="Kaeru"')
 
 
+def test_profile_saves_a_long_recent_hike():
+    """A 50-mile hike with 15,000 ft of climbing used to be over the form's limits (40 mi,
+    10,000 ft), so on a phone the boxes just turned red and Save kept the old numbers."""
+    _, app = make_api()
+    c = signed_up(app, email="alex.test@example.com")
+    at = page(c, page="profile")
+    miles, climb = at.number_input[0], at.number_input[1]
+    assert "0 to 100" in miles.label and "0 to 30,000" in climb.label
+    miles.set_value(50.0)
+    climb.set_value(15000)
+    at.text_input[1].input("Jordan Test")  # emergency contact 1, fake data
+    at.button[0].click().run()  # the form's Save button
+    assert not at.exception
+    # A contact with no email gets a clear message instead of "Please check: your input"
+    # A fake 555 number only: email is the alert channel, so Save asks for one
+    at.text_input[2].input("607 555 0123")
+    at.button[0].click().run()
+    assert any("Contact 1: please add an email" in e.value for e in at.error)
+    assert c.profile()["profile"] is None
+    at.text_input[3].input("jordan.test@example.com")
+    at.button[0].click().run()
+    assert not at.exception
+    assert not at.error
+    prof = c.profile()["profile"]
+    assert prof["recent_longest_miles"] == 50
+    assert prof["recent_climb_ft"] == 15000
+
+
+def test_escalation_buttons_say_what_happens_next():
+    """After an email that isn't a booking, the buttons are actions, not status names, and
+    "reading_email" (which would spin forever) is not offered."""
+    orch, app = make_api()
+    c = signed_up(app)
+    tid = c.new_trip()["trip_id"]
+    c.send_message(tid, "Upper Pines in early December")
+    from orchestrator.escalation import EscalationReason
+
+    trip = orch.get(tid)  # what a booking email the Reader can't trust leads to
+    orch._escalate(trip, EscalationReason.FIELD_INVALID, from_status=trip.status)
+    at = page(c, page="trip", trip_id=tid)
+    assert not at.exception
+    labels = [b.label for b in at.button]
+    assert "Check the booking details myself" in labels
+    assert "Cancel this trip" in labels
+    assert "Reading your booking email" not in labels and "Cancelled" not in labels
+
+
 def test_trips_profile_and_trip_pages_render():
     orch, app = make_api()
     c = signed_up(app)
