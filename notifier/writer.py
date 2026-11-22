@@ -30,7 +30,7 @@ _LINK = re.compile(
     r"https?://|www\.|\b[\w-]+\.(com|org|net|gov|io|co|app)\b", re.IGNORECASE
 )
 _BOOKED = re.compile(
-    r"\b(we|trailmate)\b[^.!?]*\b(booked|reserved|paid|secured)\b"
+    r"\b(we|kaeru|trailmate)\b[^.!?]*\b(booked|reserved|paid|secured)\b"
     r"|\b(booked|reserved|secured)\s+(it|this|that)\b[^.!?]*\bfor you\b",
     re.IGNORECASE,
 )
@@ -86,7 +86,7 @@ class Writer(Protocol):
 class TemplateWriter:
     def write(self, opening: Opening, nickname: str) -> str:
         return (
-            f"TrailMate: {campground_name(opening)} site {opening.site_name} is open "
+            f"Kaeru: {campground_name(opening)} site {opening.site_name} is open "
             f"{day_text(opening.start_date)} to {day_text(opening.end_date)} "
             f"({nights_text(opening.nights)}). Your watch: {nickname}."
         )
