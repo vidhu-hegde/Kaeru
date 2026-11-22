@@ -19,6 +19,7 @@ Orchestrator would get). Nothing is written to `data/snapshots/` and nothing is 
 | `seen.py` | What was already reported (memory or JSON file, survives a restart) |
 | `schedule.py` | Poll every N minutes on a clock we control; skips missed ticks; stops on a block |
 | `inject.py` | Make a labelled synthetic cancellation from a real snapshot |
+| `replay_check.py` | The "Availability replay" row of `python -m eval.run_all`: 20 made-up cancellations on the real saved answers, each must alert exactly once (`python -m monitor.replay_check`) |
 | `source.py`, `repository.py`, `snapshot.py` | The saved answers (Phase 3) |
 | `adapter.py` | Fits the Monitor to the Orchestrator's port and turns our block into theirs |
 | `campsites.py` | Site facts for the filters, from `data/clean/campsites.csv` |

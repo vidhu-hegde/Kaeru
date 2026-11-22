@@ -292,7 +292,13 @@ def availability_replay() -> SuiteResult:
     waiting = not_ready("monitor", "Availability Monitor, Francesca")
     if waiting:
         return waiting
-    return SuiteResult(NOT_READY, detail="add a replay check once snapshots exist")
+    from monitor.replay_check import run
+
+    check = run()
+    if check.passed:
+        return SuiteResult(PASS, check.summary())
+    problems = (*check.missed, *check.doubled, *check.false_alarms)
+    return SuiteResult(FAIL, check.summary(), "a missed or double alert", problems[:10])
 
 
 def tools_data() -> SuiteResult:
