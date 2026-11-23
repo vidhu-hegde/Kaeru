@@ -18,6 +18,7 @@ enforces in code, not in prompts:
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable, Mapping
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
@@ -37,6 +38,20 @@ from .events import make_event
 from .models import PARK_OF, PendingConfirmation
 from .state import PlanningState
 from .status import TripStatus, assert_transition
+
+log = logging.getLogger("kaeru.graph")
+
+
+def _log_crash(state: Any, err: Exception) -> None:
+    """Put the crash in the server log (Render Logs). The user only sees "Something went
+    wrong", so without this nobody can tell which agent broke or why."""
+    log.warning(
+        "agent crashed on trip %s: %s",
+        state.get("trip_id"),
+        type(err).__name__,
+        exc_info=err,
+    )
+
 
 S = TripStatus
 Clock = Callable[[], datetime]
@@ -128,6 +143,7 @@ class PlanningGraph:
         try:
             result = self.agents.reader.read(state["trip_id"], state["email_text"], now)
         except Exception as err:  # noqa: BLE001 - any agent crash becomes an escalation
+            _log_crash(state, err)
             return self._escalate(
                 state,
                 EscalationReason.AGENT_ERROR,
@@ -307,6 +323,7 @@ class PlanningGraph:
                 state, EscalationReason.STALE_DATA, {"source": str(err)[:80]}
             )
         except Exception as err:  # noqa: BLE001 - any agent crash becomes an escalation
+            _log_crash(state, err)
             return self._escalate(
                 state,
                 EscalationReason.AGENT_ERROR,
@@ -330,6 +347,7 @@ class PlanningGraph:
         except Exception as err:  # noqa: BLE001 - any agent crash becomes an escalation
             if is_no_safe_hikes(err):  # an answer for the user, not a crash
                 return self._escalate(state, EscalationReason.NO_SAFE_HIKES)
+            _log_crash(state, err)
             return self._escalate(
                 state,
                 EscalationReason.AGENT_ERROR,
@@ -369,6 +387,7 @@ class PlanningGraph:
                 plan, state["conditions"], state["profile"], self.clock()
             )
         except Exception as err:  # noqa: BLE001 - any agent crash becomes an escalation
+            _log_crash(state, err)
             return self._escalate(
                 state,
                 EscalationReason.AGENT_ERROR,
@@ -448,6 +467,7 @@ class PlanningGraph:
                 plan, state["reservation"], state["safety"], round_number, self.clock()
             )
         except Exception as err:  # noqa: BLE001 - any agent crash becomes an escalation
+            _log_crash(state, err)
             return self._escalate(
                 state,
                 EscalationReason.AGENT_ERROR,

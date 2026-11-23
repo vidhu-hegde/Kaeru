@@ -19,6 +19,7 @@ Port and adapters: `AlertSource` is the small interface; `NpsAlertsApi` calls th
 from __future__ import annotations
 
 import csv
+import http.client
 import json
 import os
 import re
@@ -102,7 +103,8 @@ class NpsAlertsApi:
         try:
             with urllib.request.urlopen(req, timeout=TIMEOUT_S) as resp:
                 data = json.load(resp)
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as e:
+        except (OSError, http.client.HTTPException, ValueError) as e:
+            # OSError covers URLError, timeouts and dropped connections; ValueError: bad JSON
             raise AlertsUnavailable(f"NPS alerts did not answer: {e}") from None
         return Alerts(items=tuple(data.get("data", [])), fetched_at=now)
 

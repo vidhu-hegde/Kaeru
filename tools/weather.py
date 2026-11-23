@@ -13,6 +13,7 @@ NWS has one and it is at least the steady wind, otherwise `gust_mph` stays empty
 
 from __future__ import annotations
 
+import http.client
 import json
 import re
 import urllib.error
@@ -139,7 +140,8 @@ def _get(url: str) -> dict[str, Any]:
     try:
         with urllib.request.urlopen(req, timeout=TIMEOUT_S) as resp:
             return json.load(resp)
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as e:
+    except (OSError, http.client.HTTPException, ValueError) as e:
+        # OSError covers URLError, timeouts and dropped connections; ValueError covers bad JSON
         raise WeatherUnavailable(f"NWS did not answer: {e}") from None
 
 
