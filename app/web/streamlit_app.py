@@ -42,6 +42,7 @@ from app.web.format import (
     hike_day,
     hikes,
     later_return,
+    local_time,
     mask_hint,
     nice_date,
     nice_time,
@@ -171,7 +172,7 @@ def trips_page() -> None:
                 t["status"],
                 theme.photo_for(park, "coast" if park == "acad" else "forest"),
                 when=theme.PARK_NAMES.get(park or "", ""),
-                meta=f"Last change: {nice_time(t.get('updated_at'))}",
+                meta=f"Last change: {local_time(t.get('updated_at'))}",
             )
         )
         if st.button(
@@ -232,7 +233,7 @@ def trip_page(trip_id: str) -> None:
                 st.rerun()
     with st.expander("Why the app did what it did"):
         for e in run(api().events, trip_id) or []:
-            st.text(f"{nice_time(e['created_at'])}  {e['type']}  ({e['producer']})")
+            st.text(f"{local_time(e['created_at'])}  {e['type']}  ({e['producer']})")
 
 
 @st.fragment(run_every="3s")

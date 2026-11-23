@@ -479,3 +479,15 @@ def test_the_kaeru_logo_ships_with_the_app():
     assert mark.startswith('<img class="tm-logo" src="data:image/svg+xml;base64,')
     assert 'alt="Kaeru"' in theme.brand()  # the frog on the Summit wordmark
     assert theme.LOCKUP_SVG.is_file() and theme.LOCKUP_LIGHT_SVG.is_file()
+
+
+def test_local_time_shows_app_records_in_eastern(monkeypatch):
+    from app.web.format import local_time
+
+    monkeypatch.delenv("APP_TIMEZONE", raising=False)
+    assert local_time("2026-11-23T21:00:00+00:00") == "Mon Nov 23, 4:00 PM"
+    monkeypatch.setenv("APP_TIMEZONE", "America/Los_Angeles")
+    assert local_time("2026-11-23T21:00:00+00:00") == "Mon Nov 23, 1:00 PM"
+    monkeypatch.setenv("APP_TIMEZONE", "Not/AZone")
+    assert local_time("2026-11-23T21:00:00+00:00") == "Mon Nov 23, 4:00 PM"
+    assert local_time(None) == "-"

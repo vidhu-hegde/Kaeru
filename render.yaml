@@ -28,6 +28,9 @@ services:
         value: http://127.0.0.1:8000
       - key: COOKIE_SECURE
         value: "true"
+      # Times the app records (last change, "Why the app did what it did") are shown in this zone.
+      - key: APP_TIMEZONE
+        value: America/New_York
       - key: SCHEDULER
         value: "on"
       - key: AGENTS
@@ -37,12 +40,13 @@ services:
       - key: INTERNAL_API_KEY
         generateValue: true
       # The Availability Monitor replays saved Recreation.gov answers (app/replay.py, #104), with
-      # one demo cancellation: campsite 100, first night Nov 24, leaving Nov 26. Without these the
-      # Monitor is a stub and no campsite alert is sent.
+      # one demo cancellation: campsite 100, first night Nov 27, leaving Nov 29 (a trip can't start
+      # today, so the demo dates must be after the class demo day). Without these the Monitor is a
+      # stub and no campsite alert is sent.
       - key: MONITOR_REPLAY_DIR
         value: data/snapshots
       - key: MONITOR_DEMO_CANCELLATION
-        value: "100 2026-11-24 2026-11-26"
+        value: "100 2026-11-27 2026-11-29"
       # The Notifier's sent log lives in Postgres when DATABASE_URL is set (#104), so it survives
       # a redeploy; NOTIFIER_LOG_PATH is not needed.
       # Secrets: Render asks for these when the Blueprint is made. NPS_API_KEY is required while

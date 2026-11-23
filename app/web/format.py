@@ -7,10 +7,12 @@ helpers only pick words and build the Recreation.gov link from an ID.
 from __future__ import annotations
 
 import csv
+import os
 from datetime import date, datetime, time
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 CAMPGROUNDS_CSV = (
     Path(__file__).resolve().parents[2] / "data" / "clean" / "campgrounds.csv"
@@ -124,6 +126,32 @@ def nice_time(value: str | None) -> str:
         dt = datetime.fromisoformat(value)
     except ValueError:
         return value
+    return f"{dt:%a %b} {dt.day}, {dt:%I:%M %p}".replace(" 0", " ")
+
+
+# Times the app itself records (last change, the "why" list) are stored in UTC. People read them
+# in their own time: APP_TIMEZONE, Eastern by default (the class is in Ithaca). Hike times are
+# different: they stay in the park's own time (nice_time).
+DEFAULT_APP_TIMEZONE = "America/New_York"
+
+
+def app_zone() -> ZoneInfo:
+    try:
+        return ZoneInfo(os.environ.get("APP_TIMEZONE") or DEFAULT_APP_TIMEZONE)
+    except (ZoneInfoNotFoundError, ValueError):
+        return ZoneInfo(DEFAULT_APP_TIMEZONE)
+
+
+def local_time(value: str | None) -> str:
+    """'2026-11-23T21:00:00+00:00' -> 'Mon Nov 23, 4:00 PM' (in APP_TIMEZONE)."""
+    if not value:
+        return "-"
+    try:
+        dt = datetime.fromisoformat(value)
+    except ValueError:
+        return value
+    if dt.tzinfo is not None:
+        dt = dt.astimezone(app_zone())
     return f"{dt:%a %b} {dt.day}, {dt:%I:%M %p}".replace(" 0", " ")
 
 
