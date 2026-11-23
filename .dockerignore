@@ -7,4 +7,7 @@ __pycache__
 .pytest_cache
 .ruff_cache
 tests
-data/raw
+# Raw downloads stay out of the image, except the USGS elevation profiles: the Planner
+# reads them at run time (tools/trail_data.py) to time every hike.
+data/raw/*
+!data/raw/usgs
