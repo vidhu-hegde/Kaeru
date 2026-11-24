@@ -118,70 +118,32 @@ the web screens never touch the database or the agents directly.
 
 ```mermaid
 flowchart TB
-    user([User])
-    contacts([Emergency contacts])
+    user([User]) --> web["<b>Web app</b><br/>Streamlit screens + FastAPI"]
+    web --> orch["<b>Orchestrator</b><br/>routes by trip status, never plans"]
 
-    subgraph web["Web app (app/)"]
-        screens["Streamlit screens"]
-        api["FastAPI<br/>accounts, trips, events"]
+    subgraph pipeline["Agents, in trip order"]
+        direction LR
+        a1[Intake] --> a2[Reader] --> a3[Conditions] --> a4[Planner] --> a5[Safety] --> a6[Reviewer]
     end
+    orch --> pipeline
 
-    subgraph core["Orchestrator (orchestrator/)"]
-        orch["Routing by trip status<br/>review loop, loop guard"]
+    subgraph timers["Timers, outside the graph"]
+        direction LR
+        mon["Availability Monitor"]
+        chk["Check-in Monitor"]
     end
+    timers -- "events" --> orch
 
-    subgraph agents["Agents (agents/)"]
-        intake["Intake"]
-        reader["Confirmation Reader"]
-        cond["Conditions"]
-        planner["Trip Planner"]
-        safety["Safety Checker<br/>fixed rules decide pass or flag"]
-        reviewer["Reviewer"]
-    end
+    orch --> notifier["<b>Notifier</b><br/>quiet hours, never alert twice"]
+    chk --> notifier
+    notifier --> email["Email (SMTP)"]
+    email --> people(["User and<br/>emergency contacts"])
 
-    subgraph timers["Run on timers, outside the graph"]
-        monitor["Availability Monitor<br/>(monitor/)"]
-        checkin["Check-in Monitor<br/>(agents/checkin)"]
-    end
-
-    notifier["Notifier<br/>quiet hours, never alert twice<br/>(notifier/)"]
-    tools["Tools: times, distances, daylight,<br/>weather scores (tools/)"]
-    llm["LLM runner (llm/)<br/>tracing, timeout, retry, fallback"]
-    db[("Postgres<br/>trips, accounts, sessions,<br/>sent-alert log")]
-
-    subgraph ext["Outside data"]
-        recgov["Recreation.gov<br/>saved answers, replayed"]
-        nps["NPS alerts and closures"]
-        nws["NWS weather"]
-        ors["Driving times"]
-    end
-
-    smtp["Email (SMTP)"]
-    claude["Claude API"]
-
-    user --> screens --> api --> orch
-    api <--> db
-    orch <--> db
-    orch --> intake & reader & cond & planner & safety & reviewer
-    monitor -- "OpeningFound event" --> orch
-    checkin -- "CheckInOverdue event" --> orch
-    api -- "HikeStarted, ReservationConfirmed" --> orch
-    orch --> notifier
-    checkin --> notifier
-    notifier --> smtp
-    smtp --> user
-    smtp --> contacts
-
-    cond --> tools
-    planner --> tools
-    safety --> tools
-    tools --> nps & nws & ors
-    monitor --> recgov
-
-    reader --> llm
-    notifier --> llm
-    checkin --> llm
-    llm --> claude
+    orch --> db[("Postgres<br/>trips, accounts, sent log")]
+    pipeline --> tools["<b>Tools</b><br/>all numbers come from code"]
+    tools --> data["NPS, NWS weather,<br/>driving times"]
+    mon --> rec["Recreation.gov<br/>saved answers, replayed"]
+    a2 & notifier & chk --> llm["<b>LLM runner</b><br/>words only, never numbers"]
 ```
 
 - **Numbers come from code.** Times, distances, elevation, daylight and weather scores come from
