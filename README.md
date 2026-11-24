@@ -111,3 +111,83 @@ streamlit run app/web/streamlit_app.py                       # the screens, http
 
 The screens only talk to the API (`API_URL`, default `http://localhost:8000`), never to the
 database or the agents.
+
+## Architecture
+How the parts fit together. The Orchestrator only routes (the table above); the agents do the work;
+the web screens never touch the database or the agents directly.
+
+```mermaid
+flowchart TB
+    user([User])
+    contacts([Emergency contacts])
+
+    subgraph web["Web app (app/)"]
+        screens["Streamlit screens"]
+        api["FastAPI<br/>accounts, trips, events"]
+    end
+
+    subgraph core["Orchestrator (orchestrator/)"]
+        orch["Routing by trip status<br/>review loop, loop guard"]
+    end
+
+    subgraph agents["Agents (agents/)"]
+        intake["Intake"]
+        reader["Confirmation Reader"]
+        cond["Conditions"]
+        planner["Trip Planner"]
+        safety["Safety Checker<br/>fixed rules decide pass or flag"]
+        reviewer["Reviewer"]
+    end
+
+    subgraph timers["Run on timers, outside the graph"]
+        monitor["Availability Monitor<br/>(monitor/)"]
+        checkin["Check-in Monitor<br/>(agents/checkin)"]
+    end
+
+    notifier["Notifier<br/>quiet hours, never alert twice<br/>(notifier/)"]
+    tools["Tools: times, distances, daylight,<br/>weather scores (tools/)"]
+    llm["LLM runner (llm/)<br/>tracing, timeout, retry, fallback"]
+    db[("Postgres<br/>trips, accounts, sessions,<br/>sent-alert log")]
+
+    subgraph ext["Outside data"]
+        recgov["Recreation.gov<br/>saved answers, replayed"]
+        nps["NPS alerts and closures"]
+        nws["NWS weather"]
+        ors["Driving times"]
+    end
+
+    smtp["Email (SMTP)"]
+    claude["Claude API"]
+
+    user --> screens --> api --> orch
+    api <--> db
+    orch <--> db
+    orch --> intake & reader & cond & planner & safety & reviewer
+    monitor -- "OpeningFound event" --> orch
+    checkin -- "CheckInOverdue event" --> orch
+    api -- "HikeStarted, ReservationConfirmed" --> orch
+    orch --> notifier
+    checkin --> notifier
+    notifier --> smtp
+    smtp --> user
+    smtp --> contacts
+
+    cond --> tools
+    planner --> tools
+    safety --> tools
+    tools --> nps & nws & ors
+    monitor --> recgov
+
+    reader --> llm
+    notifier --> llm
+    checkin --> llm
+    llm --> claude
+```
+
+- **Numbers come from code.** Times, distances, elevation, daylight and weather scores come from
+  `tools/` only. The LLM (Reader, and the words in alerts) never produces a number.
+- **Safety decides.** Fixed rules in `agents/safety` decide pass or flag; the LLM only explains.
+- **The late-hiker alert never waits** for the user, and quiet hours never apply to it (they apply
+  to campsite alerts only).
+- **The app never books, pays or contacts rescue services.** The user books on Recreation.gov
+  themselves, and the booking link is built by code from IDs.
