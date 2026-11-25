@@ -43,7 +43,7 @@ class TripStatus(StrEnum):
 S = TripStatus
 
 TRANSITIONS: dict[TripStatus, frozenset[TripStatus]] = {
-    S.INTAKE: frozenset({S.WATCHING, S.READING_EMAIL, S.CANCELLED}),
+    S.INTAKE: frozenset({S.WATCHING, S.AWAITING_BOOKING, S.READING_EMAIL, S.CANCELLED}),
     S.WATCHING: frozenset({S.OPENING_FOUND, S.READING_EMAIL, S.ESCALATED, S.CANCELLED}),
     S.OPENING_FOUND: frozenset(
         {S.AWAITING_BOOKING, S.WATCHING, S.ESCALATED, S.CANCELLED}

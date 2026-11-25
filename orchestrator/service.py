@@ -235,8 +235,12 @@ class Orchestrator:
                 )
             if result.watch is not None:
                 trip.watch = result.watch
-            if result.complete and trip.profile is not None and trip.watch is not None:
-                self._set(trip, S.WATCHING)
+            if result.complete and trip.profile is not None:
+                if trip.watch is not None:
+                    self._set(trip, S.WATCHING)
+                elif result.has_booking:
+                    # Already booked: no watch is needed, so wait for the booking email.
+                    self._set(trip, S.AWAITING_BOOKING)
             self._touch(trip)
             return result
 

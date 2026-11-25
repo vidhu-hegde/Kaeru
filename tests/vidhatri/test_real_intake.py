@@ -60,7 +60,8 @@ def test_a_user_who_already_booked_waits_for_the_booking_email():
     result = _chat(orch, "t-1", BOOKED_TRIP)
     assert result.has_booking
     trip = orch.get("t-1")
-    assert trip.status == S.INTAKE and trip.watch is None
+    # Not stuck in intake: the page offers the paste box in this status.
+    assert trip.status == S.AWAITING_BOOKING and trip.watch is None
     orch.submit_booking_email(
         "t-1", fakes.BOOKING_EMAIL
     )  # the profile is enough to go on
