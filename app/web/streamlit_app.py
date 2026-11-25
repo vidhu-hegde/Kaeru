@@ -273,6 +273,11 @@ def intake_view(trip: dict[str, Any]) -> None:
                 st.caption(f":material/info: {plain(w)}")
 
     q = intake.get("question")
+    if not q and intake.get("has_booking"):
+        # Already booked: there is no campsite to watch, so the trip stays in intake until the
+        # booking email arrives. Show the paste box here, or the page has nothing to click.
+        booking_email_box(trip_id)
+        return
     if not q:
         st.success("All set. Refresh to see the next step.")
         if st.button("Continue"):
