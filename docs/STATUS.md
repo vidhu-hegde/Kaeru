@@ -77,3 +77,16 @@ One line per phase per workstream: date, phase, state, evidence.
 | 2026-11-15 | Orchestrator fixes for the real agents (Vidhatri) | ready for review | `NO_SAFE_HIKES` escalation shows the plain-words message instead of a generic agent error; `plan_notes` turns a passing warning (icy footing, storms after the hike) into the user's words; the stub Notifier key includes `first_seen_at`; 6 new tests; full offline suite green; ruff clean |
 | 2026-11-16 | Web API, accounts and scheduler (Vidhatri) | ready for review | `app/api.py`, `app/auth.py`, `app/wiring.py`, `orchestrator/scheduler.py`; every endpoint in docs/api.md except alert history (waits for the Notifier); 27 offline tests and 3 live (Postgres) tests; stubs still stand in for the Monitor, Notifier, Reader, Conditions, Planner and Safety, and alerts do not reach phones yet (`/api/v1/status` says so) |
 | 2026-11-16 | Check-in tick no longer holds the Orchestrator's lock (Vidhatri) | ready for review (on PR #53) | a slow tick (alerting contacts, maybe with an AI call) does not block other requests; 'I'm back' during a tick waits its turn and wins; 3 new tests; full offline suite green |
+
+## Intake, Planner and Reader (Sahana)
+
+| Date | Phase | State | Evidence |
+|---|---|---|---|
+| 2026-11-12 | 1 Intake questions | done (#5, #29 merged) | `agents/intake/QUESTIONS.md`; one question at a time, answers re-checked when one changes |
+| 2026-11-17 | 2 Intake memory | done (#46, #47, #54 merged) | `forget(trip_id)`, Postgres store for unfinished conversations, deleted after 30 days; middle of each recent-hike range |
+| 2026-11-17 | 3 Trip Planner | done (#48 merged) | hikes pass Safety's rules, start times, gear list; every number from `hike_times` with its source |
+| 2026-11-18 | 4 Confirmation Reader | done (#58 merged; in the app via #73) | 89 Reader tests; backup rules: 77 of 78 fields and 14 of 15 outcomes, 0 of 10 trick emails worked. **The model itself is not scored yet** (needs the team key, #91) |
+| 2026-11-20 | 5 Planner uses conditions | done (#89, #96 merged) | closed trails left out; start times by weather comfort (real weather: 2 of 18 days moved); Bar Island inside a low-tide window |
+| 2026-11-22 | 6 Planner fitness test | done (#90, #106 merged) | `python -m eval.planner_profiles.run`: 576 of 576 hikes within the band, 80 of 80 plans, 229 of 240 days with 2–3 hikes, 0 days over the limit |
+| 2026-11-22 | 7 Intake: contacts and closures | done (#88, #97, #108 merged) | an email for every emergency contact; every announced closure checked; no reopening date is ever guessed |
+| 2026-11-22 | 8 Planner error type | done (#109 merged) | `NoSafeHikes` subclasses the Orchestrator's own |
