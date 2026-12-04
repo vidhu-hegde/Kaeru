@@ -1,6 +1,11 @@
 # Kaeru
 Kaeru is an app that helps people plan a safe camping and hiking trip in a national park. It tells you when a sold-out campsite opens up, plans hikes that fit your fitness and the weather, checks if the plan is safe, and alerts your emergency contacts if you don't check in after your hike.
 
+
+**New to Kaeru (for example, grading it)?** Open the live app at
+**https://kaeru-gykv.onrender.com**, then follow the [Quick tour](#quick-tour-for-a-grader-about-10-minutes)
+to try every step of a trip. To run it on your own computer, see [How to run](#how-to-run).
+
 ## Repo layout
 | Folder | What goes here | Owner |
 |---|---|---|
@@ -94,23 +99,126 @@ hidden and never counted as a pass. To add a test set, write a function that ret
 `SuiteResult` in `eval/suites.py` and add it to `SUITES`.
 
 ## How to run
-Full instructions come on Dec 1. For now:
 
-```bash
-cp .env.example .env          # then fill in your own keys
-docker compose up --build     # database, API on :8000, screens on http://localhost:8501
-```
+### Use the live site (nothing to install)
+Kaeru is online at **https://kaeru-gykv.onrender.com**. Open it in any browser, create an
+account and follow [How to use Kaeru](#how-to-use-kaeru) below. How it is put online is in
+[`docs/DEPLOY.md`](docs/DEPLOY.md).
 
-Without Docker (Python 3.13, in two terminals, from the repo root):
+### Run it on your own computer (Docker, recommended)
+You need [Git](https://git-scm.com/downloads) and
+[Docker Desktop](https://www.docker.com/products/docker-desktop/) (open Docker Desktop and wait
+until it says it is running).
+
+1. Get the code:
+   ```bash
+   git clone https://github.com/vidhu-hegde/Kaeru.git
+   cd Kaeru
+   ```
+2. Make your settings file. It is never committed (`.gitignore` blocks it):
+   ```bash
+   cp .env.example .env        # Windows (PowerShell): copy .env.example .env
+   ```
+3. Open `.env` and set these for a local run:
+   - `COOKIE_SECURE=false` (needed: your computer uses plain `http`, so a secure sign-in cookie
+     would not stick and you could not stay signed in).
+   - The rest can stay empty. Kaeru still works with no keys: fake weather
+     (`CONDITIONS_SOURCE=stub`), the Reader's backup rules instead of Claude, and alerts written to
+     the log instead of sent. Add keys only for the parts you want live (table below).
+4. Start everything with one command:
+   ```bash
+   docker compose up --build
+   ```
+   The first build takes a few minutes. It is ready when the log shows
+   `You can now view your Streamlit app`.
+5. Open **http://localhost:8501** in your browser.
+6. To stop, press `Ctrl+C` in the terminal. `docker compose down` removes the containers; add
+   `-v` (`docker compose down -v`) to also wipe the local database and start fresh.
+
+Docker starts three parts: the database (Postgres, only reachable from your computer on port
+`5433`), the API on http://localhost:8000 (health check: http://localhost:8000/health) and the
+screens on http://localhost:8501. The screens only talk to the API, never to the database or the
+agents.
+
+**Keys** (all optional for a local run; get your own, and never commit or share a real value):
+
+| Setting in `.env` | What it turns on | Where to get it |
+|---|---|---|
+| `NPS_API_KEY` | Live park alerts and closures (needed with `CONDITIONS_SOURCE=live`) | [nps.gov developer](https://www.nps.gov/subjects/developer/get-started.htm) |
+| `CONDITIONS_SOURCE=live` | Real National Weather Service forecast (only about 7 days ahead) | No key needed for the weather itself |
+| `ANTHROPIC_API_KEY` | The Reader and alert wording use Claude instead of backup rules | [console.anthropic.com](https://console.anthropic.com/) |
+| `SMTP_*` (all five) | Real alert emails (a Gmail address with an app password works) | Your email provider |
+| `RIDB_API_KEY`, `ORS_API_KEY` | Only for rebuilding the data files in `scripts/` | [ridb.recreation.gov](https://ridb.recreation.gov/), [openrouteservice.org](https://openrouteservice.org/) |
+
+After changing `.env`, stop with `Ctrl+C` and run `docker compose up --build` again.
+
+### Run it without Docker
+Python 3.13, from the repo root, in two terminals (the API keeps data in memory, so it is lost on
+restart):
 
 ```bash
 pip install -r requirements.txt
-uvicorn app.main:app --reload                                # the API (memory, no database)
-streamlit run app/web/streamlit_app.py                       # the screens, http://localhost:8501
+uvicorn app.main:app --reload                                # terminal 1: the API
+streamlit run app/web/streamlit_app.py                       # terminal 2: the screens, http://localhost:8501
 ```
 
-The screens only talk to the API (`API_URL`, default `http://localhost:8000`), never to the
-database or the agents.
+### If something goes wrong
+- **Port already in use** (`8000`, `8501` or `5433`): another program or an old run is using it.
+  Run `docker compose down`, or close the other program, then start again.
+- **Signed in but sent back to the sign-in page** on your own computer: set
+  `COOKIE_SECURE=false` in `.env` and restart.
+- **"Data may be out of date" on every trip:** `CONDITIONS_SOURCE=live` without an
+  `NPS_API_KEY`. Add the key or set `CONDITIONS_SOURCE=stub`.
+- **No campsite alert:** the demo opening fires once per start of the app (see
+  `docs/DEPLOY.md`). Make the trip watch first, then restart; the alert comes about 10 minutes later.
+- **Emails land in Spam:** check the Spam folder the first time.
+- **After "Yes, I have a booking" there is no box to paste the email:** go back, answer **No**
+  to the booking question, then paste the email on the Watching page.
+
+## How to use Kaeru
+### Quick tour for a grader (about 10 minutes)
+This shows every agent in order without waiting for a real campsite to open up. Use made-up names,
+emails and phone numbers.
+
+1. Open the live site (or http://localhost:8501) and tap **Create an account**: a first name, an
+   email and a password of at least 10 characters.
+2. **Fill in your profile:** how often you hike, your fitness, your longest recent hike and one
+   emergency contact. Phone numbers are only shown masked (for example `***-**23`).
+3. On **My trips**, tap **Plan a new trip**. The **Intake** agent asks one question at a time:
+   - Park: **Yosemite**.
+   - Do you already have a campsite? Answer **No** (this is the path that shows the paste box).
+   - Campground to watch: **Upper Pines**.
+   - Dates: on the calendar tap **today**, then a day 1 or 2 days later, then **Use these dates**.
+     (A hike can only be started on its own day, so the trip must include today.)
+   - Answer the fitness and emergency-contact questions, check the review screen (each answer
+     has **Change**) and save.
+4. The trip shows **Watching**: the **Availability Monitor** is watching Recreation.gov for a
+   cancellation. Kaeru never books or pays; the hiker books on Recreation.gov.
+5. Scroll to **Paste your booking email**. Open
+   [`docs/sample_booking_email.txt`](docs/sample_booking_email.txt), change the **Arrival** and
+   **Departure** lines to the dates you picked, copy the whole email, paste it and tap
+   **Read my booking**. It is a made-up email; to see the prompt-injection defence, also try one
+   from [`eval/injection_emails/`](eval/injection_emails/) (the hidden instructions are ignored).
+6. **Check what Kaeru read.** The **Reader** agent shows each detail (campground, dates, site,
+   people, confirmation number) next to the exact line of the email it came from. Tick all six,
+   then tap **These are right, plan my trip**. Nothing is planned until all six are ticked.
+7. **Read the plan.** **Conditions**, the **Trip Planner**, the **Safety Checker** and the
+   **Reviewer** run in turn. Each day has 1 to 3 hikes with distance, climb, time, hazards, a
+   turn-around time and a packing list. Open **Safety checks** to see every rule the plan passed.
+   Times and distances come from code, never from the AI.
+8. **Go hiking.** Under **Going on a hike?** tap **Start hike** on one of today's hikes. Kaeru
+   shows the time to be back by (the **Check-in Monitor**). Open **Running late? Change your return time** to move it,
+   so the contact isn't alerted by mistake.
+9. Tap **I'm back** ("Welcome back!"). If the hiker doesn't check in by the return time plus a
+   grace period, the **Notifier** emails the emergency contact. Kaeru never contacts rescue
+   services.
+10. On **My trips**, tap **I'm home: finish the trip**. This deletes the trip's location data.
+
+### The campsite alert
+On the live site the Availability Monitor replays saved Recreation.gov answers with one made-up
+cancellation (site 100, Upper Pines), and emails the hiker a booking link when it appears (it may
+land in Spam). The demo cancellation has fixed dates and fires once per start of the app, so it is
+shown in our class demo rather than in the quick tour. Details: [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 ## Architecture
 How the parts fit together. The Orchestrator only routes (the table above); the agents do the work;
