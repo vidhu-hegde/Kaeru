@@ -20,9 +20,6 @@ to try every step of a trip. To run it on your own computer, see [How to run](#h
 | `app/` | Web app and API | Rodrigo |
 | `tests/` | One subfolder per owner, plus the test harness | Everyone |
 
-## Rules
-- API keys go in `.env` (see `.env.example`), never in the repo.
-- Work on your own branch and open a pull request into `main`. Do not push directly to `main`.
 
 ## Data sources and credits
 - Campgrounds and campsites: [RIDB / Recreation.gov](https://ridb.recreation.gov/) and the [NPS API](https://www.nps.gov/subjects/developer/).
