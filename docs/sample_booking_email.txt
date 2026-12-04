@@ -1,0 +1,25 @@
+From: Recreation.gov <reservations@recreation.example>
+To: alex.hiker@example.com
+Subject: Reservation Confirmation - Upper Pines
+
+Hi Alex,
+
+Thank you for your reservation. Please review the details below and keep this
+email for your records.
+
+RESERVATION DETAILS
+Reservation #:        0000000000-1
+Facility:             Upper Pines, Yosemite National Park
+Site:                 042
+Site Type:            Standard Nonelectric
+Arrival:              Fri, Dec 4, 2026
+Departure:            Sun, Dec 6, 2026
+Nights:               2
+Number of Occupants:  2
+
+Check-in time: 12:00 PM     Check-out time: 12:00 PM
+
+Need to change or cancel? Sign in to your account and go to My Reservations.
+
+Enjoy your trip!
+
