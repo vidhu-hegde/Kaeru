@@ -58,6 +58,19 @@ One line per phase per workstream: date, phase, state, evidence.
 | 2026-11-12 | 8 Prompts for safety AI parts | waiting | branch `supriya/prompts`; waits for the LLM runner (#23) |
 | 2026-11-12 | 9 Report section | draft | `docs/report/safety_ethics.md` Rev 1 (local) |
 | 2026-11-13 | 10 Ice rule: warn instead of block | in review | #35: ice next to a cliff flags; other icy trails pass with a warning; 549 tests pass; 40 trips now 17 safe / 23 unsafe |
+| 2026-11-13 | 10 Ice rule: warn instead of block | done | #35 merged |
+| 2026-11-14 | 11 Weather by the hike's hours | done | #36 merged: storm, heat and wind read only the hours the hiker is out |
+| 2026-11-17 | 8 Prompts for safety AI parts | done | #51 merged: safety explanation, late-hiker alert and Reviewer check on the LLM runner, each followed by the code text check |
+| 2026-11-18 | 12 Storm after the hike, wind gusts | done | #45 merged; #61 tests gusts with the real shared weather format |
+| 2026-11-18 | 13 A failed send never stops the alert | done | #68 merged (fixes #66) |
+| 2026-11-19 | 14 Tide and road-alert rules | done | #70 (Bar Island only inside a low-tide window) and #71 (a road alert with no trail passes with a warning) merged |
+| 2026-11-19 | 7 Prompt-injection run | done | #78 merged: the 10 trick emails through the real booking email box, 0 of 10 tricked (reader's backup rules; the model run waits for the team key, #91) |
+| 2026-11-19 | Results re-run on the full app | done | `python -m eval.run_all`: offline suite 1743 passed; 40 trips caught 100%, wrongly blocked 0%, right rule 100%; GPS 2 of 2; check-in 10 of 10 |
+| 2026-11-19 | Email is the live alert channel | done | #85 merged: the hiker's reminder says "alert", not "text" (#84) |
+| 2026-11-20 | 15 Safety on real plans | done | #86 merged: `python -m eval.safety_trips.real_plans`, 20 of 20 plans pass Safety, the independent re-check and the Reviewer; plans broken on purpose are all caught |
+| 2026-11-21 | Great Head and the NPS floor | answered | #93: exempt Great Head (its NPS time includes beach time); the follow-up waits for Hussain |
+| 2026-12-04 | 9 Report section | draft | Safety and ethics Rev 3 and my individual contribution, shared with the team outside the repo |
+| 2026-12-04 | Kaeru name in the late-hiker messages | open | #103: `agents/checkin/messages.py` and the text check still say TrailMate |
 ## Orchestration (Vidhatri)
 
 | Date | Phase | State | Evidence |
